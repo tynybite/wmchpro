@@ -1,0 +1,106 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SectionHeader from "../../components/SectionHeader.astro";
+import { blogPosts } from "@wmchpro/data";
+
+const featured = blogPosts.filter((p) => p.featured);
+---
+
+<Layout
+  title="News & Blog"
+  description="Latest news, articles, and updates from Wadeh Medical College — health articles, campus events, admissions updates, and student stories."
+>
+  <section class="pt-12 pb-24">
+    <div class="container-wide">
+      <SectionHeader
+        eyebrow="News & Blog"
+        title="Latest Updates"
+        description="Articles, campus news, and insights from WMCH faculty and students."
+      />
+
+      <!-- Featured Post -->
+      {
+        featured.length > 0 && (
+          <a
+            href={`/news/${featured[0].slug}`}
+            class="group block bg-white border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all mb-10 cursor-pointer"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-2">
+              <img
+                src={featured[0].imageUrl}
+                alt={featured[0].title}
+                loading="eager"
+                class="w-full h-60 md:h-full object-cover"
+              />
+              <div class="p-6 md:p-8 flex flex-col justify-center">
+                <div class="flex flex-wrap gap-2 mb-3">
+                  {featured[0].tags.map((tag) => (
+                    <span class="px-2 py-0.5 bg-[var(--color-primary-50)] text-[var(--color-primary-600)] text-xs font-medium rounded-full">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h2 class="font-[var(--font-display)] text-2xl font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary-600)] transition-colors mb-3">
+                  {featured[0].title}
+                </h2>
+                <p class="text-sm text-[var(--color-muted)] leading-relaxed mb-4">
+                  {featured[0].excerpt}
+                </p>
+                <div class="text-xs text-[var(--color-muted)]">
+                  {featured[0].author} ·{" "}
+                  {new Date(featured[0].date).toLocaleDateString("en-IN", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </div>
+              </div>
+            </div>
+          </a>
+        )
+      }
+
+      <!-- All Posts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          blogPosts.slice(featured.length > 0 ? 1 : 0).map((post) => (
+            <a
+              href={`/news/${post.slug}`}
+              class="group bg-white border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-[var(--color-primary-200)] transition-all cursor-pointer"
+            >
+              <img
+                src={post.imageUrl}
+                alt={post.title}
+                loading="lazy"
+                class="w-full h-44 object-cover"
+              />
+              <div class="p-5">
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  {post.tags.slice(0, 2).map((tag) => (
+                    <span class="px-2 py-0.5 bg-[var(--color-surface-2)] text-[var(--color-muted)] text-xs rounded-md">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h3 class="font-semibold text-[var(--color-foreground)] group-hover:text-[var(--color-primary-600)] transition-colors mb-2 line-clamp-2">
+                  {post.title}
+                </h3>
+                <p class="text-sm text-[var(--color-muted)] line-clamp-2 mb-3">
+                  {post.excerpt}
+                </p>
+                <div class="text-xs text-[var(--color-muted)]">
+                  {post.author} ·{" "}
+                  {new Date(post.date).toLocaleDateString("en-IN", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </div>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

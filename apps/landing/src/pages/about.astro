@@ -1,0 +1,149 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { branding, contactInfo } from '@wmchpro/data';
+
+const leadership = [
+  { name: 'Dr. Mohammed Wadeh', role: 'Chairman & Founder', description: 'Visionary leader with 20+ years in Electro-Homeopathy education and practice.' },
+  { name: 'Dr. Anjum Wadeh', role: 'Principal', description: 'Academic head overseeing curriculum development and faculty excellence.' },
+  { name: 'Dr. Syed Imtiaz', role: 'Dean of Admissions', description: 'Manages the complete admission pipeline and student outreach programs.' },
+];
+
+const milestones = [
+  { year: '2010', title: 'Foundation', desc: 'Wadeh Medical College founded in Nalhati, Birbhum.' },
+  { year: '2012', title: 'First Batch', desc: 'Inaugural BEMS batch of 60 students enrolled.' },
+  { year: '2015', title: 'Hospital Wing', desc: 'Attached hospital opened for clinical training and OPD services.' },
+
+  { year: '2020', title: 'PG Programs', desc: 'Launched MD and PhD programs for advanced specialization.' },
+  { year: '2024', title: '1,200+ Alumni', desc: 'Growing alumni network across India with 100% placement support.' },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": `About ${branding.name}`,
+  "description": "Learn about WMCH — West Bengal's premier Electro-Homeopathy medical college. Our mission, history, leadership, and accreditations.",
+  "mainEntity": {
+    "@type": "EducationalOrganization",
+    "name": branding.name,
+    "foundingDate": "2010",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": contactInfo.address.city,
+      "addressRegion": contactInfo.address.state,
+      "addressCountry": "IN"
+    }
+  }
+};
+---
+
+<Layout
+  title="About Us"
+  description="Learn about Wadeh Medical College & Hospital — West Bengal's premier Electro-Homeopathy education. Our mission, history, leadership, accreditations, and 15+ years of excellence."
+  schema={schema}
+>
+
+  <!-- Hero -->
+  <section class="pt-12 pb-24 gradient-hero relative overflow-hidden">
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, var(--color-primary-500) 1px, transparent 0); background-size: 40px 40px;"></div>
+    <div class="container-wide relative">
+      <div class="max-w-3xl">
+        <p class="text-sm font-semibold text-[var(--color-primary-500)] uppercase tracking-widest mb-4">About WMCH</p>
+        <h1 class="font-[var(--font-display)] text-5xl sm:text-6xl font-bold text-[var(--color-foreground)] leading-[1.08] mb-6">
+          Healing Through<br />Knowledge & Care
+        </h1>
+        <p class="text-lg text-[var(--color-muted)] leading-relaxed">
+          Founded in 2010, Wadeh Medical College & Hospital has grown from a single classroom to West Bengal's leading institution for Electro-Homeopathy education — training over 1,200 students who now serve communities across India.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission & Vision -->
+  <section class="section-padding">
+    <div class="container-wide">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white border border-[var(--color-border)] rounded-2xl p-8 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-[var(--color-primary-50)] flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-[var(--color-primary-500)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+          </div>
+          <h3 class="font-[var(--font-display)] text-2xl font-bold text-[var(--color-foreground)] mb-3">Our Vision</h3>
+          <p class="text-[var(--color-muted)] leading-relaxed">
+            To be India's most trusted institution for Electro-Homeopathy education — producing competent, compassionate practitioners who revive natural healing within modern healthcare systems.
+          </p>
+        </div>
+        <div class="bg-white border border-[var(--color-border)] rounded-2xl p-8 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-[var(--color-primary-50)] flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-[var(--color-primary-500)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </div>
+          <h3 class="font-[var(--font-display)] text-2xl font-bold text-[var(--color-foreground)] mb-3">Our Mission</h3>
+          <p class="text-[var(--color-muted)] leading-relaxed">
+            To deliver rigorous, practice-oriented medical education integrating Electro-Homeopathy with modern clinical research — and to provide affordable healthcare access through our teaching hospital.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="section-padding bg-[var(--color-surface-2)]">
+    <div class="container-narrow">
+      <SectionHeader eyebrow="Our Journey" title="15 Years of Excellence" description="From a single classroom in Nalhati to a multi-program institution with an attached hospital." />
+      <div class="relative">
+        <!-- Vertical line -->
+        <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-[var(--color-border)]"></div>
+
+        {milestones.map((m, i) => (
+          <div class:list={['relative flex items-start gap-6 mb-10', i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse']}>
+            <!-- Dot -->
+            <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[var(--color-primary-500)] border-2 border-white z-10"></div>
+            <!-- Spacer for mobile -->
+            <div class="w-12 shrink-0 md:hidden"></div>
+            <!-- Card -->
+            <div class:list={['flex-1 bg-white border border-[var(--color-border)] rounded-xl p-5 shadow-sm', i % 2 === 0 ? 'md:mr-[50%] md:pr-10' : 'md:ml-[50%] md:pl-10']}>
+              <span class="text-xs font-bold text-[var(--color-primary-500)] uppercase tracking-wider">{m.year}</span>
+              <h4 class="font-semibold text-[var(--color-foreground)] mt-1">{m.title}</h4>
+              <p class="text-sm text-[var(--color-muted)] mt-1">{m.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Leadership -->
+  <section class="section-padding">
+    <div class="container-wide">
+      <SectionHeader eyebrow="Leadership" title="Meet Our Team" description="The faculty and administrators driving WMCH's mission forward." />
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {leadership.map((person) => (
+          <div class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm text-center">
+            <div class="w-20 h-20 rounded-full bg-[var(--color-primary-100)] flex items-center justify-center mx-auto mb-4 text-[var(--color-primary-600)] font-bold text-2xl font-[var(--font-display)]">
+              {person.name.split(' ').map(n => n[0]).join('')}
+            </div>
+            <h3 class="font-semibold text-[var(--color-foreground)] text-lg">{person.name}</h3>
+            <p class="text-sm font-medium text-[var(--color-primary-500)] mb-3">{person.role}</p>
+            <p class="text-sm text-[var(--color-muted)]">{person.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Accreditations -->
+  <section class="section-padding bg-[var(--color-surface-2)] border-t border-[var(--color-border)]">
+    <div class="container-wide">
+      <SectionHeader eyebrow="Accreditations" title="Recognized & Trusted" description="WMCH is accredited by leading educational bodies, ensuring the highest standards of education." />
+      <div class="flex flex-wrap justify-center gap-6">
+        {branding.accreditations.map((acc) => (
+          <div class="bg-white border border-[var(--color-border)] rounded-xl px-8 py-5 shadow-sm text-center min-w-[180px]">
+            <div class="w-12 h-12 rounded-full bg-[var(--color-primary-50)] flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6 text-[var(--color-primary-500)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+            </div>
+            <p class="font-semibold text-[var(--color-foreground)]">{acc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

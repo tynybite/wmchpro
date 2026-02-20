@@ -1,0 +1,308 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { courses, branding } from "@wmchpro/data";
+
+const steps = [
+  {
+    num: 1,
+    title: "Check Eligibility",
+    desc: "Review the requirements for your chosen program — 10+2 with PCB for BEMS, degree for MD/PhD.",
+    icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+  },
+  {
+    num: 2,
+    title: "Submit Application",
+    desc: "Complete the online application form with your personal, academic, and program details.",
+    icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+  },
+  {
+    num: 3,
+    title: "Upload Documents",
+    desc: "Attach scanned copies of your marksheets, ID proof, passport photo, and certificates.",
+    icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+  },
+  {
+    num: 4,
+    title: "Pay Application Fee",
+    desc: "Submit the nominal application processing fee via Razorpay (UPI, Cards, Net Banking).",
+    icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
+  },
+  {
+    num: 5,
+    title: "Attend Counseling",
+    desc: "Join the admission counseling session (online or on-campus) for program orientation.",
+    icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
+  },
+  {
+    num: 6,
+    title: "Confirm Enrollment",
+    desc: "Accept your seat, pay the first semester fee, and receive your enrollment confirmation.",
+    icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z",
+  },
+];
+
+const importantDates = [
+  { event: "Application Opens", date: "January 15, 2026" },
+  { event: "Early Bird Deadline", date: "March 31, 2026" },
+  { event: "Application Deadline", date: branding.admissionDeadline },
+  { event: "Counseling Sessions", date: "June 10–15, 2026" },
+  { event: "Classes Begin", date: "July 1, 2026" },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: `Admissions ${branding.admissionYear} — ${branding.shortName}`,
+  description:
+    "Apply to Wadeh Medical College — BEMS, MD, PhD programs. Check eligibility, deadlines, steps, and apply online.",
+};
+---
+
+<Layout
+  title={`Admissions ${branding.admissionYear}`}
+  description={`Apply to Wadeh Medical College for ${branding.admissionYear}. BEMS, MD, PhD, DEMS, CEMS programs. Check eligibility, deadlines, and apply online.`}
+  schema={schema}
+>
+  <!-- Hero -->
+  <section class="pt-12 pb-24 gradient-hero relative overflow-hidden">
+    <div
+      class="absolute inset-0 opacity-[0.03]"
+      style="background-image: radial-gradient(circle at 1px 1px, var(--color-primary-500) 1px, transparent 0); background-size: 40px 40px;"
+    >
+    </div>
+    <div class="container-wide relative">
+      <div class="max-w-3xl">
+        <div
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-primary-50)] border border-[var(--color-primary-200)] mb-6"
+        >
+          <span
+            class="w-2 h-2 rounded-full bg-[var(--color-primary-500)] animate-pulse"
+          ></span>
+          <span class="text-sm font-medium text-[var(--color-primary-700)]"
+            >Admissions Open {branding.admissionYear}</span
+          >
+        </div>
+        <h1
+          class="font-[var(--font-display)] text-5xl sm:text-6xl font-bold text-[var(--color-foreground)] leading-[1.08] mb-6"
+        >
+          Your Medical<br />Journey Starts Here
+        </h1>
+        <p class="text-lg text-[var(--color-muted)] leading-relaxed mb-8">
+          Join 1,200+ students at West Bengal's premier Electro-Homeopathy
+          institution. We offer 5 programs from certificate to doctorate — all
+          with integrated hospital training.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a
+            href="/apply"
+            class="inline-flex items-center gap-2 px-7 py-3.5 bg-[var(--color-primary-500)] text-white font-semibold rounded-xl hover:bg-[var(--color-primary-600)] transition-all hover:shadow-[var(--shadow-glow)] hover:-translate-y-0.5 cursor-pointer"
+          >
+            Apply Now
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg
+            >
+          </a>
+          <a
+            href="#steps"
+            class="inline-flex items-center gap-2 px-7 py-3.5 border-2 border-[var(--color-border)] font-semibold rounded-xl hover:border-[var(--color-primary-300)] transition-all cursor-pointer"
+          >
+            View Process
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section id="steps" class="section-padding">
+    <div class="container-wide">
+      <SectionHeader
+        eyebrow="How to Apply"
+        title="6 Simple Steps"
+        description="From eligibility check to enrollment — we've made the admission process transparent and straightforward."
+      />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          steps.map((step) => (
+            <div class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm group hover:border-[var(--color-primary-200)] transition-colors cursor-default">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-[var(--color-primary-50)] group-hover:bg-[var(--color-primary-100)] flex items-center justify-center transition-colors">
+                  <svg
+                    class="w-5 h-5 text-[var(--color-primary-500)]"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d={step.icon}
+                    />
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-[var(--color-primary-400)] uppercase tracking-widest">
+                  Step {step.num}
+                </span>
+              </div>
+              <h3 class="font-semibold text-[var(--color-foreground)] text-lg mb-2">
+                {step.title}
+              </h3>
+              <p class="text-sm text-[var(--color-muted)] leading-relaxed">
+                {step.desc}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility -->
+  <section class="section-padding bg-[var(--color-surface-2)]">
+    <div class="container-wide">
+      <SectionHeader
+        eyebrow="Eligibility"
+        title="Requirements by Program"
+        description="Each program has specific eligibility criteria. Find the one that matches your background."
+      />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          courses
+            .filter((c) => c.featured)
+            .map((course) => (
+              <div class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                  <span class="text-xl font-bold font-[var(--font-display)] text-[var(--color-primary-500)]">
+                    {course.shortTitle}
+                  </span>
+                  <span class="px-2 py-0.5 bg-[var(--color-primary-50)] text-[var(--color-primary-600)] text-xs font-medium rounded-full">
+                    {course.durationDisplay}
+                  </span>
+                </div>
+                <ul class="space-y-2">
+                  {course.eligibility.map((req) => (
+                    <li class="flex items-start gap-2 text-sm text-[var(--color-muted)]">
+                      <svg
+                        class="w-4 h-4 text-[var(--color-primary-400)] mt-0.5 shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      {req}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={`/programs/${course.id}`}
+                  class="inline-flex items-center gap-1 text-sm text-[var(--color-primary-500)] font-medium mt-4 hover:gap-2 transition-all cursor-pointer"
+                >
+                  View program details
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </a>
+              </div>
+            ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Important Dates -->
+  <section class="section-padding">
+    <div class="container-narrow">
+      <SectionHeader
+        eyebrow="Key Dates"
+        title={`${branding.admissionYear} Admission Calendar`}
+        description="Mark these dates — don't miss your chance to join WMCH."
+      />
+      <div class="space-y-3">
+        {
+          importantDates.map((d, i) => (
+            <div class="flex items-center gap-5 bg-white border border-[var(--color-border)] rounded-xl px-5 py-4 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-[var(--color-primary-50)] flex items-center justify-center shrink-0">
+                <span class="text-sm font-bold text-[var(--color-primary-500)]">
+                  {i + 1}
+                </span>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium text-[var(--color-foreground)]">
+                  {d.event}
+                </p>
+              </div>
+              <p class="text-sm font-semibold text-[var(--color-primary-500)]">
+                {d.date}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section
+    class="section-padding bg-[var(--color-primary-500)] text-white relative overflow-hidden"
+  >
+    <div
+      class="absolute inset-0 opacity-10"
+      style="background-image: radial-gradient(circle at 30% 20%, white, transparent 50%), radial-gradient(circle at 70% 80%, white, transparent 50%);"
+    >
+    </div>
+    <div class="container-wide text-center relative">
+      <h2
+        class="font-[var(--font-display)] text-3xl sm:text-4xl font-bold mb-4"
+      >
+        Ready to Begin?
+      </h2>
+      <p class="text-white/80 max-w-xl mx-auto mb-8">
+        Applications for {branding.admissionYear} are open. The earlier you apply,
+        the more scholarship opportunities await.
+      </p>
+      <a
+        href="/apply"
+        class="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-[var(--color-primary-600)] font-bold rounded-xl hover:bg-[var(--color-primary-50)] transition-all hover:-translate-y-0.5 cursor-pointer"
+      >
+        Start Application
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg
+        >
+      </a>
+    </div>
+  </section>
+</Layout>

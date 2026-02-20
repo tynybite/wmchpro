@@ -1,0 +1,179 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { testimonials } from "@wmchpro/data";
+
+const placementStats = [
+  { value: "100%", label: "Placement Assistance" },
+  { value: "50+", label: "Partner Clinics" },
+  { value: "₹3.5L", label: "Avg. Starting Salary" },
+  { value: "8+", label: "States Covered" },
+];
+
+const careerPaths = [
+  {
+    title: "Private Practice",
+    desc: "Open your own Electro-Homeopathy clinic and serve your community directly.",
+    icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
+  },
+  {
+    title: "Hospital Employment",
+    desc: "Join government or private hospitals as an Electro-Homeopathy specialist.",
+    icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
+  },
+  {
+    title: "Academic Career",
+    desc: "Teach at medical colleges and contribute to the next generation of practitioners.",
+    icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+  },
+  {
+    title: "Research & Publication",
+    desc: "Contribute to Electro-Homeopathy research and publish in medical journals.",
+    icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
+  },
+  {
+    title: "Community Health",
+    desc: "Work with NGOs and government programs to deliver healthcare in rural areas.",
+    icon: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z",
+  },
+  {
+    title: "Pharma & Wellness",
+    desc: "Join the growing alternative medicine and wellness industry.",
+    icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z",
+  },
+];
+---
+
+<Layout
+  title="Placements & Career"
+  description="WMCH placement support — 100% assistance, 50+ partner clinics, career paths in private practice, hospitals, academia. View placement statistics and alumni success stories."
+>
+  <!-- Hero -->
+  <section class="pt-12 pb-24 gradient-hero">
+    <div class="container-wide">
+      <div class="max-w-3xl">
+        <p
+          class="text-sm font-semibold text-[var(--color-primary-500)] uppercase tracking-widest mb-4"
+        >
+          Career & Placements
+        </p>
+        <h1
+          class="font-[var(--font-display)] text-5xl sm:text-6xl font-bold text-[var(--color-foreground)] leading-[1.08] mb-6"
+        >
+          Launch Your<br />Medical Career
+        </h1>
+        <p class="text-lg text-[var(--color-muted)] leading-relaxed">
+          Every WMCH graduate receives personalized career guidance, placement
+          assistance, and access to our growing network of partner clinics and
+          hospitals across India.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section
+    class="py-12 bg-[var(--color-surface-2)] border-y border-[var(--color-border)]"
+  >
+    <div class="container-wide">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        {
+          placementStats.map((stat) => (
+            <div class="text-center">
+              <div class="text-3xl font-bold font-[var(--font-display)] text-[var(--color-primary-500)]">
+                {stat.value}
+              </div>
+              <div class="text-sm text-[var(--color-muted)] mt-1">
+                {stat.label}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Career Paths -->
+  <section class="section-padding">
+    <div class="container-wide">
+      <SectionHeader
+        eyebrow="Career Paths"
+        title="Where Our Graduates Work"
+        description="WMCH alumni serve in diverse roles across India's healthcare ecosystem."
+      />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          careerPaths.map((path) => (
+            <div class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-[var(--color-primary-50)] flex items-center justify-center mb-4">
+                <svg
+                  class="w-5 h-5 text-[var(--color-primary-500)]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d={path.icon}
+                  />
+                </svg>
+              </div>
+              <h3 class="font-semibold text-[var(--color-foreground)] text-lg mb-2">
+                {path.title}
+              </h3>
+              <p class="text-sm text-[var(--color-muted)] leading-relaxed">
+                {path.desc}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Success Stories -->
+  <section class="section-padding bg-[var(--color-surface-2)]">
+    <div class="container-wide">
+      <SectionHeader eyebrow="Success Stories" title="Hear From Our Alumni" />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          testimonials
+            .filter(
+              (t) => t.role.includes("Graduate") || t.role.includes("Dr."),
+            )
+            .slice(0, 6)
+            .map((t) => (
+              <div class="bg-white rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
+                <div class="flex gap-1 mb-3">
+                  {Array.from({ length: t.rating }).map((_) => (
+                    <svg
+                      class="w-4 h-4 text-amber-400 fill-current"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+                <blockquote class="text-sm text-[var(--color-foreground)] leading-relaxed mb-4">
+                  "{t.quote}"
+                </blockquote>
+                <div class="flex items-center gap-3 pt-3 border-t border-[var(--color-border)]">
+                  <div class="w-8 h-8 rounded-full bg-[var(--color-primary-100)] flex items-center justify-center text-[var(--color-primary-600)] font-bold text-xs">
+                    {t.name[0]}
+                  </div>
+                  <div>
+                    <div class="font-semibold text-sm">{t.name}</div>
+                    <div class="text-xs text-[var(--color-muted)]">
+                      {t.role} · {t.program}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

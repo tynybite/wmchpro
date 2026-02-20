@@ -1,0 +1,192 @@
+---
+import { branding, contactInfo } from "@wmchpro/data";
+import { Facebook, Instagram, Linkedin, Youtube, Twitter } from "lucide-react";
+
+const socialIcons = {
+  facebook: { icon: Facebook, color: "hover:text-[#1877F2] hover:bg-white" },
+  instagram: { icon: Instagram, color: "hover:text-[#E4405F] hover:bg-white" },
+  linkedin: { icon: Linkedin, color: "hover:text-[#0A66C2] hover:bg-white" },
+  youtube: { icon: Youtube, color: "hover:text-[#FF0000] hover:bg-white" },
+  twitter: { icon: Twitter, color: "hover:text-[#1DA1F2] hover:bg-white" },
+};
+
+const programs = [
+  { href: "/programs/bems", label: "B.E.M.S." },
+  { href: "/programs/md", label: "M.D." },
+  { href: "/programs/phd", label: "Ph.D." },
+  { href: "/programs/dems", label: "D.E.M.S." },
+  { href: "/programs/cems", label: "C.E.M.S." },
+];
+
+const quickLinks = [
+  { href: "/admissions", label: "Admissions" },
+  { href: "/apply", label: "Apply Online" },
+  { href: "/placements", label: "Placements" },
+  { href: "/stipend", label: "Stipend Program" },
+  { href: "/news", label: "News & Events" },
+  { href: "/contact", label: "Contact Us" },
+];
+---
+
+<footer class="bg-[var(--color-foreground)] text-white">
+  <!-- Main footer -->
+  <div class="container-wide py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Brand -->
+      <div class="lg:col-span-1">
+        <a href="/" class="flex items-center gap-3 mb-5">
+          <img src={branding.logo} alt={branding.name} class="h-12 w-auto" />
+          <div>
+            <div
+              class="font-[var(--font-display)] font-bold text-white text-lg leading-tight"
+            >
+              {branding.shortName}
+            </div>
+            <div class="text-white/50 text-xs">Medical College & Hospital</div>
+          </div>
+        </a>
+        <p class="text-white/60 text-sm leading-relaxed mb-5">
+          {branding.tagline} Premier Electro-Homeopathy education in West Bengal.
+        </p>
+        <!-- Social links -->
+        <div class="flex gap-3">
+          {
+            Object.entries(contactInfo.socialMedia).map(([platform, url]) => {
+              const IconData =
+                socialIcons[platform as keyof typeof socialIcons];
+              const Icon = IconData?.icon;
+
+              if (!Icon) return null;
+
+              return (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Follow us on ${platform}`}
+                  class={`w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition-all duration-300 group ${IconData.color}`}
+                >
+                  <Icon className="w-5 h-5 text-white group-hover:text-current transition-colors" />
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <!-- Programs -->
+      <div>
+        <h3
+          class="font-semibold text-white mb-4 text-sm uppercase tracking-wider"
+        >
+          Programs
+        </h3>
+        <ul class="space-y-2.5">
+          {
+            programs.map((p) => (
+              <li>
+                <a
+                  href={p.href}
+                  class="text-white/60 hover:text-[var(--color-primary-300)] text-sm transition-colors"
+                >
+                  {p.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3
+          class="font-semibold text-white mb-4 text-sm uppercase tracking-wider"
+        >
+          Quick Links
+        </h3>
+        <ul class="space-y-2.5">
+          {
+            quickLinks.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  class="text-white/60 hover:text-[var(--color-primary-300)] text-sm transition-colors"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h3
+          class="font-semibold text-white mb-4 text-sm uppercase tracking-wider"
+        >
+          Contact
+        </h3>
+        <address class="not-italic space-y-3">
+          <div class="flex gap-3 text-sm text-white/60">
+            <span class="mt-0.5">📍</span>
+            <span>{contactInfo.address.full}</span>
+          </div>
+          <div class="flex gap-3 text-sm text-white/60">
+            <span>📞</span>
+            <a
+              href={`tel:+91${contactInfo.phone}`}
+              class="hover:text-[var(--color-primary-300)] transition-colors"
+            >
+              +91 {contactInfo.phone}
+            </a>
+          </div>
+          <div class="flex gap-3 text-sm text-white/60">
+            <span>✉️</span>
+            <a
+              href={`mailto:${contactInfo.email}`}
+              class="hover:text-[var(--color-primary-300)] transition-colors"
+            >
+              {contactInfo.email}
+            </a>
+          </div>
+          <div class="text-sm text-white/60">
+            <div class="font-medium text-white/80 mb-1">Hours</div>
+            <div>Mon–Fri: {contactInfo.workingHours.weekdays}</div>
+            <div>Sat: {contactInfo.workingHours.saturday}</div>
+            <div>Sun: {contactInfo.workingHours.sunday}</div>
+          </div>
+        </address>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-white/10">
+    <div
+      class="container-wide py-5 flex flex-col sm:flex-row items-center justify-between gap-3"
+    >
+      <p class="text-white/40 text-xs">
+        &copy; {new Date().getFullYear()}
+        {branding.name}. All rights reserved.
+      </p>
+      <div class="flex gap-5">
+        <a
+          href="/privacy"
+          class="text-white/40 hover:text-white/70 text-xs transition-colors"
+          >Privacy Policy</a
+        >
+        <a
+          href="/terms"
+          class="text-white/40 hover:text-white/70 text-xs transition-colors"
+          >Terms of Use</a
+        >
+        <a
+          href="/sitemap-index.xml"
+          class="text-white/40 hover:text-white/70 text-xs transition-colors"
+          >Sitemap</a
+        >
+      </div>
+    </div>
+  </div>
+</footer>

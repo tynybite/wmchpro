@@ -1,0 +1,59 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { FAQAccordion } from "../components/islands/FAQAccordion";
+import { faqs, faqCategories, branding } from "@wmchpro/data";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  name: `FAQs — ${branding.name}`,
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<Layout
+  title="Frequently Asked Questions"
+  description="FAQs about Wadeh Medical College — admissions, programs, fees, scholarships, placements, international students, and more."
+  schema={schema}
+>
+  <section class="pt-12 pb-24">
+    <div class="container-wide">
+      <SectionHeader
+        eyebrow="FAQs"
+        title="Frequently Asked Questions"
+        description="Find answers about admissions, programs, fees, placements, and more."
+      />
+      <FAQAccordion client:load faqs={faqs} categories={faqCategories} />
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section
+    class="section-padding bg-[var(--color-surface-2)] border-t border-[var(--color-border)]"
+  >
+    <div class="container-narrow text-center">
+      <h2
+        class="font-[var(--font-display)] text-2xl font-bold text-[var(--color-foreground)] mb-3"
+      >
+        Still Have Questions?
+      </h2>
+      <p class="text-[var(--color-muted)] mb-6">
+        Our admissions team is ready to help you with any additional queries.
+      </p>
+      <a
+        href="/contact"
+        class="inline-flex items-center gap-2 px-7 py-3.5 bg-[var(--color-primary-500)] text-white font-semibold rounded-xl hover:bg-[var(--color-primary-600)] transition-all hover:shadow-[var(--shadow-glow)] hover:-translate-y-0.5 cursor-pointer"
+      >
+        Contact Us
+      </a>
+    </div>
+  </section>
+</Layout>

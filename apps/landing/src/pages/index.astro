@@ -1,0 +1,65 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {
+  Hero,
+  Stats,
+  Programs,
+  Testimonials,
+  FAQs,
+  CTABanner,
+  WhyChoose,
+} from "../components/islands/HomeIsland";
+import { courses, faqs, testimonials, branding } from "@wmchpro/data";
+
+const stats = [
+  { value: 50, suffix: "+", label: "Students Placed" },
+  { value: 95, suffix: "%", label: "Positive Program ROI" },
+  { value: 98, suffix: "%", label: "Student Satisfaction" },
+  { value: 15, suffix: "+", label: "Expert Faculty" },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  name: branding.name,
+  alternateName: branding.shortName,
+  url: branding.collegeUrl,
+  description:
+    "Premier Electro-Homeopathy Medical College in West Bengal offering BEMS, MD, DEMS, CEMS programs.",
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Medical Programs",
+    itemListElement: courses.map((c, i) => ({
+      "@type": "Course",
+      position: i + 1,
+      name: c.title,
+      description: c.description,
+      provider: { "@type": "Organization", name: branding.name },
+    })),
+  },
+};
+---
+
+<Layout
+  title={branding.name}
+  description="Wadeh Medical College & Hospital — Premier Electro-Homeopathy education in West Bengal. BEMS, MD, DEMS, CEMS programs. Apply for 2026 admissions."
+  schema={schema}
+>
+  <Hero
+    client:load
+    admissionOpen={branding.admissionOpen}
+    admissionYear={branding.admissionYear}
+    admissionDeadline={branding.admissionDeadline}
+  />
+  <Stats client:visible stats={stats} />
+  <Programs
+    client:visible
+    courses={courses.filter((c) =>
+      ["B.E.M.S.", "M.D.", "D.E.M.S."].includes(c.shortTitle),
+    )}
+  />
+  <Testimonials client:visible testimonials={testimonials} />
+  <WhyChoose client:visible />
+  <FAQs client:visible faqs={faqs} />
+  <CTABanner client:visible />
+</Layout>

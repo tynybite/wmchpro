@@ -1,0 +1,236 @@
+---
+import { branding, contactInfo } from "@wmchpro/data";
+
+const navLinks = [
+  { href: "/", label: "Home" },
+  {
+    label: "Programs",
+    children: [
+      { href: "/programs/bems", label: "B.E.M.S." },
+      { href: "/programs/md", label: "M.D." },
+      { href: "/programs/phd", label: "Ph.D." },
+      { href: "/programs/dems", label: "D.E.M.S." },
+      { href: "/programs/cems", label: "C.E.M.S." },
+    ],
+  },
+  { href: "/admissions", label: "Admissions" },
+  { href: "/about", label: "About" },
+  { href: "/placements", label: "Placements" },
+  { href: "/news", label: "News" },
+  { href: "/contact", label: "Contact" },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 glass border-b border-[var(--color-border)]">
+  <nav
+    class="container-wide flex items-center justify-between h-16"
+    aria-label="Main navigation"
+  >
+    <!-- Logo -->
+    <a
+      href="/"
+      class="flex items-center gap-3 group"
+      aria-label={branding.name}
+    >
+      <img
+        src={branding.logo}
+        alt={branding.name}
+        class="h-10 w-auto group-hover:scale-105 transition-transform"
+      />
+      <div class="hidden sm:block">
+        <div
+          class="font-[var(--font-display)] font-bold text-[var(--color-foreground)] text-sm leading-tight"
+        >
+          {branding.shortName}
+        </div>
+        <div class="text-[var(--color-muted)] text-xs leading-tight">
+          Medical College
+        </div>
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+    <ul class="hidden lg:flex items-center gap-1" role="list">
+      {
+        navLinks.map((link) => (
+          <li class="relative group">
+            {link.children ? (
+              <>
+                <button
+                  class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-[var(--color-foreground)] hover:text-[var(--color-primary-500)] rounded-lg hover:bg-[var(--color-primary-50)] transition-all"
+                  aria-haspopup="true"
+                >
+                  {link.label}
+                  <svg
+                    class="w-3.5 h-3.5 transition-transform group-hover:rotate-180"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+                <ul
+                  class="absolute top-full left-0 mt-1 w-48 bg-white rounded-xl shadow-[var(--shadow-lg)] border border-[var(--color-border)] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0"
+                  role="menu"
+                >
+                  {link.children.map((child) => (
+                    <li role="none">
+                      <a
+                        href={child.href}
+                        role="menuitem"
+                        class:list={[
+                          "block px-4 py-2 text-sm transition-colors",
+                          currentPath === child.href
+                            ? "text-[var(--color-primary-500)] bg-[var(--color-primary-50)] font-medium"
+                            : "text-[var(--color-foreground)] hover:text-[var(--color-primary-500)] hover:bg-[var(--color-primary-50)]",
+                        ]}
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <a
+                href={link.href}
+                class:list={[
+                  "px-3 py-2 text-sm font-medium rounded-lg transition-all",
+                  currentPath === link.href
+                    ? "text-[var(--color-primary-500)] bg-[var(--color-primary-50)]"
+                    : "text-[var(--color-foreground)] hover:text-[var(--color-primary-500)] hover:bg-[var(--color-primary-50)]",
+                ]}
+              >
+                {link.label}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- CTA -->
+    <div class="flex items-center gap-3">
+      <a
+        href="/login"
+        class="hidden sm:inline-flex text-sm font-medium text-[var(--color-primary-500)] hover:text-[var(--color-primary-600)] transition-colors"
+      >
+        Login
+      </a>
+      <a
+        href="/apply"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-500)] text-white text-sm font-semibold rounded-xl hover:bg-[var(--color-primary-600)] transition-all hover:shadow-[var(--shadow-glow)] hover:-translate-y-0.5"
+      >
+        Apply Now
+      </a>
+
+      <!-- Mobile menu button -->
+      <button
+        id="mobile-menu-btn"
+        class="lg:hidden p-2 rounded-lg hover:bg-[var(--color-surface)] transition-colors"
+        aria-label="Toggle mobile menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div
+    id="mobile-menu"
+    class="lg:hidden hidden border-t border-[var(--color-border)] bg-white"
+    role="dialog"
+    aria-label="Mobile navigation"
+  >
+    <ul class="container-wide py-4 space-y-1" role="list">
+      {
+        navLinks.map((link) => (
+          <li>
+            {link.children ? (
+              <details class="group">
+                <summary class="flex items-center justify-between px-3 py-2 text-sm font-medium text-[var(--color-foreground)] rounded-lg hover:bg-[var(--color-primary-50)] cursor-pointer list-none">
+                  {link.label}
+                  <svg
+                    class="w-4 h-4 transition-transform group-open:rotate-180"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </summary>
+                <ul class="mt-1 ml-4 space-y-1">
+                  {link.children.map((child) => (
+                    <li>
+                      <a
+                        href={child.href}
+                        class="block px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-primary-500)] rounded-lg hover:bg-[var(--color-primary-50)] transition-colors"
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a
+                href={link.href}
+                class:list={[
+                  "block px-3 py-2 text-sm font-medium rounded-lg transition-colors",
+                  currentPath === link.href
+                    ? "text-[var(--color-primary-500)] bg-[var(--color-primary-50)]"
+                    : "text-[var(--color-foreground)] hover:bg-[var(--color-primary-50)]",
+                ]}
+              >
+                {link.label}
+              </a>
+            )}
+          </li>
+        ))
+      }
+      <li class="pt-2 border-t border-[var(--color-border)]">
+        <a
+          href="/login"
+          class="block px-3 py-2 text-sm text-[var(--color-primary-500)] font-medium"
+          >Login</a
+        >
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById("mobile-menu-btn");
+  const menu = document.getElementById("mobile-menu");
+  btn?.addEventListener("click", () => {
+    const isOpen = !menu?.classList.contains("hidden");
+    menu?.classList.toggle("hidden", isOpen);
+    btn.setAttribute("aria-expanded", String(!isOpen));
+  });
+</script>

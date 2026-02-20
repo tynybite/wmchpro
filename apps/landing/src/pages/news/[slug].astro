@@ -1,0 +1,166 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { blogPosts, branding } from "@wmchpro/data";
+
+export function getStaticPaths() {
+  return blogPosts.map((p) => ({
+    params: { slug: p.slug },
+    props: { post: p },
+  }));
+}
+
+export const prerender = true;
+
+const { post } = Astro.props;
+
+const relatedPosts = blogPosts
+  .filter((p) => p.id !== post.id && p.tags.some((t) => post.tags.includes(t)))
+  .slice(0, 3);
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.excerpt,
+  image: post.imageUrl,
+  author: { "@type": "Person", name: post.author },
+  datePublished: post.date,
+  publisher: {
+    "@type": "Organization",
+    name: branding.name,
+    url: branding.collegeUrl,
+  },
+};
+---
+
+<Layout title={post.title} description={post.excerpt} schema={schema}>
+  <article class="pt-12 pb-24">
+    <div class="container-narrow">
+      <!-- Header -->
+      <header class="mb-8">
+        <div class="flex flex-wrap gap-2 mb-4">
+          {
+            post.tags.map((tag) => (
+              <span class="px-3 py-1 bg-[var(--color-primary-50)] text-[var(--color-primary-600)] text-xs font-medium rounded-full">
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+        <h1
+          class="font-[var(--font-display)] text-3xl sm:text-4xl font-bold text-[var(--color-foreground)] leading-tight mb-4"
+        >
+          {post.title}
+        </h1>
+        <div class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
+          <div
+            class="w-8 h-8 rounded-full bg-[var(--color-primary-100)] flex items-center justify-center text-[var(--color-primary-600)] font-bold text-xs"
+          >
+            {post.author[0]}
+          </div>
+          <span>{post.author}</span>
+          <span>·</span>
+          <time datetime={post.date}
+            >{
+              new Date(post.date).toLocaleDateString("en-IN", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })
+            }</time
+          >
+        </div>
+      </header>
+
+      <!-- Image -->
+      <img
+        src={post.imageUrl}
+        alt={post.title}
+        class="w-full rounded-2xl mb-8 shadow-sm"
+        loading="eager"
+      />
+
+      <!-- Content -->
+      <div class="prose prose-lg max-w-none text-[var(--color-foreground)]">
+        <p class="text-lg text-[var(--color-muted)] leading-relaxed">
+          {post.content}
+        </p>
+      </div>
+
+      <!-- Share -->
+      <div
+        class="flex items-center gap-4 mt-10 pt-6 border-t border-[var(--color-border)]"
+      >
+        <span class="text-sm font-medium text-[var(--color-muted)]">Share:</span
+        >
+        <a
+          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${branding.collegeUrl}/news/${post.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] hover:bg-[var(--color-primary-50)] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Share on Twitter"
+        >
+          <span class="text-xs font-bold text-[var(--color-muted)]">X</span>
+        </a>
+        <a
+          href={`https://www.facebook.com/sharer/sharer.php?u=${branding.collegeUrl}/news/${post.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] hover:bg-[var(--color-primary-50)] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Share on Facebook"
+        >
+          <span class="text-xs font-bold text-[var(--color-muted)]">FB</span>
+        </a>
+        <a
+          href={`https://api.whatsapp.com/send?text=${encodeURIComponent(post.title + " " + branding.collegeUrl + "/news/" + post.slug)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] hover:bg-[var(--color-primary-50)] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Share on WhatsApp"
+        >
+          <span class="text-xs font-bold text-[var(--color-muted)]">WA</span>
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- Related -->
+  {
+    relatedPosts.length > 0 && (
+      <section class="section-padding bg-[var(--color-surface-2)] border-t border-[var(--color-border)]">
+        <div class="container-wide">
+          <h2 class="font-[var(--font-display)] text-2xl font-bold text-[var(--color-foreground)] mb-6">
+            Related Articles
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {relatedPosts.map((rp) => (
+              <a
+                href={`/news/${rp.slug}`}
+                class="group bg-white border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer"
+              >
+                <img
+                  src={rp.imageUrl}
+                  alt={rp.title}
+                  loading="lazy"
+                  class="w-full h-40 object-cover"
+                />
+                <div class="p-5">
+                  <h3 class="font-semibold text-[var(--color-foreground)] group-hover:text-[var(--color-primary-600)] transition-colors mb-2 line-clamp-2">
+                    {rp.title}
+                  </h3>
+                  <p class="text-xs text-[var(--color-muted)]">
+                    {new Date(rp.date).toLocaleDateString("en-IN", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Layout>

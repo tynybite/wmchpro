@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { ApplicationWizard } from "../components/islands/ApplicationWizard";
+import { branding } from "@wmchpro/data";
+---
+
+<Layout
+  title={`Apply Now — Admissions ${branding.admissionYear}`}
+  description={`Apply online to Wadeh Medical College for ${branding.admissionYear} admissions. BEMS, MD, PhD, DEMS, CEMS programs. Complete your application in 5 simple steps.`}
+>
+  <section class="pt-12 pb-24 relative overflow-hidden">
+    <!-- Background Decor -->
+    <div
+      class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none z-0"
+    >
+      <div
+        class="blob-1 absolute top-20 left-0 w-96 h-96 opacity-50 mix-blend-multiply"
+      >
+      </div>
+      <div
+        class="blob-2 absolute bottom-20 right-0 w-96 h-96 opacity-50 mix-blend-multiply"
+      >
+      </div>
+    </div>
+
+    <div class="container-wide relative z-10">
+      <div class="text-center mb-16">
+        <span
+          class="inline-block py-1 px-3 rounded-full bg-[var(--color-primary-50)] text-[var(--color-primary-700)] text-sm font-semibold tracking-wide uppercase mb-4"
+        >
+          Admissions Open {branding.admissionYear}
+        </span>
+        <h1
+          class="font-[var(--font-display)] text-5xl md:text-6xl font-bold text-[var(--color-foreground)] mb-6 tracking-tight"
+        >
+          Start Your Journey<br />
+          <span class="gradient-text">at WMCH</span>
+        </h1>
+        <p
+          class="text-lg text-[var(--color-muted)] max-w-2xl mx-auto leading-relaxed"
+        >
+          Complete the application form below to take the first step towards a
+          distinguished career in Electro-Homeopathy.
+        </p>
+      </div>
+
+      <div class="max-w-4xl mx-auto">
+        <ApplicationWizard client:load />
+      </div>
+    </div>
+  </section>
+</Layout>

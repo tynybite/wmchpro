@@ -1,0 +1,158 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { stipendData } from "@wmchpro/data";
+---
+
+<Layout
+  title="Stipend Program"
+  description="WMCH Stipend Program — financial support for eligible students. Monthly stipend of ₹10,000–₹20,000 during clinical training."
+>
+  <!-- Hero -->
+  <section class="pt-12 pb-24 gradient-hero">
+    <div class="container-wide">
+      <div class="max-w-3xl">
+        <p
+          class="text-sm font-semibold text-[var(--color-primary-500)] uppercase tracking-widest mb-4"
+        >
+          Financial Support
+        </p>
+        <h1
+          class="font-[var(--font-display)] text-5xl sm:text-6xl font-bold text-[var(--color-foreground)] leading-[1.08] mb-6"
+        >
+          Stipend Program
+        </h1>
+        <p class="text-lg text-[var(--color-muted)] leading-relaxed">
+          {stipendData.description}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stipend Tiers -->
+  <section class="section-padding">
+    <div class="container-narrow">
+      <SectionHeader
+        eyebrow={stipendData.programName}
+        title="Stipend Tiers"
+        description={`Earn up to ₹${stipendData.maxMonthly.toLocaleString("en-IN")} per month based on your experience level.`}
+      />
+
+      <div
+        class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm mb-8"
+      >
+        <div class="space-y-4">
+          {
+            stipendData.tiers.map((tier) => (
+              <div class="flex items-center justify-between py-3 border-b border-[var(--color-border)] last:border-0">
+                <div>
+                  <span class="font-medium text-[var(--color-foreground)]">
+                    {tier.level}
+                  </span>
+                  <span class="text-sm text-[var(--color-muted)] ml-2">
+                    ({tier.experience})
+                  </span>
+                </div>
+                <span class="text-xl font-bold font-[var(--font-display)] text-[var(--color-primary-500)]">
+                  ₹{tier.stipend.toLocaleString("en-IN")}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div
+        class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm"
+      >
+        <h3 class="font-semibold text-[var(--color-foreground)] mb-4">
+          Activities Include
+        </h3>
+        <ul class="space-y-2">
+          {
+            stipendData.activities.map((a) => (
+              <li class="flex items-start gap-3 text-sm text-[var(--color-muted)]">
+                <svg
+                  class="w-4 h-4 text-[var(--color-primary-400)] mt-0.5 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                {a}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility -->
+  <section class="section-padding bg-[var(--color-surface-2)]">
+    <div class="container-narrow">
+      <SectionHeader eyebrow="Requirements" title="Eligibility Criteria" />
+      <div
+        class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm"
+      >
+        <ul class="space-y-3">
+          {
+            stipendData.eligibility.map((item) => (
+              <li class="flex items-start gap-3 text-sm text-[var(--color-muted)]">
+                <svg
+                  class="w-5 h-5 text-[var(--color-primary-400)] mt-0.5 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-padding">
+    <div class="container-narrow text-center">
+      <h2
+        class="font-[var(--font-display)] text-3xl font-bold text-[var(--color-foreground)] mb-4"
+      >
+        Interested?
+      </h2>
+      <p class="text-[var(--color-muted)] mb-8">
+        Contact our admissions office for stipend application details and
+        eligibility verification.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a
+          href="/contact"
+          class="px-7 py-3.5 bg-[var(--color-primary-500)] text-white font-semibold rounded-xl hover:bg-[var(--color-primary-600)] transition-all hover:shadow-[var(--shadow-glow)] hover:-translate-y-0.5 cursor-pointer"
+        >
+          Contact Admissions
+        </a>
+        <a
+          href="/apply"
+          class="px-7 py-3.5 border-2 border-[var(--color-border)] font-semibold rounded-xl hover:border-[var(--color-primary-300)] transition-all cursor-pointer"
+        >
+          Apply Now
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
