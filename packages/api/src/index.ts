@@ -35,16 +35,20 @@ app.use('*', logger());
 // Security headers
 app.use('*', secureHeaders());
 
-// CORS — environment-based origins
-// SECURITY: In production, set CORS_ORIGINS env var (comma-separated).
-// Development defaults include localhost only.
 const defaultOrigins = ['http://localhost:3001', 'http://localhost:4321'];
-const corsOrigins = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-  : defaultOrigins;
 
 app.use('*', cors({
-  origin: corsOrigins,
+  origin: (origin) => {
+    if (!origin) return defaultOrigins[0];
+    const allowedOrigins = process.env.CORS_ORIGINS
+      ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+      : defaultOrigins;
+      
+    if (allowedOrigins.includes(origin) || origin.endsWith('.netlify.app') || origin.startsWith('http://localhost:')) {
+      return origin;
+    }
+    return allowedOrigins[0];
+  },
   credentials: true,
   allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization'],
