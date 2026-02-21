@@ -1,11 +1,33 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import StudentSidebar from './_components/student-sidebar';
+import SessionManager from '@/components/SessionManager';
 
 export const metadata: Metadata = {
   title: 'Student Portal — WMCH Pro',
 };
 
-export default function StudentLayout({ children }: { children: React.ReactNode }) {
+export default async function StudentLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('access_token')?.value;
+
+  if (!token) {
+    redirect('/login');
+  }
+
+  // Verify user has student role
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    const role = payload.role as string;
+
+    if (role === 'ADMIN' || role === 'MODERATOR') redirect('/admin');
+    if (role === 'TEACHER') redirect('/teacher');
+    // STUDENT continues to this layout
+  } catch {
+    redirect('/login');
+  }
+
   return (
     <div className="min-h-dvh bg-surface">
       <StudentSidebar />
@@ -14,6 +36,8 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           {children}
         </div>
       </main>
+      <SessionManager />
     </div>
   );
 }
+

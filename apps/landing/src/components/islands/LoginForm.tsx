@@ -59,6 +59,14 @@ export default function LoginForm() {
       redirectInput.value = redirectTo;
       form.appendChild(redirectInput);
 
+      if (rememberMe) {
+        const rememberInput = document.createElement('input');
+        rememberInput.type = 'hidden';
+        rememberInput.name = 'remember';
+        rememberInput.value = '1';
+        form.appendChild(rememberInput);
+      }
+
       document.body.appendChild(form);
       form.submit();
     } catch {

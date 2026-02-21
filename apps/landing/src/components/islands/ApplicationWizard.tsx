@@ -84,6 +84,8 @@ export function ApplicationWizard() {
   // Submit state
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isApiConnected, setIsApiConnected] = useState(true);
+
   const [appId, setAppId] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = window.localStorage.getItem('wmch_application_id');
@@ -113,45 +115,63 @@ export function ApplicationWizard() {
   }, [appId]);
 
   const saveDraft = useCallback(async (currentStepIndex: number, currentForm: FormData) => {
-    if (!appId) return;
+    if (!appId || !isApiConnected) return;
+
+    // Validate before sending — skip draft save if minimum data isn't ready
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const hasValidEmail = currentForm.email?.trim() && emailRegex.test(currentForm.email.trim());
+    const clampedStep = Math.max(0, Math.min(5, currentStepIndex));
+
+    // Build sanitized payload
+    const payload: Record<string, unknown> = {
+      id: appId,
+      currentStep: clampedStep,
+      stepData: {
+        personalInfo: {
+          fullName: currentForm.fullName, email: currentForm.email, phone: currentForm.phone,
+          dob: currentForm.dob, gender: currentForm.gender, fatherName: currentForm.fatherName,
+          address: currentForm.address, city: currentForm.city, state: currentForm.state, pincode: currentForm.pincode,
+        },
+        education: {
+          qualification: currentForm.qualification, board: currentForm.board,
+          passingYear: currentForm.passingYear, percentage: currentForm.percentage,
+          program: currentForm.program, session: currentForm.session,
+        },
+        documents: (Object.keys(files) as FileKey[]).filter(k => files[k]).map(k => ({ name: k, fileName: files[k]?.name })),
+        payment: { paymentId: paymentId, feeAmount: finalFee, couponCode: couponCode || null, discount },
+      },
+    };
+
+    if (currentForm.fullName?.trim()) payload.applicantName = currentForm.fullName.trim();
+    if (hasValidEmail) payload.applicantEmail = currentForm.email.trim();
+    if (currentForm.phone?.trim()) payload.applicantPhone = currentForm.phone.trim();
+
     setIsSaving(true);
     try {
-      await fetch(`${API_URL}/applications/draft`, {
+      const res = await fetch(`${API_URL}/applications/draft`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: appId,
-          applicantName: currentForm.fullName,
-          applicantEmail: currentForm.email,
-          applicantPhone: currentForm.phone,
-          currentStep: currentStepIndex,
-          stepData: {
-             personalInfo: {
-               fullName: currentForm.fullName, email: currentForm.email, phone: currentForm.phone,
-               dob: currentForm.dob, gender: currentForm.gender, fatherName: currentForm.fatherName,
-               address: currentForm.address, city: currentForm.city, state: currentForm.state, pincode: currentForm.pincode,
-             },
-             education: {
-               qualification: currentForm.qualification, board: currentForm.board,
-               passingYear: currentForm.passingYear, percentage: currentForm.percentage,
-               program: currentForm.program, session: currentForm.session,
-             },
-             documents: (Object.keys(files) as FileKey[]).filter(k => files[k]).map(k => ({ name: k, fileName: files[k]?.name })),
-             payment: { paymentId: paymentId, feeAmount: finalFee, couponCode: couponCode || null, discount },
-           },
-        }),
+        body: JSON.stringify(payload),
       });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        console.warn('Draft save rejected:', res.status, errData);
+      }
+      setIsApiConnected(true);
     } catch (err) {
-      console.warn('Failed to save draft', err);
+      console.warn('Failed to save draft (API down)', err);
+      setIsApiConnected(false);
     } finally {
       setIsSaving(false);
     }
-  }, [appId, files, paymentId, finalFee, couponCode, discount]);
-
-
+  }, [appId, files, paymentId, finalFee, couponCode, discount, isApiConnected]);
 
   const set = (key: keyof FormData, val: string | boolean) => setForm(p => ({ ...p, [key]: val }));
   const next = () => {
+    if (!isApiConnected) {
+      alert("Cannot proceed. Server is currently unreachable. Please check your connection or try again later.");
+      return;
+    }
     setStep(s => {
       const nextStep = Math.min(s + 1, STEPS.length - 1);
       saveDraft(nextStep, form);
@@ -160,12 +180,26 @@ export function ApplicationWizard() {
   };
   const prev = () => setStep(s => Math.max(s - 1, 0));
 
-  // ── Fetch application fee on mount ──
+  // ── Fetch application fee & Health check ──
   useEffect(() => {
-    fetch(`${API_URL}/applications/fee`)
-      .then(r => r.json())
-      .then(d => { if (d.fee) setApplicationFee(Number(d.fee)); })
-      .catch(() => {});
+    const checkApi = () => {
+      fetch(`${API_URL}/applications/fee`)
+        .then(r => {
+          if (!r.ok) throw new Error('API returning error');
+          return r.json();
+        })
+        .then(d => {
+          if (d.fee) setApplicationFee(Number(d.fee));
+          setIsApiConnected(true);
+        })
+        .catch(() => {
+          setIsApiConnected(false);
+        });
+    };
+
+    checkApi();
+    const interval = setInterval(checkApi, 30000); // Check every 30s
+    return () => clearInterval(interval);
   }, []);
 
   // ── Load Razorpay SDK ──
@@ -481,6 +515,21 @@ export function ApplicationWizard() {
       <div className="absolute top-0 left-0 h-1.5 bg-[var(--color-primary-100)] w-full">
         <div className="h-full bg-[var(--color-primary-500)] transition-all duration-500 ease-in-out" style={{ width: `${progress}%` }}></div>
       </div>
+
+      {/* Offline Warning Banner */}
+      {!isApiConnected && (
+        <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-fade-in relative z-10">
+          <svg className="w-5 h-5 text-red-500 mt-0.5 shrink-0 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <h4 className="text-sm font-bold text-red-800">Connection Error</h4>
+            <p className="text-xs text-red-700 mt-1">
+              We're currently unable to connect to the server. You can fill out the form, but cannot proceed to the next step or submit until the connection is restored.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Stepper */}
       <div className="mb-12 relative z-10">
@@ -806,7 +855,7 @@ export function ApplicationWizard() {
                 {/* Pay Button */}
                 <button
                   onClick={handlePayment}
-                  disabled={status === 'submitting'}
+                  disabled={status === 'submitting' || !isApiConnected}
                   className="w-full py-4 bg-[var(--color-primary-500)] text-white font-bold text-lg rounded-xl hover:bg-[var(--color-primary-600)] transition-all hover:-translate-y-1 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>

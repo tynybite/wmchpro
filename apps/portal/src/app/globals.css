@@ -27,3 +27,149 @@
     background: hsl(215 16% 47% / 0.5);
   }
 }
+
+/* ── Session Timeout Modal ── */
+.session-timeout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: st-fade-in 0.3s ease-out;
+}
+
+.session-timeout-backdrop {
+  position: absolute;
+  inset: 0;
+  background: hsl(220 20% 10% / 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.session-timeout-modal {
+  position: relative;
+  background: var(--color-surface, hsl(0 0% 100%));
+  border-radius: 16px;
+  padding: 2rem 2.5rem;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow:
+    0 24px 48px -12px hsl(220 20% 10% / 0.25),
+    0 0 0 1px hsl(220 16% 90% / 0.3);
+  animation: st-slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.session-timeout-ring-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 1.25rem;
+}
+
+.session-timeout-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  color: hsl(10 78% 54%);
+}
+
+.session-timeout-ring-progress {
+  transition: stroke-dashoffset 1s linear;
+}
+
+.session-timeout-countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: hsl(10 78% 54%);
+  letter-spacing: -0.02em;
+}
+
+.session-timeout-title {
+  font-family: var(--font-display, 'Playfair Display', serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-foreground, hsl(220 20% 10%));
+  margin-bottom: 0.5rem;
+}
+
+.session-timeout-desc {
+  font-size: 0.875rem;
+  color: var(--color-muted, hsl(215 16% 47%));
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.session-timeout-desc strong {
+  color: hsl(10 78% 54%);
+  font-weight: 600;
+}
+
+.session-timeout-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.session-timeout-btn-logout {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--color-border, hsl(220 16% 90%));
+  background: transparent;
+  color: var(--color-muted, hsl(215 16% 47%));
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.session-timeout-btn-logout:hover {
+  background: hsl(0 0% 96%);
+  color: var(--color-foreground, hsl(220 20% 10%));
+}
+
+.session-timeout-btn-stay {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  background: var(--color-primary, hsl(215 80% 50%));
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.session-timeout-btn-stay:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.session-timeout-btn-stay:focus-visible {
+  outline: 2px solid var(--color-primary, hsl(215 80% 50%));
+  outline-offset: 2px;
+}
+
+@keyframes st-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes st-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

@@ -14,7 +14,7 @@ const draftSchema = z.object({
   currentStep: z.number().int().min(0).max(5),
   stepData: z.record(z.unknown()),
   applicantName: z.string().optional(),
-  applicantEmail: z.string().email().optional(),
+  applicantEmail: z.union([z.string().email(), z.literal('')]).optional(),
   applicantPhone: z.string().optional(),
 });
 
@@ -150,7 +150,6 @@ applications.post('/submit', async (c) => {
 // ---- Admin: List all applications ----
 applications.get('/', requireAuth, requirePermission('applications:read'), async (c) => {
   const apps = await db.application.findMany({
-    where: { status: { not: 'DRAFT' } },
     orderBy: { createdAt: 'desc' },
   });
 

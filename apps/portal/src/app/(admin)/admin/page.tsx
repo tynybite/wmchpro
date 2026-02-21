@@ -42,12 +42,20 @@ export default async function AdminDashboard() {
   const token = await getServerToken();
 
   // Fetch dashboard stats from API
-  // For now, using placeholder data — will be replaced with real API calls
-  const stats = {
-    totalLeads: 156,
-    totalApplications: 42,
-    totalStudents: 328,
-    revenue: '₹24.5L',
+  const res = await api.get('/admin/dashboard/stats', token ? {
+    headers: { Authorization: `Bearer ${token}` }
+  } : undefined);
+  
+  const stats = (res.success && res.data ? res.data : {
+    totalLeads: 0,
+    totalApplications: 0,
+    totalStudents: 0,
+    revenue: '₹0',
+  }) as {
+    totalLeads: number;
+    totalApplications: number;
+    totalStudents: number;
+    revenue: string;
   };
 
   return (

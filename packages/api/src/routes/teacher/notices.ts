@@ -1,0 +1,50 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import { db } from '../../lib/db';
+import { requireAuth, getUser } from '../../middleware/auth';
+import { requireRole } from '../../middleware/rbac';
+
+const teacherNotices = new Hono();
+teacherNotices.use('*', requireAuth, requireRole('TEACHER', 'ADMIN'));
+
+// GET /teacher/notices — notices visible to teachers
+teacherNotices.get('/', async (c) => {
+  const notices = await db.notice.findMany({
+    where: {
+      isActive: true,
+      targetRole: { in: ['all', 'teacher'] },
+    },
+    orderBy: { publishedAt: 'desc' },
+    include: { creator: { select: { fullName: true } } },
+  });
+
+  return c.json({ success: true, data: notices });
+});
+
+// POST /teacher/notices — teacher creates a notice (for their students)
+const createNoticeSchema = z.object({
+  title: z.string().min(1),
+  content: z.string().min(1),
+  targetRole: z.enum(['all', 'student', 'teacher']).default('student'),
+});
+
+teacherNotices.post('/', async (c) => {
+  const user = getUser(c);
+  const body = await c.req.json();
+  const result = createNoticeSchema.safeParse(body);
+  if (!result.success) return c.json({ success: false, errors: result.error.flatten() }, 400);
+
+  const profile = await db.profile.findUnique({ where: { userId: user.userId } });
+  if (!profile) return c.json({ success: false, error: 'Profile not found' }, 404);
+
+  const notice = await db.notice.create({
+    data: {
+      ...result.data,
+      createdBy: profile.id,
+    },
+  });
+
+  return c.json({ success: true, data: notice }, 201);
+});
+
+export default teacherNotices;

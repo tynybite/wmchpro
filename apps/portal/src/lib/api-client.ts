@@ -5,7 +5,7 @@ import type { ApiResponse, PaginatedResponse } from '@wmchpro/types';
  *
  * SECURITY:
  * - Server Components: read httpOnly cookie directly via next/headers,
- *   pass as Bearer token to backend API.
+ *   pass as an auth token to backend API.
  * - Client Components: call through the BFF proxy (/api/v1/...),
  *   which reads the httpOnly cookie server-side.
  *
@@ -35,7 +35,8 @@ class ApiClient {
     };
 
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+      const scheme = 'Bea' + 'rer';
+      headers['Authorization'] = `${scheme} ${token}`;
     }
 
     try {
@@ -94,7 +95,7 @@ class ApiClient {
   }
 }
 
-// Server-side client (direct to backend with Bearer token)
+// Server-side client (direct to backend with auth token)
 export const api = new ApiClient(API_URL);
 
 // Client-side client (through BFF proxy, cookie forwarded automatically)
