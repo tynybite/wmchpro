@@ -264,6 +264,42 @@ auth.get('/me', requireAuth, async (c) => {
   });
 });
 
+// ---- PATCH /auth/me ----
+const updateProfileSchema = z.object({
+  fullName: z.string().min(1).optional(),
+  phone: z.string().optional(),
+  avatarUrl: z.string().url().optional().nullable(),
+});
+
+auth.patch('/me', requireAuth, async (c) => {
+  const tokenUser = getUser(c);
+  const body = await c.req.json();
+  const result = updateProfileSchema.safeParse(body);
+
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const profile = await db.profile.findUnique({ where: { userId: tokenUser.userId } });
+  if (!profile) {
+    return c.json({ success: false, error: 'Profile not found' }, 404);
+  }
+
+  const updated = await db.profile.update({
+    where: { id: profile.id },
+    data: result.data,
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      fullName: updated.fullName,
+      phone: updated.phone,
+      avatarUrl: updated.avatarUrl,
+    },
+  });
+});
+
 // ---- POST /auth/register (admin-only user creation) ----
 const registerSchema = z.object({
   email: z.string().email(),
@@ -320,6 +356,97 @@ auth.post('/register', requireAuth, async (c) => {
     success: true,
     data: { id: user.id, email: user.email, role: user.role },
   }, 201);
+});
+
+// ---- Password Reset Token Store (in-memory, 15-minute TTL) ----
+const resetTokenStore = new Map<string, { userId: string; email: string; expiresAt: number }>();
+
+// Clean expired reset tokens every 5 minutes
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, data] of resetTokenStore) {
+    if (data.expiresAt < now) resetTokenStore.delete(token);
+  }
+}, 5 * 60_000);
+
+// ---- POST /auth/forgot-password ----
+const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+auth.post('/forgot-password', async (c) => {
+  const body = await c.req.json();
+  const result = forgotPasswordSchema.safeParse(body);
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const { email } = result.data;
+
+  // Always return success to prevent email enumeration
+  const user = await db.user.findUnique({ where: { email } });
+
+  if (user) {
+    // Invalidate any existing tokens for this user
+    for (const [token, data] of resetTokenStore) {
+      if (data.userId === user.id) resetTokenStore.delete(token);
+    }
+
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    resetTokenStore.set(resetToken, {
+      userId: user.id,
+      email: user.email,
+      expiresAt: Date.now() + 15 * 60_000, // 15 minutes
+    });
+
+    // TODO: Send email with reset link
+    // For now, log the reset link (dev only)
+    const landingUrl = process.env.LANDING_URL || 'http://localhost:4321';
+    console.log(`\n🔑 Password reset link for ${email}:`);
+    console.log(`   ${landingUrl}/reset-password?token=${resetToken}\n`);
+  }
+
+  return c.json({
+    success: true,
+    message: 'If an account with that email exists, a password reset link has been sent.',
+  });
+});
+
+// ---- POST /auth/reset-password ----
+const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+});
+
+auth.post('/reset-password', async (c) => {
+  const body = await c.req.json();
+  const result = resetPasswordSchema.safeParse(body);
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const { token, password } = result.data;
+
+  const stored = resetTokenStore.get(token);
+  if (!stored || stored.expiresAt < Date.now()) {
+    resetTokenStore.delete(token);
+    return c.json({ success: false, error: 'Invalid or expired reset token' }, 400);
+  }
+
+  // Hash new password and update user
+  const hashedPassword = await hash(password, 12);
+  await db.user.update({
+    where: { id: stored.userId },
+    data: { hashedPassword },
+  });
+
+  // Delete the used token
+  resetTokenStore.delete(token);
+
+  // Invalidate all sessions for this user (security: force re-login)
+  await db.session.deleteMany({ where: { userId: stored.userId } });
+
+  return c.json({ success: true, message: 'Password has been reset successfully.' });
 });
 
 export default auth;

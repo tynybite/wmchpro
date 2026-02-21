@@ -78,6 +78,7 @@ app.route('/leads', leadRoutes);
 
 // Application routes: rate-limited public endpoints (30 req/min)
 app.use('/applications/draft', rateLimit(60_000, 30));
+app.use('/applications/upload', rateLimit(60_000, 30));
 app.use('/applications/submit', rateLimit(60_000, 10));
 app.use('/applications/validate-coupon', rateLimit(60_000, 20));
 app.route('/applications', applicationRoutes);

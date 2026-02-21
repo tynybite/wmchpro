@@ -131,7 +131,7 @@ export function hasAnyPermission(role: Role, permissions: Permission[]): boolean
  */
 export const ROLE_ALLOWED_ROUTES: Record<Role, readonly string[]> = {
   ADMIN: ['/admin'],
-  MODERATOR: ['/admin/leads', '/admin/applications'],
+  MODERATOR: ['/moderator'],
   TEACHER: ['/teacher'],
   STUDENT: ['/student'],
 } as const;
@@ -141,7 +141,7 @@ export const ROLE_ALLOWED_ROUTES: Record<Role, readonly string[]> = {
  */
 export const ROLE_LANDING_PAGE: Record<Role, string> = {
   ADMIN: '/admin',
-  MODERATOR: '/admin/leads',
+  MODERATOR: '/moderator',
   TEACHER: '/teacher',
   STUDENT: '/student',
 } as const;

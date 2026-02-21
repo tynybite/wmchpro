@@ -15,6 +15,7 @@ const navItems = [
   { label: 'Attendance', href: '/teacher/attendance', icon: <ClipboardList className="h-5 w-5" /> },
   { label: 'Exams & Results', href: '/teacher/exams', icon: <FileText className="h-5 w-5" /> },
   { label: 'Notices', href: '/teacher/notices', icon: <Bell className="h-5 w-5" /> },
+  { label: 'Profile', href: '/teacher/profile', icon: <LayoutDashboard className="h-5 w-5" /> },
 ];
 
 export default function TeacherSidebar() {

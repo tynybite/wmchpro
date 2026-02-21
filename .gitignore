@@ -28,3 +28,6 @@ packages/api/prisma/*.db
 
 # Logs
 *.log
+
+# Uploads (user-uploaded files stored on server)
+uploads/

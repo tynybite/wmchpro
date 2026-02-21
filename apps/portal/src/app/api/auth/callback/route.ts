@@ -5,7 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 /** Role → landing page mapping (mirrors @wmchpro/types ROLE_LANDING_PAGE) */
 const ROLE_LANDING: Record<string, string> = {
   ADMIN: '/admin',
-  MODERATOR: '/admin/leads',
+  MODERATOR: '/moderator',
   TEACHER: '/teacher',
   STUDENT: '/student',
 };

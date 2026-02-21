@@ -21,7 +21,8 @@ export default async function StudentLayout({ children }: { children: React.Reac
     const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
     const role = payload.role as string;
 
-    if (role === 'ADMIN' || role === 'MODERATOR') redirect('/admin');
+    if (role === 'ADMIN') redirect('/admin');
+    if (role === 'MODERATOR') redirect('/moderator');
     if (role === 'TEACHER') redirect('/teacher');
     // STUDENT continues to this layout
   } catch {

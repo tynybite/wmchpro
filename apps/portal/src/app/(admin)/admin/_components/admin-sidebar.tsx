@@ -33,6 +33,7 @@ const navItems: NavItem[] = [
   { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
   { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
   { label: 'Settings', href: '/admin/settings', icon: <Settings className="h-5 w-5" />, permission: 'settings:read' },
+  { label: 'Profile', href: '/admin/profile', icon: <Users className="h-5 w-5" /> },
 ];
 
 export default function AdminSidebar() {

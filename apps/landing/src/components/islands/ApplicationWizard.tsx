@@ -3,7 +3,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 
 // ── Config ──
 const STEPS = ['Personal Info', 'Education & Program', 'Documents', 'Review', 'Payment'];
-const GOOGLE_SCRIPT_URL = (import.meta as any).env?.PUBLIC_GOOGLE_SCRIPT_URL || '';
 const RAZORPAY_KEY = (import.meta as any).env?.PUBLIC_RAZORPAY_KEY_ID || '';
 const API_URL = (import.meta as any).env?.PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -52,12 +51,53 @@ function generateAppId() {
   });
 }
 
-function convertToBase64(file: File): Promise<string> {
+// convertToBase64 removed — files now uploaded as multipart FormData to server
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+const COMPRESS_MAX_DIM = 1600; // max width/height after resize
+const COMPRESS_QUALITY = 0.7;  // 70% quality — good balance of size vs clarity
+
+/**
+ * Compress an image client-side using Canvas.
+ * Resizes to max 1600px on longest side, outputs as WebP (or JPEG fallback).
+ * Returns a new File object that is much smaller.
+ */
+async function compressImage(file: File): Promise<File> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve((reader.result as string).split(',')[1]);
-    reader.onerror = reject;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+
+      let { width, height } = img;
+      // Only downscale, never upscale
+      if (width > COMPRESS_MAX_DIM || height > COMPRESS_MAX_DIM) {
+        const ratio = Math.min(COMPRESS_MAX_DIM / width, COMPRESS_MAX_DIM / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { resolve(file); return; }
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Try WebP first (best compression), fall back to JPEG
+      const outputType = 'image/webp';
+      canvas.toBlob((blob) => {
+        if (!blob) { resolve(file); return; }
+        // If the compressed version is somehow larger, use original
+        if (blob.size >= file.size) { resolve(file); return; }
+        const ext = outputType === 'image/webp' ? 'webp' : 'jpg';
+        const name = file.name.replace(/\.[^.]+$/, `.${ext}`);
+        resolve(new File([blob], name, { type: outputType }));
+      }, outputType, COMPRESS_QUALITY);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to load image')); };
+    img.src = url;
   });
 }
 
@@ -212,30 +252,26 @@ export function ApplicationWizard() {
     return () => { document.body.removeChild(script); };
   }, []);
 
-  // ── Background file upload on selection ──
+  // ── Background file upload to server ──
   const uploadFileInBackground = useCallback(async (key: FileKey, file: File) => {
-    if (!GOOGLE_SCRIPT_URL || uploadedRef.current[key]) return;
+    if (uploadedRef.current[key]) return;
 
     setUploadStatus(p => ({ ...p, [key]: 'uploading' }));
     try {
-      const base64 = await convertToBase64(file);
-      const payload = {
-        applicationId: 'PENDING',
-        applicantName: form.fullName || 'Applicant',
-        files: [{
-          fieldName: FILE_FIELDS[key],
-          name: `${key}-${(form.fullName || 'applicant').replace(/\s+/g, '_')}.${file.name.split('.').pop()}`,
-          type: file.type,
-          data: base64,
-        }],
-      };
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('applicationId', appId);
+      formData.append('fieldName', FILE_FIELDS[key]);
 
-      await fetch(GOOGLE_SCRIPT_URL, {
+      const res = await fetch(`${API_URL}/applications/upload`, {
         method: 'POST',
-        body: JSON.stringify(payload),
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
+        body: formData,
       });
+
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.error || 'Upload failed');
+      }
 
       uploadedRef.current[key] = true;
       setUploadStatus(p => ({ ...p, [key]: 'uploaded' }));
@@ -243,19 +279,38 @@ export function ApplicationWizard() {
       console.error(`Upload failed for ${key}:`, err);
       setUploadStatus(p => ({ ...p, [key]: 'failed' }));
     }
-  }, [form.fullName]);
+  }, [appId]);
 
-  const handleFileChange = useCallback((key: FileKey) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    if (file && file.size > 2 * 1024 * 1024) {
-      alert(`${FILE_FIELDS[key]} must be under 2 MB`);
+  const handleFileChange = useCallback((key: FileKey) => async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFile = e.target.files?.[0] ?? null;
+    if (!rawFile) return;
+
+    // Validate: images only
+    if (!ALLOWED_TYPES.includes(rawFile.type)) {
+      alert(`Only image files are allowed (JPEG, PNG, WebP). You selected: ${rawFile.type || 'unknown type'}`);
       e.target.value = '';
       return;
     }
+
+    // Validate: max 10 MB
+    if (rawFile.size > MAX_FILE_SIZE) {
+      alert(`${FILE_FIELDS[key]} must be under 10 MB. Your file is ${(rawFile.size / (1024 * 1024)).toFixed(1)} MB.`);
+      e.target.value = '';
+      return;
+    }
+
+    // Compress before storing/uploading
+    setUploadStatus(p => ({ ...p, [key]: 'uploading' }));
+    let file: File;
+    try {
+      file = await compressImage(rawFile);
+    } catch {
+      file = rawFile; // fallback to original if compression fails
+    }
+
     setFiles(prev => ({ ...prev, [key]: file }));
     uploadedRef.current[key] = false;
-    setUploadStatus(p => ({ ...p, [key]: 'idle' }));
-    if (file) uploadFileInBackground(key, file);
+    uploadFileInBackground(key, file);
   }, [uploadFileInBackground]);
 
   const allFilesUploaded = (Object.keys(FILE_FIELDS) as FileKey[]).every(k => files[k] !== null);
@@ -352,38 +407,21 @@ export function ApplicationWizard() {
   const handleSubmitAfterPayment = async (payId: string) => {
     setStatus('submitting');
     setErrorMsg('');
-    const applicationId = generateAppId();
+    const applicationId = appId; // Use the same ID used during file uploads
 
     try {
-      // Re-upload any files that failed (final attempt with correct app ID)
-      const processedFiles = await Promise.all(
-        (Object.entries(files) as [FileKey, File | null][])
-          .filter(([, file]) => file !== null)
-          .map(async ([key, file]) => ({
-            fieldName: FILE_FIELDS[key as FileKey],
-            name: `${key}-${form.fullName.replace(/\s+/g, '_')}.${file!.name.split('.').pop()}`,
-            type: file!.type,
-            data: await convertToBase64(file!),
-          }))
+      // Re-upload any files that failed during background upload
+      const failedUploads = (Object.keys(FILE_FIELDS) as FileKey[]).filter(
+        k => files[k] && !uploadedRef.current[k]
       );
-
-      // Final Google Drive upload with correct ID
-      if (GOOGLE_SCRIPT_URL) {
-        const payload = {
-          applicationId,
-          applicantName: form.fullName,
-          applicantEmail: form.email,
-          applicantPhone: form.phone,
-          program: form.program,
-          files: processedFiles,
-        };
-
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload),
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-        });
+      for (const key of failedUploads) {
+        if (files[key]) {
+          const formData = new FormData();
+          formData.append('file', files[key]!);
+          formData.append('applicationId', applicationId);
+          formData.append('fieldName', FILE_FIELDS[key]);
+          await fetch(`${API_URL}/applications/upload`, { method: 'POST', body: formData });
+        }
       }
 
       // Save to Supabase via API
@@ -412,10 +450,9 @@ export function ApplicationWizard() {
               passingYear: form.passingYear, percentage: form.percentage,
               program: form.program, session: form.session,
             },
-            documents: processedFiles.map(f => ({ name: f.fieldName, fileName: f.name })),
             payment: { paymentId: payId, feeAmount: finalFee, couponCode: couponCode || null, discount },
           },
-          documents: processedFiles.map(f => ({ name: f.fieldName, fileName: f.name })),
+          // documents are already stored in DB by the upload endpoint
         }),
       });
 
@@ -676,7 +713,7 @@ export function ApplicationWizard() {
           <div className="space-y-5 animate-count-up">
             <div className="flex items-center gap-3 p-4 bg-[var(--color-primary-50)] text-[var(--color-primary-800)] rounded-xl border border-[var(--color-primary-200)] text-sm mb-2">
               <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
-              <span>Upload documents below. Files upload <strong>immediately</strong> in the background. <strong>Max 2 MB</strong> per file.</span>
+              <span>Upload documents below (images only — JPEG, PNG, WebP). <strong>Max 10 MB</strong> per file. Files are <strong>auto-compressed</strong> to save space.</span>
             </div>
 
             {(Object.keys(FILE_FIELDS) as FileKey[]).map(key => (
@@ -709,7 +746,7 @@ export function ApplicationWizard() {
                 </div>
                 <input
                   type="file"
-                  accept="image/*,.pdf"
+                  accept="image/jpeg,image/png,image/webp,image/heic"
                   onChange={handleFileChange(key)}
                   className="block w-full text-sm text-[var(--color-muted)] file:mr-4 file:py-2.5 file:px-5 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary-500)] file:text-white hover:file:bg-[var(--color-primary-600)] file:cursor-pointer file:transition-colors"
                 />

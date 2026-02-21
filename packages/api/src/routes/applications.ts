@@ -3,6 +3,17 @@ import { z } from 'zod';
 import { db } from '../lib/db';
 import { requireAuth, getUser } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads', 'applications');
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+// Ensure uploads dir exists at startup
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
 
 const applications = new Hono();
 
@@ -191,6 +202,117 @@ applications.post('/:id/reject', requireAuth, requirePermission('applications:ap
   });
 
   return c.json({ success: true, data: app });
+});
+
+// ---- Public: Upload document for application ----
+applications.post('/upload', async (c) => {
+  try {
+    const body = await c.req.parseBody();
+    const file = body['file'];
+    const appId = body['applicationId'] as string;
+    const fieldName = body['fieldName'] as string;
+
+    if (!appId || !fieldName) {
+      return c.json({ success: false, error: 'applicationId and fieldName are required' }, 400);
+    }
+
+    if (!file || !(file instanceof File)) {
+      return c.json({ success: false, error: 'No file provided' }, 400);
+    }
+
+    // Validate MIME type
+    if (!ALLOWED_MIME.includes(file.type)) {
+      return c.json({ success: false, error: `Only image files allowed (JPEG, PNG, WebP). Got: ${file.type}` }, 400);
+    }
+
+    // Validate size
+    if (file.size > MAX_UPLOAD_SIZE) {
+      return c.json({ success: false, error: `File too large. Max 10 MB, got ${(file.size / (1024 * 1024)).toFixed(1)} MB` }, 400);
+    }
+
+    // Create app-specific directory
+    const appDir = path.join(UPLOADS_DIR, appId);
+    if (!fs.existsSync(appDir)) {
+      fs.mkdirSync(appDir, { recursive: true });
+    }
+
+    // Sanitize filename
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'webp';
+    const safeName = `${fieldName.replace(/[^a-z0-9_-]/gi, '_').toLowerCase()}.${ext}`;
+    const filePath = path.join(appDir, safeName);
+
+    // Write file to disk
+    const buffer = Buffer.from(await file.arrayBuffer());
+    fs.writeFileSync(filePath, buffer);
+
+    // Build the document record
+    const fileUrl = `/applications/file/${appId}/${safeName}`;
+    const docRecord = {
+      fieldName,
+      fileName: safeName,
+      originalName: file.name,
+      mimeType: file.type,
+      size: buffer.length,
+      url: fileUrl,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    // Update the application's documents array in DB
+    const existing = await db.application.findUnique({ where: { id: appId } });
+    if (existing) {
+      const docs = Array.isArray(existing.documents) ? (existing.documents as any[]) : [];
+      // Replace if same fieldName already exists
+      const filtered = docs.filter((d: any) => d.fieldName !== fieldName);
+      filtered.push(docRecord);
+
+      await db.application.update({
+        where: { id: appId },
+        data: { documents: filtered as any },
+      });
+    }
+
+    return c.json({
+      success: true,
+      data: {
+        url: fileUrl,
+        fileName: safeName,
+        size: buffer.length,
+      },
+    });
+  } catch (err: any) {
+    console.error('Upload error:', err);
+    return c.json({ success: false, error: 'Upload failed' }, 500);
+  }
+});
+
+// ---- Public: Serve uploaded file ----
+applications.get('/file/:appId/:filename', async (c) => {
+  const { appId, filename } = c.req.param();
+
+  // Sanitize path components
+  if (appId.includes('..') || filename.includes('..')) {
+    return c.json({ success: false, error: 'Invalid path' }, 400);
+  }
+
+  const filePath = path.join(UPLOADS_DIR, appId, filename);
+  if (!fs.existsSync(filePath)) {
+    return c.json({ success: false, error: 'File not found' }, 404);
+  }
+
+  const data = fs.readFileSync(filePath);
+
+  // Determine content type from extension
+  const ext = path.extname(filename).toLowerCase();
+  const mimeMap: Record<string, string> = {
+    '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+    '.png': 'image/png', '.webp': 'image/webp',
+    '.heic': 'image/heic', '.heif': 'image/heif',
+  };
+  const contentType = mimeMap[ext] || 'application/octet-stream';
+
+  c.header('Content-Type', contentType);
+  c.header('Cache-Control', 'public, max-age=31536000, immutable');
+  return c.body(data);
 });
 
 export default applications;
