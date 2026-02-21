@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "build": "astro build",
+    "start": "node dist/server/entry.mjs",
     "preview": "astro preview",
     "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
-    "@astrojs/netlify": "^6.3.0",
+    "@astrojs/node": "^9.5.4",
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.2.1",
     "@tailwindcss/vite": "^4.0.6",
