@@ -408,7 +408,7 @@ auth.post('/forgot-password', async (c) => {
 
   return c.json({
     success: true,
-    message: 'If an account with that email exists, a password reset link has been sent.',
+    message: 'If an account with that email exists, a   password reset link has been sent.',
   });
 });
 

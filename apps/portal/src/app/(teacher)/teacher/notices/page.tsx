@@ -79,7 +79,7 @@ export default function TeacherNoticesPage() {
 
       {/* Create Form */}
       {showCreate && (
-        <div className="bg-white border border-border rounded-xl p-5 space-y-4">
+        <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
           <h3 className="font-semibold text-foreground">Create Notice</h3>
           <div>
             <label className="block text-xs font-medium text-muted mb-1.5">Title</label>
@@ -128,7 +128,7 @@ export default function TeacherNoticesPage() {
 
       {/* Notice List */}
       {notices.length === 0 ? (
-        <div className="bg-white border border-border rounded-xl p-12 text-center">
+        <div className="bg-surface border border-border rounded-xl p-12 text-center">
           <Bell className="h-12 w-12 text-muted mx-auto mb-4" />
           <p className="text-foreground font-medium">No Notices</p>
           <p className="text-sm text-muted mt-1">There are no notices to display.</p>
@@ -136,7 +136,7 @@ export default function TeacherNoticesPage() {
       ) : (
         <div className="space-y-3">
           {notices.map((notice) => (
-            <div key={notice.id} className="bg-white border border-border rounded-xl p-5">
+            <div key={notice.id} className="bg-surface border border-border rounded-xl p-5">
               <div className="flex items-start justify-between mb-2">
                 <h3 className="font-semibold text-foreground">{notice.title}</h3>
                 <span className="text-xs font-medium bg-surface px-2 py-1 rounded-md text-muted capitalize">{notice.targetRole}</span>

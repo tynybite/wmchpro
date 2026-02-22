@@ -14,7 +14,6 @@ const navItems = [
   { label: 'Leads', href: '/moderator/leads', icon: <Target className="h-5 w-5" /> },
   { label: 'Applications', href: '/moderator/applications', icon: <FileText className="h-5 w-5" /> },
   { label: 'Students', href: '/moderator/students', icon: <GraduationCap className="h-5 w-5" /> },
-  { label: 'Profile', href: '/moderator/profile', icon: <LayoutDashboard className="h-5 w-5" /> },
 ];
 
 export default function ModeratorSidebar() {
@@ -36,7 +35,7 @@ export default function ModeratorSidebar() {
   return (
     <>
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-md border border-border"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-surface shadow-md border border-border"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -47,7 +46,7 @@ export default function ModeratorSidebar() {
       )}
 
       <aside className={cn(
-        'fixed top-0 left-0 h-dvh w-[260px] bg-white border-r border-border flex flex-col z-40 transition-transform duration-300',
+        'fixed top-0 left-0 h-dvh w-[260px] bg-surface border-r border-border flex flex-col z-40 transition-transform duration-300',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       )}>
         {/* Header */}

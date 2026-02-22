@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import TeacherSidebar from './_components/teacher-sidebar';
 import SessionManager from '@/components/SessionManager';
+import { DashboardHeader } from '@/components/dashboard-header';
 
 export const metadata: Metadata = {
   title: 'Teacher Portal — WMCH Pro',
@@ -31,8 +32,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-dvh bg-surface">
       <TeacherSidebar />
-      <main className="lg:ml-[260px]">
-        <div className="p-6 lg:p-8 pt-16 lg:pt-8">
+      <main className="lg:ml-[260px] flex flex-col min-h-dvh">
+        <DashboardHeader />
+        <div className="flex-1 p-6 lg:p-8 pt-16 lg:pt-8">
           {children}
         </div>
       </main>

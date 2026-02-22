@@ -4,6 +4,7 @@
    ============================================================ */
 
 @import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   /* Fonts */
@@ -77,6 +78,17 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark {
+    --color-background: hsl(0 0% 5%);
+    --color-surface: hsl(0 0% 9%);
+    --color-surface-2: hsl(0 0% 14%);
+    --color-foreground: hsl(0 0% 98%);
+    --color-muted: hsl(0 0% 65%);
+    --color-border: hsl(0 0% 18%);
+    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 20px 60px -12px hsl(0 0% 0% / 0.8);
   }
 
   h1,

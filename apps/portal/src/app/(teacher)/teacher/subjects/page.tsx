@@ -45,7 +45,7 @@ export default function TeacherSubjectsPage() {
       </div>
 
       {subjects.length === 0 ? (
-        <div className="bg-white border border-border rounded-xl p-12 text-center">
+        <div className="bg-surface border border-border rounded-xl p-12 text-center">
           <BookOpen className="h-12 w-12 text-muted mx-auto mb-4" />
           <p className="text-foreground font-medium">No Subjects Assigned</p>
           <p className="text-sm text-muted mt-1">Contact administration to get subjects assigned.</p>
@@ -53,7 +53,7 @@ export default function TeacherSubjectsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {subjects.map((subject) => (
-            <div key={subject.id} className="bg-white border border-border rounded-xl p-5 hover:shadow-md transition-shadow">
+            <div key={subject.id} className="bg-surface border border-border rounded-xl p-5 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h3 className="font-semibold text-foreground">{subject.name}</h3>

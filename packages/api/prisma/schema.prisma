@@ -585,3 +585,14 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+// ============================================================
+// ROLL NUMBER SEQUENCE
+// ============================================================
+
+model Sequence {
+  name  String @id // e.g., ROLL_2026_CEMS
+  value Int    @default(0)
+
+  @@map("sequences")
+}

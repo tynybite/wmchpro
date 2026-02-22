@@ -44,7 +44,7 @@ const SECTIONS: SectionDef[] = [
     title: "Institution",
     description: "College name, abbreviation, and tagline",
     icon: Building2,
-    iconColor: "text-blue-600 bg-blue-50",
+    iconColor: "text-foreground bg-surface-2",
     fields: [
       { key: "college_name", label: "College Name", type: "text", placeholder: "Wadeh Medical College & Hospital" },
       { key: "college_short_name", label: "Short Name", type: "text", placeholder: "WMCH" },
@@ -130,14 +130,14 @@ function SettingsField({
   value: any;
   onChange: (val: any) => void;
 }) {
-  const baseInput = "w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all";
+  const baseInput = "w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground transition-all";
 
   if (field.type === "boolean") {
     return (
       <div className="flex items-center justify-between py-1">
         <div>
-          <label className="text-sm font-medium text-gray-800">{field.label}</label>
-          {field.description && <p className="text-xs text-gray-500 mt-0.5">{field.description}</p>}
+          <label className="text-sm font-medium text-foreground">{field.label}</label>
+          {field.description && <p className="text-xs text-muted mt-0.5">{field.description}</p>}
         </div>
         <button
           type="button"
@@ -148,7 +148,7 @@ function SettingsField({
             value ? "bg-emerald-500" : "bg-gray-300"
           }`}
         >
-          <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+          <span className={`inline-block h-4 w-4 transform rounded-full bg-surface shadow-sm transition-transform duration-200 ${
             value ? "translate-x-6" : "translate-x-1"
           }`} />
         </button>
@@ -158,7 +158,7 @@ function SettingsField({
 
   return (
     <div>
-      <label htmlFor={field.key} className="block text-sm font-medium text-gray-800 mb-1.5">
+      <label htmlFor={field.key} className="block text-sm font-medium text-foreground mb-1.5">
         {field.label}
       </label>
       {field.type === "textarea" ? (
@@ -198,7 +198,7 @@ function SettingsField({
         />
       )}
       {field.description && (
-        <p className="text-xs text-gray-400 mt-1">{field.description}</p>
+        <p className="text-xs text-muted mt-1">{field.description}</p>
       )}
     </div>
   );
@@ -314,14 +314,14 @@ export function SettingsManager({ initialSettings }: Props) {
                 }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                   isActive
-                    ? "bg-gray-900 text-white"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                    ? "bg-foreground text-background"
+                    : "text-muted hover:text-foreground hover:bg-surface-2"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{section.title}</span>
                 {hasChanges && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-surface-20 shrink-0" />
                 )}
               </button>
             );
@@ -330,11 +330,11 @@ export function SettingsManager({ initialSettings }: Props) {
 
         {/* Save All */}
         {dirty.size > 0 && (
-          <div className="mt-6 pt-4 border-t border-gray-200">
+          <div className="mt-6 pt-4 border-t border-border">
             <button
               onClick={saveAll}
               disabled={savingAll}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-foreground text-background hover:bg-foreground/80 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {savingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save All ({dirty.size})
@@ -354,17 +354,17 @@ export function SettingsManager({ initialSettings }: Props) {
             <section
               key={section.id}
               id={`section-${section.id}`}
-              className="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden"
+              className="bg-surface rounded-xl border border-border/80 shadow-sm overflow-hidden"
             >
               {/* Section Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/40">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface-2/40">
                 <div className="flex items-center gap-3">
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${section.iconColor}`}>
                     <Icon className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-900">{section.title}</h3>
-                    <p className="text-xs text-gray-500">{section.description}</p>
+                    <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
+                    <p className="text-xs text-muted">{section.description}</p>
                   </div>
                 </div>
 
@@ -373,7 +373,7 @@ export function SettingsManager({ initialSettings }: Props) {
                     <>
                       <button
                         onClick={() => resetSection(section)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Reset
@@ -381,7 +381,7 @@ export function SettingsManager({ initialSettings }: Props) {
                       <button
                         onClick={() => saveSection(section)}
                         disabled={isSaving}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-foreground text-background hover:bg-foreground/80 disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
                         Save
@@ -412,7 +412,7 @@ export function SettingsManager({ initialSettings }: Props) {
         <button
           onClick={saveAll}
           disabled={savingAll}
-          className="lg:hidden fixed bottom-6 right-6 z-40 flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 cursor-pointer"
+          className="lg:hidden fixed bottom-6 right-6 z-40 flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/80 disabled:opacity-50 cursor-pointer"
         >
           {savingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save ({dirty.size})

@@ -1,0 +1,304 @@
+"use client";
+
+import React, { useState } from "react";
+import { 
+  ArrowLeft, 
+  MapPin, 
+  Phone, 
+  Mail, 
+  BookOpen, 
+  GraduationCap, 
+  Calendar,
+  IndianRupee,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  FileText,
+  AlertTriangle
+} from "lucide-react";
+import { Badge } from "@wmchpro/ui";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+
+interface Props {
+  initialStudent: any;
+}
+
+export function StudentProfile({ initialStudent }: Props) {
+  const router = useRouter();
+  const [student, setStudent] = useState(initialStudent);
+  const [activeTab, setActiveTab] = useState<"overview" | "academics" | "attendance" | "finance" | "library">("overview");
+
+  // Utilities
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "ACTIVE": return "success";
+      case "GRADUATED": return "default";
+      case "INACTIVE": return "secondary";
+      default: return "destructive";
+    }
+  };
+
+  const getAttendanceStats = () => {
+    if (!student.attendance || student.attendance.length === 0) return { present: 0, total: 0, percent: 0 };
+    const present = student.attendance.filter((a: any) => a.status === "PRESENT").length;
+    return {
+      present,
+      total: student.attendance.length,
+      percent: Math.round((present / student.attendance.length) * 100)
+    };
+  };
+
+  const attStats = getAttendanceStats();
+
+  return (
+    <div className="space-y-6 pb-12">
+      {/* Header / Back Navigation */}
+      <div className="flex items-center gap-4">
+        <button 
+          onClick={() => router.back()} 
+          className="p-2 rounded-full hover:bg-surface-2 transition-colors text-muted"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <div>
+          <h1 className="text-2xl font-display font-bold text-foreground">{student.profile.fullName}</h1>
+          <p className="text-sm text-muted">Enrollment No: {student.enrollmentNumber}</p>
+        </div>
+      </div>
+
+      {/* Main Profile Card Card */}
+      <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden flex flex-col md:flex-row gap-8 p-6 lg:p-8">
+         <div className="flex flex-col items-center text-center shrink-0 w-full md:w-56">
+            <div className="w-32 h-32 rounded-full bg-primary-50 flex items-center justify-center text-5xl font-bold text-primary-700 overflow-hidden relative mb-4 shadow-inner">
+               {student.profile.avatarUrl ? (
+                  <Image src={student.profile.avatarUrl} alt={student.profile.fullName} fill className="object-cover" />
+               ) : (
+                  student.profile.fullName.charAt(0)
+               )}
+            </div>
+            <Badge variant={getStatusColor(student.status)} className="mb-2">
+               {student.status}
+            </Badge>
+            <p className="font-semibold text-foreground mt-2">{student.batch?.program?.name}</p>
+            <p className="text-sm text-muted">{student.batch?.name}</p>
+         </div>
+
+         <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
+            <div>
+               <h3 className="text-xs font-bold uppercase tracking-wider text-muted mb-3 border-b border-border pb-2">Contact Info</h3>
+               <div className="space-y-3">
+                  <div className="flex items-center gap-3 text-sm text-foreground">
+                     <Mail className="w-4 h-4 text-muted" />
+                     <span className="truncate">{student.user?.email || "No email linked"}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-foreground">
+                     <Phone className="w-4 h-4 text-muted" />
+                     <span>{student.profile.phone || "No phone linked"}</span>
+                  </div>
+               </div>
+            </div>
+
+            <div>
+               <h3 className="text-xs font-bold uppercase tracking-wider text-muted mb-3 border-b border-border pb-2">Academic Info</h3>
+               <div className="space-y-3">
+                  <div className="flex items-center gap-3 text-sm text-foreground">
+                     <Calendar className="w-4 h-4 text-muted" />
+                     <span>Admitted: {new Date(student.admissionDate).toLocaleDateString()}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-foreground">
+                     <BookOpen className="w-4 h-4 text-muted" />
+                     <span>Roll Number: {student.rollNumber || "Not Assigned"}</span>
+                  </div>
+               </div>
+            </div>
+
+            {/* Quick Metrics */}
+            <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4 mt-2">
+               <div className="bg-surface-2 rounded-xl p-4 border border-border">
+                  <p className="text-xs font-medium text-muted mb-1">Attendance</p>
+                  <p className="text-xl font-bold text-foreground">{attStats.percent}%</p>
+               </div>
+               <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+                  <p className="text-xs font-medium text-emerald-600 mb-1">Fee Balance</p>
+                  <p className="text-xl font-bold text-emerald-900">
+                     <IndianRupee className="w-4 h-4 inline -mt-1 mr-0.5" />
+                     {(student.feeLedger || []).reduce((acc: number, f: any) => acc + (f.amountDue - f.amountPaid), 0).toLocaleString()}
+                  </p>
+               </div>
+               <div className="bg-surface-2 rounded-xl p-4 border border-border">
+                  <p className="text-xs font-medium text-foreground mb-1">Exams Cleared</p>
+                  <p className="text-xl font-bold text-foreground">
+                     {(student.examResults || []).filter((r: any) => parseFloat(r.marksObtained) >= 40).length}
+                  </p>
+               </div>
+               <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                  <p className="text-xs font-medium text-amber-600 mb-1">Library Books</p>
+                  <p className="text-xl font-bold text-amber-900">
+                     {(student.bookIssues || []).filter((b: any) => !b.returnedDate).length}
+                  </p>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden flex flex-col h-[600px]">
+         <div className="flex items-center overflow-x-auto border-b border-border px-4 py-3 gap-2">
+            {[
+               { id: "overview", label: "Overview", icon: FileText },
+               { id: "academics", label: "Exams & Results", icon: GraduationCap },
+               { id: "attendance", label: "Attendance Log", icon: Clock },
+               { id: "finance", label: "Fee Ledgers", icon: IndianRupee },
+               { id: "library", label: "Library", icon: BookOpen },
+            ].map(tab => (
+               <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                     activeTab === tab.id 
+                       ? "bg-foreground text-background" 
+                       : "text-muted hover:bg-surface-2"
+                  }`}
+               >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+               </button>
+            ))}
+         </div>
+
+         {/* Tab Content */}
+         <div className="flex-1 p-6 overflow-y-auto bg-surface-2/30">
+            {activeTab === "overview" && (
+               <div className="max-w-3xl space-y-6">
+                  <h3 className="text-lg font-semibold text-foreground">Student Profile Timeline</h3>
+                  <div className="space-y-4">
+                     {/* Mock timeline for now */}
+                     <div className="flex gap-4">
+                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        </div>
+                        <div>
+                           <p className="font-medium text-foreground">Admission Confirmed</p>
+                           <p className="text-sm text-muted">Student was enrolled into {student.batch?.name} program.</p>
+                           <p className="text-xs text-muted mt-1">{new Date(student.admissionDate).toLocaleDateString()}</p>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            )}
+
+            {activeTab === "finance" && (
+               <div className="space-y-4">
+                  {(!student.feeLedger || student.feeLedger.length === 0) ? (
+                     <div className="flex flex-col items-center justify-center py-12 text-muted">
+                        <IndianRupee className="w-12 h-12 mb-3" />
+                        <p>No fee ledgers found for this student.</p>
+                     </div>
+                  ) : (
+                     <div className="bg-surface rounded-lg border border-border overflow-hidden">
+                        <table className="w-full text-left border-collapse text-sm">
+                           <thead>
+                              <tr className="bg-surface-2 border-b border-border">
+                                 <th className="px-4 py-3 font-semibold text-muted">Component</th>
+                                 <th className="px-4 py-3 font-semibold text-muted">Due Date</th>
+                                 <th className="px-4 py-3 font-semibold text-muted text-right">Amount Due</th>
+                                 <th className="px-4 py-3 font-semibold text-muted text-right">Paid</th>
+                                 <th className="px-4 py-3 font-semibold text-muted">Status</th>
+                              </tr>
+                           </thead>
+                           <tbody className="divide-y divide-gray-100">
+                              {student.feeLedger.map((ledger: any) => (
+                                 <tr key={ledger.id}>
+                                    <td className="px-4 py-3 font-medium text-foreground">Course Installment</td>
+                                    <td className="px-4 py-3 text-muted">{new Date(ledger.dueDate).toLocaleDateString()}</td>
+                                    <td className="px-4 py-3 text-right font-medium text-foreground">₹{ledger.amountDue}</td>
+                                    <td className="px-4 py-3 text-right text-muted">₹{ledger.amountPaid}</td>
+                                    <td className="px-4 py-3">
+                                       <Badge variant={ledger.status === "PAID" ? "success" : ledger.status === "PENDING" ? "secondary" : "destructive"}>
+                                          {ledger.status}
+                                       </Badge>
+                                    </td>
+                                 </tr>
+                              ))}
+                           </tbody>
+                        </table>
+                     </div>
+                  )}
+               </div>
+            )}
+
+            {activeTab === "attendance" && (
+               <div className="space-y-4">
+                 {(!student.attendance || student.attendance.length === 0) ? (
+                     <div className="flex flex-col items-center justify-center py-12 text-muted">
+                        <Clock className="w-12 h-12 mb-3" />
+                        <p>No attendance records logged.</p>
+                     </div>
+                  ) : (
+                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {student.attendance.map((att: any) => (
+                           <div key={att.id} className="bg-surface p-4 rounded-lg border border-border shadow-sm flex items-center justify-between">
+                              <div>
+                                 <p className="font-medium text-foreground">{new Date(att.date).toLocaleDateString()}</p>
+                                 <p className="text-xs text-muted">Marked by {att.markedBy}</p>
+                              </div>
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${att.status === "PRESENT" ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-600"}`}>
+                                 {att.status === "PRESENT" ? <CheckCircle2 className="w-5 h-5"/> : <XCircle className="w-5 h-5"/>}
+                              </div>
+                           </div>
+                        ))}
+                     </div>
+                  )}
+               </div>
+            )}
+
+            {activeTab === "academics" && (
+               <div className="space-y-4">
+                 {(!student.examResults || student.examResults.length === 0) ? (
+                     <div className="flex flex-col items-center justify-center py-12 text-muted">
+                        <GraduationCap className="w-12 h-12 mb-3" />
+                        <p>No exam results available.</p>
+                     </div>
+                  ) : (
+                     <div className="bg-surface rounded-lg border border-border overflow-hidden">
+                        <table className="w-full text-left border-collapse text-sm">
+                           <thead>
+                              <tr className="bg-surface-2 border-b border-border">
+                                 <th className="px-4 py-3 font-semibold text-muted">Subject</th>
+                                 <th className="px-4 py-3 font-semibold text-muted">Exam Type</th>
+                                 <th className="px-4 py-3 font-semibold text-muted">Marks</th>
+                                 <th className="px-4 py-3 font-semibold text-muted">Grade</th>
+                              </tr>
+                           </thead>
+                           <tbody className="divide-y divide-gray-100">
+                              {student.examResults.map((res: any) => (
+                                 <tr key={res.id}>
+                                    <td className="px-4 py-3 font-medium text-foreground">{res.exam.subject.name}</td>
+                                    <td className="px-4 py-3 text-muted">{res.exam.examType}</td>
+                                    <td className="px-4 py-3 font-medium text-foreground">{res.marksObtained} / {res.exam.maxMarks}</td>
+                                    <td className="px-4 py-3">
+                                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-2 text-foreground">
+                                          {res.grade || "N/A"}
+                                       </span>
+                                    </td>
+                                 </tr>
+                              ))}
+                           </tbody>
+                        </table>
+                     </div>
+                  )}
+               </div>
+            )}
+
+            {activeTab === "library" && (
+               <div className="flex flex-col items-center justify-center py-12 text-muted">
+                  <BookOpen className="w-12 h-12 mb-3" />
+                  <p>Library module integration coming soon.</p>
+               </div>
+            )}
+         </div>
+      </div>
+    </div>
+  );
+}

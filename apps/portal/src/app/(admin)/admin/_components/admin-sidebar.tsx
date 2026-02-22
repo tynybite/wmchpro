@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, FileText, GraduationCap,
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
-  Calendar, BookOpen,
+  ChevronDown, Calendar, BookOpen,
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -14,9 +14,10 @@ import { useSidebar } from './sidebar-context';
 
 interface NavItem {
   label: string;
-  href: string;
+  href?: string;
   icon: React.ReactNode;
   permission?: string;
+  subItems?: { label: string; href: string }[];
 }
 
 const navItems: NavItem[] = [
@@ -32,8 +33,15 @@ const navItems: NavItem[] = [
   { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-5 w-5" />, permission: 'subjects:read' },
   { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
   { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
-  { label: 'Settings', href: '/admin/settings', icon: <Settings className="h-5 w-5" />, permission: 'settings:read' },
-  { label: 'Profile', href: '/admin/profile', icon: <Users className="h-5 w-5" /> },
+  { 
+    label: 'Settings', 
+    icon: <Settings className="h-5 w-5" />, 
+    permission: 'settings:read',
+    subItems: [
+      { label: 'Branding', href: '/admin/settings/branding' },
+      { label: 'SMTP Settings', href: '/admin/settings/smtp' }
+    ]
+  },
 ];
 
 export default function AdminSidebar() {
@@ -42,6 +50,11 @@ export default function AdminSidebar() {
   const { collapsed, toggle: toggleCollapse } = useSidebar();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userRole, setUserRole] = useState<string>('ADMIN');
+  const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
+
+  const toggleSubmenu = (label: string) => {
+    setExpandedMenus((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
   useEffect(() => {
     // Read role from JWT cookie
@@ -93,24 +106,66 @@ export default function AdminSidebar() {
 
       {/* Nav */}
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto custom-scrollbar">
-        {visibleItems.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            onClick={(e) => { e.preventDefault(); router.push(item.href); setMobileOpen(false); }}
-            className={cn(
-              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
-              isActive(item.href)
-                ? 'bg-primary-500 text-white shadow-sm'
-                : 'text-muted hover:text-foreground hover:bg-surface-2',
-              collapsed && 'justify-center px-2',
-            )}
-            title={collapsed ? item.label : undefined}
-          >
-            {item.icon}
-            {!collapsed && <span>{item.label}</span>}
-          </a>
-        ))}
+        {visibleItems.map((item) => {
+          const hasActiveSubItem = item.subItems?.some(sub => isActive(sub.href));
+          const isExpanded = expandedMenus[item.label] || hasActiveSubItem;
+          
+          return (
+            <div key={item.label} className="space-y-1">
+              <a
+                href={item.href || '#'}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  if (item.subItems) {
+                    toggleSubmenu(item.label);
+                  } else if (item.href) {
+                    router.push(item.href); 
+                    setMobileOpen(false); 
+                  }
+                }}
+                className={cn(
+                  'flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+                  (item.href && isActive(item.href)) || hasActiveSubItem
+                    ? 'bg-primary-500 text-white shadow-sm'
+                    : 'text-muted hover:text-foreground hover:bg-surface-2',
+                  collapsed && 'justify-center px-2',
+                )}
+                title={collapsed ? item.label : undefined}
+              >
+                <div className="flex items-center gap-3">
+                  {item.icon}
+                  {!collapsed && <span>{item.label}</span>}
+                </div>
+                {!collapsed && item.subItems && (
+                  <ChevronDown className={cn("h-4 w-4 transition-transform text-current opacity-70", isExpanded && "rotate-180")} />
+                )}
+              </a>
+              {!collapsed && item.subItems && isExpanded && (
+                <div className="pl-11 pr-3 space-y-1 mt-1">
+                  {item.subItems.map((sub) => (
+                    <a
+                      key={sub.href}
+                      href={sub.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        router.push(sub.href);
+                        setMobileOpen(false);
+                      }}
+                      className={cn(
+                        'block px-3 py-2 rounded-md text-sm transition-colors',
+                        isActive(sub.href)
+                          ? 'text-primary-600 font-medium bg-primary-50'
+                          : 'text-muted hover:text-foreground hover:bg-surface-2'
+                      )}
+                    >
+                      {sub.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* Bottom */}
@@ -133,7 +188,7 @@ export default function AdminSidebar() {
     <>
       {/* Mobile toggle */}
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-md border border-border"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-surface shadow-md border border-border"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -150,7 +205,7 @@ export default function AdminSidebar() {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 h-dvh bg-white border-r border-border flex flex-col z-40 transition-all duration-300',
+          'fixed top-0 left-0 h-dvh bg-surface border-r border-border flex flex-col z-40 transition-all duration-300',
           collapsed ? 'w-[68px]' : 'w-[260px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
@@ -159,7 +214,7 @@ export default function AdminSidebar() {
 
         {/* Collapse toggle (desktop) */}
         <button
-          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 rounded-full bg-white border border-border shadow-sm items-center justify-center hover:bg-surface-2 transition-colors"
+          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 rounded-full bg-surface border border-border shadow-sm items-center justify-center hover:bg-surface-2 transition-colors"
           onClick={toggleCollapse}
         >
           {collapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronLeft className="h-3 w-3" />}

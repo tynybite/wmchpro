@@ -72,7 +72,7 @@ export default function DataForm({
   };
 
   return (
-    <div className="bg-white shadow rounded-xl p-6 border border-border">
+    <div className="bg-surface shadow rounded-xl p-6 border border-border">
       {title && <h3 className="text-lg font-display font-semibold mb-4">{title}</h3>}
       {error && (
         <div className="mb-4 p-3 bg-error-50 text-error-600 rounded-md text-sm border border-error-200">

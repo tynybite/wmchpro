@@ -97,7 +97,7 @@ export default function TeacherAttendancePage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-border rounded-xl p-4">
+      <div className="bg-surface border border-border rounded-xl p-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-medium text-muted mb-1.5">Subject</label>
@@ -136,7 +136,7 @@ export default function TeacherAttendancePage() {
 
       {/* Student List */}
       {students.length > 0 && (
-        <div className="bg-white border border-border rounded-xl overflow-hidden">
+        <div className="bg-surface border border-border rounded-xl overflow-hidden">
           {/* Summary bar */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface">
             <div className="flex items-center gap-4 text-xs font-medium">
@@ -207,14 +207,14 @@ export default function TeacherAttendancePage() {
       )}
 
       {!loading && selectedSubject && selectedBatch && students.length === 0 && (
-        <div className="bg-white border border-border rounded-xl p-12 text-center">
+        <div className="bg-surface border border-border rounded-xl p-12 text-center">
           <p className="text-foreground font-medium">No Students Found</p>
           <p className="text-sm text-muted mt-1">This batch has no enrolled students.</p>
         </div>
       )}
 
       {!selectedSubject && (
-        <div className="bg-white border border-border rounded-xl p-12 text-center">
+        <div className="bg-surface border border-border rounded-xl p-12 text-center">
           <p className="text-muted text-sm">Select a subject and batch to mark attendance.</p>
         </div>
       )}

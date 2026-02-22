@@ -18,9 +18,9 @@ export default async function ApplicationPage(props: { params: Promise<{ id: str
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center pb-4 border-b border-gray-100">
+      <div className="flex justify-between items-center pb-4 border-b border-border">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Application Details</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Application Details</h2>
         </div>
       </div>
       <ApplicationDetail application={application} />

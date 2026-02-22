@@ -11,10 +11,10 @@ export default async function ModeratorApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center pb-4 border-b border-gray-100">
+      <div className="flex justify-between items-center pb-4 border-b border-border">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Applications</h2>
-          <p className="text-sm text-gray-500 mt-1">Review and manage student applications.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Applications</h2>
+          <p className="text-sm text-muted mt-1">Review and manage student applications.</p>
         </div>
       </div>
       <ApplicationsTable applications={applications} />

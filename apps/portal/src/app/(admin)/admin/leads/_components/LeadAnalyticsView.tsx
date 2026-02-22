@@ -76,10 +76,10 @@ export function LeadAnalyticsView({ leads }: Props) {
   }, [leads]);
 
   const StatCard = ({ title, value, icon: Icon, trendStr, color }: any) => (
-    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between">
+    <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm flex items-start justify-between">
       <div>
-        <p className="text-sm font-medium text-gray-500 mb-1">{title}</p>
-        <h3 className="text-3xl font-bold text-gray-900 mb-2">{value}</h3>
+        <p className="text-sm font-medium text-muted mb-1">{title}</p>
+        <h3 className="text-3xl font-bold text-foreground mb-2">{value}</h3>
         {trendStr && (
            <p className="text-xs font-medium text-green-600 flex items-center gap-1">
              <TrendingUp className="w-3 h-3" />
@@ -98,7 +98,7 @@ export function LeadAnalyticsView({ leads }: Props) {
       
       {/* Top Value Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Leads (Loaded)" value={stats.total} icon={Users} color="bg-blue-50 text-blue-600" />
+        <StatCard title="Total Leads (Loaded)" value={stats.total} icon={Users} color="bg-surface-2 text-foreground" />
 
         <StatCard title="New Uncontacted" value={stats.newLeads} icon={Target} color="bg-indigo-50 text-indigo-600" />
         <StatCard title="Conversion Rate" value={`${stats.conversionRate}%`} icon={Award} color="bg-green-50 text-green-600" />
@@ -107,8 +107,8 @@ export function LeadAnalyticsView({ leads }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Pipeline / Status Bar Chart */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">Pipeline Velocity</h3>
+        <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm">
+          <h3 className="text-lg font-semibold text-foreground mb-6">Pipeline Velocity</h3>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.byStatus} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -130,8 +130,8 @@ export function LeadAnalyticsView({ leads }: Props) {
         </div>
 
         {/* Programs / Course Distribution Pie Chart */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Demand by Program</h3>
+        <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm flex flex-col">
+          <h3 className="text-lg font-semibold text-foreground mb-2">Demand by Program</h3>
           <div className="flex-1 min-h-[280px]">
              {stats.byProgram.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -163,16 +163,16 @@ export function LeadAnalyticsView({ leads }: Props) {
                   </PieChart>
                 </ResponsiveContainer>
              ) : (
-                <div className="h-full flex items-center justify-center text-sm text-gray-400">Not enough data</div>
+                <div className="h-full flex items-center justify-center text-sm text-muted">Not enough data</div>
              )}
           </div>
         </div>
 
         {/* Lead Generation Over Time - Area Chart */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
+        <div className="bg-surface p-6 rounded-2xl border border-border shadow-sm lg:col-span-2">
            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-gray-900">Lead Generation Trend</h3>
-              <p className="text-xs text-gray-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-100">Chronological</p>
+              <h3 className="text-lg font-semibold text-foreground">Lead Generation Trend</h3>
+              <p className="text-xs text-muted bg-surface-2 px-3 py-1 rounded-full border border-border">Chronological</p>
            </div>
            
            <div className="h-[300px] w-full">

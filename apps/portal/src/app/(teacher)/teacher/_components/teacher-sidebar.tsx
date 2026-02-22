@@ -15,7 +15,6 @@ const navItems = [
   { label: 'Attendance', href: '/teacher/attendance', icon: <ClipboardList className="h-5 w-5" /> },
   { label: 'Exams & Results', href: '/teacher/exams', icon: <FileText className="h-5 w-5" /> },
   { label: 'Notices', href: '/teacher/notices', icon: <Bell className="h-5 w-5" /> },
-  { label: 'Profile', href: '/teacher/profile', icon: <LayoutDashboard className="h-5 w-5" /> },
 ];
 
 export default function TeacherSidebar() {
@@ -37,7 +36,7 @@ export default function TeacherSidebar() {
   return (
     <>
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-md border border-border"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-surface shadow-md border border-border"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -48,7 +47,7 @@ export default function TeacherSidebar() {
       )}
 
       <aside className={cn(
-        'fixed top-0 left-0 h-dvh w-[260px] bg-white border-r border-border flex flex-col z-40 transition-transform duration-300',
+        'fixed top-0 left-0 h-dvh w-[260px] bg-surface border-r border-border flex flex-col z-40 transition-transform duration-300',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       )}>
         {/* Header */}

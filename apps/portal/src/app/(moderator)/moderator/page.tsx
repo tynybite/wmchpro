@@ -53,7 +53,7 @@ export default function ModeratorDashboard() {
           <button
             key={card.label}
             onClick={() => router.push(card.href)}
-            className="bg-white border border-border rounded-xl p-5 text-left hover:shadow-md transition-all duration-200 group cursor-pointer"
+            className="bg-surface border border-border rounded-xl p-5 text-left hover:shadow-md transition-all duration-200 group cursor-pointer"
           >
             <div className="flex items-center justify-between mb-3">
               <div className={`w-10 h-10 rounded-lg ${card.color} flex items-center justify-center`}>
@@ -73,7 +73,7 @@ export default function ModeratorDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             onClick={() => router.push('/moderator/leads')}
-            className="flex items-center gap-3 p-4 bg-white border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 p-4 bg-surface border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
           >
             <Target className="h-5 w-5 text-sky-500" />
             <div>
@@ -83,7 +83,7 @@ export default function ModeratorDashboard() {
           </button>
           <button
             onClick={() => router.push('/moderator/applications')}
-            className="flex items-center gap-3 p-4 bg-white border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 p-4 bg-surface border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
           >
             <FileText className="h-5 w-5 text-amber-500" />
             <div>
@@ -93,7 +93,7 @@ export default function ModeratorDashboard() {
           </button>
           <button
             onClick={() => router.push('/moderator/students')}
-            className="flex items-center gap-3 p-4 bg-white border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 p-4 bg-surface border border-border rounded-xl hover:border-primary-300 hover:shadow-sm transition-all text-left cursor-pointer"
           >
             <GraduationCap className="h-5 w-5 text-emerald-500" />
             <div>

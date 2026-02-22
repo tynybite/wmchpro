@@ -185,12 +185,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                     cursor: onRowClick ? 'pointer' : 'default',
                     transition: 'background 0.1s',
                   }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'hsl(220 14% 97%)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'transparent';
-                  }}
+                  className="hover:bg-surface-2"
                 >
                   {columns.map((col) => (
                     <td
@@ -233,9 +228,10 @@ export default function DataTable<T extends Record<string, unknown>>({
               disabled={page === 0}
               style={{
                 padding: '0.375rem',
-                border: '1px solid hsl(220 13% 89%)',
+                border: '1px solid var(--color-border, hsl(220 13% 89%))',
                 borderRadius: '0.375rem',
-                background: 'white',
+                background: 'var(--color-surface, white)',
+                color: 'var(--color-foreground, black)',
                 cursor: page === 0 ? 'not-allowed' : 'pointer',
                 opacity: page === 0 ? 0.4 : 1,
                 display: 'flex',
@@ -249,9 +245,10 @@ export default function DataTable<T extends Record<string, unknown>>({
               disabled={page >= totalPages - 1}
               style={{
                 padding: '0.375rem',
-                border: '1px solid hsl(220 13% 89%)',
+                border: '1px solid var(--color-border, hsl(220 13% 89%))',
                 borderRadius: '0.375rem',
-                background: 'white',
+                background: 'var(--color-surface, white)',
+                color: 'var(--color-foreground, black)',
                 cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer',
                 opacity: page >= totalPages - 1 ? 0.4 : 1,
                 display: 'flex',

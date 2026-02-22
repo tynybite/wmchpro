@@ -16,7 +16,7 @@ interface StatCardProps {
 
 function StatCard({ title, value, change, icon, trend }: StatCardProps) {
   return (
-    <div className="bg-white rounded-xl border border-border p-5 hover:shadow-card transition-shadow duration-300">
+    <div className="bg-surface rounded-xl border border-border p-5 hover:shadow-card transition-shadow duration-300">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted font-medium">{title}</p>
@@ -105,7 +105,7 @@ export default async function AdminDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-xl border border-border p-6">
+      <div className="bg-surface rounded-xl border border-border p-6">
         <h2 className="font-display font-semibold text-lg mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <a

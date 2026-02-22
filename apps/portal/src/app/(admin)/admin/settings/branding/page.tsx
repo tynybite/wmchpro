@@ -1,5 +1,5 @@
 import { api, getServerToken } from "@/lib/api-client";
-import { SettingsManager } from "./_components/SettingsManager";
+import { SettingsManager } from "../_components/SettingsManager";
 
 export const metadata = {
   title: "Settings | WMCH Portal",

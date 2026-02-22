@@ -1,11 +1,35 @@
-export default function StudentsAdminPage() {
+import { api, getServerToken } from "@/lib/api-client";
+import { StudentManager } from "./_components/StudentManager";
+import { Metadata } from "next";
+import type { Student } from "@wmchpro/types";
+
+export const metadata: Metadata = {
+  title: "Students | WMCH Pro Admin",
+  description: "Manage enrolled students, attendance, and finances",
+};
+
+export default async function StudentsPage(props: { searchParams: Promise<{ page?: string, search?: string }> }) {
+  const token = await getServerToken();
+  const searchParams = await props.searchParams;
+  const page = searchParams.page ? parseInt(searchParams.page) : 1;
+  const search = searchParams.search || "";
+  
+  const res = await api.getPaginated<Student>(`/admin/students?page=${page}&limit=50${search ? `&search=${encodeURIComponent(search)}` : ''}`, { token });
+  
+  const initialStudents = res.success && res.data ? res.data : [];
+  const initialTotalCount = res.success && res.pagination?.total ? res.pagination.total : 0;
+
   return (
-    <div>
-      <h1 className="text-2xl font-display font-bold text-foreground mb-2">Students</h1>
-      <p className="text-muted text-sm mb-6">Manage enrolled students.</p>
-      <div className="bg-white rounded-xl border border-border p-8 text-center text-muted">
-        <p>Student management — coming soon.</p>
+    <div className="flex-1 w-full space-y-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-display font-bold text-foreground">Students</h1>
+        <p className="text-muted text-sm mt-2">Manage enrolled students across all batches and functional modules.</p>
       </div>
+
+      <StudentManager 
+        initialStudents={initialStudents} 
+        initialTotalCount={initialTotalCount} 
+      />
     </div>
   );
 }

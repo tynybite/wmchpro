@@ -123,7 +123,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Profile Card */}
-      <div className="relative bg-white border border-border rounded-2xl overflow-hidden">
+      <div className="relative bg-surface border border-border rounded-2xl overflow-hidden">
         {/* Banner */}
         <div className="h-28 bg-gradient-to-br from-primary-500 via-primary-400 to-teal-400 relative">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.12),transparent_70%)]" />
@@ -142,7 +142,7 @@ export default function ProfilePage() {
                   <span className="text-2xl font-bold text-primary-600 font-display">{initials}</span>
                 )}
               </div>
-              <button className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-white shadow-md border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+              <button className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-surface shadow-md border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                 <Camera className="h-3.5 w-3.5 text-muted" />
               </button>
             </div>
@@ -172,7 +172,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Details Card */}
-      <div className="bg-white border border-border rounded-2xl divide-y divide-border">
+      <div className="bg-surface border border-border rounded-2xl divide-y divide-border">
         {/* Full Name */}
         <div className="flex items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3 min-w-0">
@@ -253,7 +253,7 @@ export default function ProfilePage() {
 
       {/* Save/Cancel Bar */}
       {editing && (
-        <div className="flex items-center justify-end gap-3 bg-white border border-border rounded-2xl px-6 py-4">
+        <div className="flex items-center justify-end gap-3 bg-surface border border-border rounded-2xl px-6 py-4">
           <button
             onClick={handleCancel}
             className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:text-foreground transition-colors rounded-xl cursor-pointer"

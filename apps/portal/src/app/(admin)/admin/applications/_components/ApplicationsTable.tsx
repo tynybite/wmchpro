@@ -87,49 +87,30 @@ export default function ApplicationsTable({ applications }: Props) {
   return (
     <div>
       {/* Status Tabs */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '0.25rem',
-          marginBottom: '1rem',
-          borderBottom: '1px solid hsl(220 13% 91%)',
-          paddingBottom: '0',
-        }}
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            style={{
-              padding: '0.5rem 0.875rem',
-              fontSize: '0.8125rem',
-              fontWeight: activeTab === tab ? 600 : 400,
-              color: activeTab === tab ? 'var(--color-primary-600)' : 'hsl(215 16% 47%)',
-              background: 'none',
-              border: 'none',
-              borderBottom: activeTab === tab ? '2px solid var(--color-primary-500)' : '2px solid transparent',
-              cursor: 'pointer',
-              textTransform: 'capitalize',
-              fontFamily: 'var(--font-body)',
-              transition: 'color 0.12s, border-color 0.12s',
-              marginBottom: '-1px',
-            }}
-          >
-            {tab}
-            <span
-              style={{
-                marginLeft: '0.375rem',
-                fontSize: '0.6875rem',
-                background: activeTab === tab ? 'hsl(167 90% 42% / 0.1)' : 'hsl(220 14% 96%)',
-                padding: '0.0625rem 0.375rem',
-                borderRadius: '9999px',
-                fontWeight: 600,
-              }}
+      <div className="flex gap-1 mb-4 border-b border-border pb-0">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-3.5 py-2 text-[0.8125rem] capitalize font-body transition-colors cursor-pointer border-b-2 -mb-[1px] ${
+                isActive 
+                  ? 'font-semibold text-foreground border-foreground' 
+                  : 'font-normal text-muted border-transparent hover:text-foreground hover:bg-surface-2/50'
+              }`}
             >
-              {counts[tab] ?? 0}
-            </span>
-          </button>
-        ))}
+              {tab}
+              <span
+                className={`ml-1.5 text-[0.6875rem] px-1.5 py-[0.0625rem] rounded-full font-semibold ${
+                  isActive ? 'bg-foreground text-background' : 'bg-surface-2 text-muted'
+                }`}
+              >
+                {counts[tab] ?? 0}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <DataTable

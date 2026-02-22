@@ -4,6 +4,20 @@ import { Badge } from "@wmchpro/ui";
 import type { Lead } from "@wmchpro/types";
 type LeadStatus = Lead["status"];
 
+function getShortProgramName(program: string): string {
+  if (!program) return "";
+  const p = program.toLowerCase();
+  if (p.includes("bachelor")) return "B.E.M.S.";
+  if (p.includes("master")) return "M.D.";
+  if (p.includes("philosophy")) return "Ph.D.";
+  if (p.includes("diploma")) return "D.E.M.S.";
+  if (p.includes("certificate")) return "C.E.M.S.";
+  if (program.length <= 10) return program;
+  const match = program.match(/\(([^)]+)\)/);
+  if (match) return match[1];
+  return program;
+}
+
 interface Props {
   leads: Lead[];
   onSelectLead: (lead: Lead) => void;
@@ -14,10 +28,10 @@ interface Props {
 }
 
 const STAGES: { id: LeadStatus; label: string; colorClass: string }[] = [
-  { id: "NEW", label: "New", colorClass: "border-blue-200 bg-blue-50/50" },
+  { id: "NEW", label: "New", colorClass: "border-border bg-surface-2" },
   { id: "CONTACTED", label: "Contacted", colorClass: "border-yellow-200 bg-yellow-50/50" },
   { id: "ADMITTED", label: "Admitted", colorClass: "border-green-200 bg-green-50/50" },
-  { id: "REJECTED", label: "Rejected", colorClass: "border-gray-200 bg-gray-50/50" },
+  { id: "REJECTED", label: "Rejected", colorClass: "border-border bg-surface-2/50" },
 ];
 
 export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, isLoadingMore, onLoadMore }: Props) {
@@ -54,8 +68,8 @@ export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, 
             className={`flex-1 min-w-[300px] rounded-xl border ${stage.colorClass} flex flex-col h-full`}
           >
             <div className="p-3 border-b border-black/5 flex items-center justify-between sticky top-0 bg-inherit z-10 rounded-t-xl backdrop-blur-sm">
-              <h3 className="font-semibold text-gray-900 text-sm uppercase tracking-wider">{stage.label}</h3>
-              <span className="text-xs font-bold text-gray-500 bg-white shadow-sm px-2 py-0.5 rounded-full">
+              <h3 className="font-semibold text-foreground text-sm uppercase tracking-wider">{stage.label}</h3>
+              <span className="text-xs font-bold text-muted bg-surface shadow-sm px-2 py-0.5 rounded-full">
                 {stageLeads.length}
               </span>
             </div>
@@ -67,14 +81,14 @@ export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, 
                   draggable
                   onDragStart={(e) => handleDragStart(e, lead.id)}
                   onClick={() => onSelectLead(lead)}
-                  className="bg-white p-3 rounded-lg shadow-sm border border-gray-100 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow relative group"
+                  className="bg-surface p-3 rounded-lg shadow-sm border border-border cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow relative group"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-medium text-gray-900 text-sm truncate pr-2">{lead.name}</h4>
+                    <h4 className="font-medium text-foreground text-sm truncate pr-2">{lead.name}</h4>
 
                   </div>
                   
-                  <div className="text-xs text-gray-500 space-y-1 mb-3">
+                  <div className="text-xs text-muted space-y-1 mb-3">
                     <div className="flex items-center gap-1.5 truncate">
                        <Mail className="w-3 h-3 flex-shrink-0"/> <span className="truncate">{lead.email}</span>
                     </div>
@@ -85,9 +99,9 @@ export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, 
                   
                   <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
                     <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-normal">
-                      {lead.program}
+                      {lead.degreeType || getShortProgramName(lead.program)}
                     </Badge>
-                    <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                    <span className="text-[10px] text-muted flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {new Date(lead.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric'})}
                     </span>
@@ -95,7 +109,7 @@ export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, 
                 </div>
               ))}
               {stageLeads.length === 0 && (
-                  <div className="flex items-center justify-center p-4 border-2 border-dashed border-gray-200 rounded-lg text-gray-400 text-xs text-center">
+                  <div className="flex items-center justify-center p-4 border-2 border-dashed border-border rounded-lg text-muted text-xs text-center">
                       Drop leads here
                   </div>
               )}
@@ -110,7 +124,7 @@ export function KanbanBoardView({ leads, onSelectLead, onUpdateStatus, hasMore, 
           <button
             onClick={onLoadMore}
             disabled={isLoadingMore}
-            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium rounded-lg border border-gray-200 shadow-sm transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-surface hover:bg-surface-2 text-foreground text-sm font-medium rounded-lg border border-border shadow-sm transition-colors disabled:opacity-50"
           >
             {isLoadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
             {isLoadingMore ? "Loading..." : "Load More Leads"}

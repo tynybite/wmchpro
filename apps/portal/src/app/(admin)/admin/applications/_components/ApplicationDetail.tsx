@@ -32,8 +32,8 @@ export default function ApplicationDetail({ application }: { application: Applic
 
   const getStatusBadge = (status: string) => {
     const map: Record<string, { bg: string; text: string; label: string }> = {
-      draft: { bg: 'bg-gray-100', text: 'text-gray-700', label: 'Draft' },
-      submitted: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Submitted' },
+      draft: { bg: 'bg-surface-2', text: 'text-foreground', label: 'Draft' },
+      submitted: { bg: 'bg-surface-2', text: 'text-foreground', label: 'Submitted' },
       reviewing: { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Under Review' },
       approved: { bg: 'bg-green-100', text: 'text-green-800', label: 'Approved' },
       rejected: { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' },
@@ -51,13 +51,13 @@ export default function ApplicationDetail({ application }: { application: Applic
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-surface shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">{application.applicantName || 'Unknown Applicant'}</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-xl font-bold text-foreground">{application.applicantName || 'Unknown Applicant'}</h2>
+          <p className="text-sm text-muted mt-1">
             {application.applicantEmail} • {application.applicantPhone}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-muted mt-1">
             Applied {new Date(application.createdAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })}
           </p>
         </div>
@@ -67,8 +67,8 @@ export default function ApplicationDetail({ application }: { application: Applic
       </div>
 
       {/* Step Progress */}
-      <div className="bg-white shadow rounded-xl p-6">
-        <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-4">Application Progress</h3>
+      <div className="bg-surface shadow rounded-xl p-6">
+        <h3 className="text-sm font-semibold text-muted uppercase tracking-wider mb-4">Application Progress</h3>
         <div className="flex items-center gap-1">
           {STEP_LABELS.map((label, i) => {
             const completed = (application.currentStep || 0) > i;
@@ -77,18 +77,18 @@ export default function ApplicationDetail({ application }: { application: Applic
               <React.Fragment key={label}>
                 <div className="flex flex-col items-center flex-1">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                    completed ? 'bg-green-500 text-white' :
-                    current ? 'bg-blue-500 text-white ring-4 ring-blue-100' :
-                    'bg-gray-200 text-gray-500'
+                    completed ? 'bg-primary-500 text-white' :
+                    current ? 'bg-surface-20 text-foreground ring-4 ring-border' :
+                    'bg-surface-2 text-muted'
                   }`}>
                     {completed ? '✓' : i + 1}
                   </div>
-                  <span className={`text-xs mt-1 text-center ${completed ? 'text-green-600 font-medium' : 'text-gray-400'}`}>
+                  <span className={`text-xs mt-1 text-center ${completed ? 'text-primary-600 font-medium' : 'text-muted'}`}>
                     {label}
                   </span>
                 </div>
                 {i < STEP_LABELS.length - 1 && (
-                  <div className={`flex-1 h-0.5 -mt-4 ${completed ? 'bg-green-400' : 'bg-gray-200'}`}></div>
+                  <div className={`flex-1 h-0.5 -mt-4 ${completed ? 'bg-primary-400' : 'bg-surface-2'}`}></div>
                 )}
               </React.Fragment>
             );
@@ -107,10 +107,10 @@ export default function ApplicationDetail({ application }: { application: Applic
         <div className="lg:col-span-2 space-y-6">
 
           {/* Personal Information */}
-          <div className="bg-white shadow rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <User className="w-5 h-5 text-gray-400" />
-              <h3 className="text-base font-semibold text-gray-900">Personal Information</h3>
+          <div className="bg-surface shadow rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2">
+              <User className="w-5 h-5 text-muted" />
+              <h3 className="text-base font-semibold text-foreground">Personal Information</h3>
             </div>
             <dl className="divide-y divide-gray-100">
               {[
@@ -122,14 +122,14 @@ export default function ApplicationDetail({ application }: { application: Applic
                 ['Gender', personal.gender],
               ].filter(([, v]) => v).map(([label, value]) => (
                 <div key={label} className="px-6 py-3 grid grid-cols-3 gap-4">
-                  <dt className="text-sm text-gray-500">{label}</dt>
-                  <dd className="text-sm text-gray-900 col-span-2 capitalize">{value}</dd>
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="text-sm text-foreground col-span-2 capitalize">{value}</dd>
                 </div>
               ))}
               {personal.address && (
                 <div className="px-6 py-3 grid grid-cols-3 gap-4">
-                  <dt className="text-sm text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" /> Address</dt>
-                  <dd className="text-sm text-gray-900 col-span-2">
+                  <dt className="text-sm text-muted flex items-center gap-1"><MapPin className="w-3 h-3" /> Address</dt>
+                  <dd className="text-sm text-foreground col-span-2">
                     {personal.address}, {personal.city}, {personal.state} — {personal.pincode}
                   </dd>
                 </div>
@@ -139,10 +139,10 @@ export default function ApplicationDetail({ application }: { application: Applic
 
           {/* Education */}
           {(education.qualification || education.board) && (
-            <div className="bg-white shadow rounded-xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-gray-400" />
-                <h3 className="text-base font-semibold text-gray-900">Education</h3>
+            <div className="bg-surface shadow rounded-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-border flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-muted" />
+                <h3 className="text-base font-semibold text-foreground">Education</h3>
               </div>
               <dl className="divide-y divide-gray-100">
                 {[
@@ -152,8 +152,8 @@ export default function ApplicationDetail({ application }: { application: Applic
                   ['Percentage / CGPA', education.percentage],
                 ].filter(([, v]) => v).map(([label, value]) => (
                   <div key={label} className="px-6 py-3 grid grid-cols-3 gap-4">
-                    <dt className="text-sm text-gray-500">{label}</dt>
-                    <dd className="text-sm text-gray-900 col-span-2">{value}</dd>
+                    <dt className="text-sm text-muted">{label}</dt>
+                    <dd className="text-sm text-foreground col-span-2">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -162,10 +162,10 @@ export default function ApplicationDetail({ application }: { application: Applic
 
           {/* Program Choice */}
           {(programChoice.program || programChoice.session) && (
-            <div className="bg-white shadow rounded-xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-gray-400" />
-                <h3 className="text-base font-semibold text-gray-900">Program Selection</h3>
+            <div className="bg-surface shadow rounded-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-border flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-muted" />
+                <h3 className="text-base font-semibold text-foreground">Program Selection</h3>
               </div>
               <dl className="divide-y divide-gray-100">
                 {[
@@ -173,8 +173,8 @@ export default function ApplicationDetail({ application }: { application: Applic
                   ['Session', programChoice.session],
                 ].filter(([, v]) => v).map(([label, value]) => (
                   <div key={label} className="px-6 py-3 grid grid-cols-3 gap-4">
-                    <dt className="text-sm text-gray-500">{label}</dt>
-                    <dd className="text-sm text-gray-900 col-span-2 font-medium">{value}</dd>
+                    <dt className="text-sm text-muted">{label}</dt>
+                    <dd className="text-sm text-foreground col-span-2 font-medium">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -182,31 +182,31 @@ export default function ApplicationDetail({ application }: { application: Applic
           )}
 
           {/* Documents */}
-          <div className="bg-white shadow rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-gray-400" />
-              <h3 className="text-base font-semibold text-gray-900">Uploaded Documents</h3>
+          <div className="bg-surface shadow rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2">
+              <FileText className="w-5 h-5 text-muted" />
+              <h3 className="text-base font-semibold text-foreground">Uploaded Documents</h3>
             </div>
             <ul className="divide-y divide-gray-100">
               {docsList.length > 0 ? docsList.map((doc, i) => (
                 <li key={i} className="px-6 py-3 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                    <FileText className="w-4 h-4 text-blue-500" />
+                  <div className="w-8 h-8 rounded-lg bg-surface-2 flex items-center justify-center">
+                    <FileText className="w-4 h-4 text-foreground" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{doc.name}</p>
-                    <p className="text-xs text-gray-400">{doc.fileName}</p>
+                    <p className="text-sm font-medium text-foreground">{doc.name}</p>
+                    <p className="text-xs text-muted">{doc.fileName}</p>
                   </div>
                   <span className="ml-auto text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full font-medium">Uploaded</span>
                 </li>
               )) : (
-                <li className="px-6 py-6 text-center text-sm text-gray-400">
+                <li className="px-6 py-6 text-center text-sm text-muted">
                   No documents uploaded yet.
                 </li>
               )}
             </ul>
-            <div className="px-6 py-3 bg-gray-50 border-t border-gray-100">
-              <p className="text-xs text-gray-500 flex items-center gap-1">
+            <div className="px-6 py-3 bg-surface-2 border-t border-border">
+              <p className="text-xs text-muted flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
                 Documents are stored in Google Drive under the "Admission Docs" folder.
               </p>
@@ -216,8 +216,8 @@ export default function ApplicationDetail({ application }: { application: Applic
 
         {/* Right Column: Actions */}
         <div className="space-y-6">
-          <div className="bg-white shadow rounded-xl p-6">
-            <h3 className="text-base font-semibold text-gray-900 mb-4">Actions</h3>
+          <div className="bg-surface shadow rounded-xl p-6">
+            <h3 className="text-base font-semibold text-foreground mb-4">Actions</h3>
             <div className="space-y-3">
               <button
                 onClick={() => handleAction('approve')}
@@ -240,34 +240,34 @@ export default function ApplicationDetail({ application }: { application: Applic
 
           {/* Payment Info */}
           {(application.paymentId || application.feeAmount > 0) && (
-            <div className="bg-white shadow rounded-xl p-6">
-              <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <div className="bg-surface shadow rounded-xl p-6">
+              <h3 className="text-base font-semibold text-foreground mb-4 flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
                 Payment Details
               </h3>
               <dl className="space-y-3">
                 {application.paymentId && (
                   <div>
-                    <dt className="text-xs text-gray-400 uppercase tracking-wider">Payment ID</dt>
-                    <dd className="text-sm font-mono text-gray-700 mt-0.5">{application.paymentId}</dd>
+                    <dt className="text-xs text-muted uppercase tracking-wider">Payment ID</dt>
+                    <dd className="text-sm font-mono text-foreground mt-0.5">{application.paymentId}</dd>
                   </div>
                 )}
                 <div>
-                  <dt className="text-xs text-gray-400 uppercase tracking-wider">Amount Paid</dt>
+                  <dt className="text-xs text-muted uppercase tracking-wider">Amount Paid</dt>
                   <dd className="text-lg font-bold text-green-600 mt-0.5">₹{application.feeAmount || 0}</dd>
                 </div>
                 {application.couponCode && (
                   <div>
-                    <dt className="text-xs text-gray-400 uppercase tracking-wider">Coupon Used</dt>
+                    <dt className="text-xs text-muted uppercase tracking-wider">Coupon Used</dt>
                     <dd className="mt-0.5">
-                      <span className="inline-flex items-center px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-mono font-bold">
+                      <span className="inline-flex items-center px-2.5 py-1 bg-surface-2 text-foreground rounded-full text-xs font-mono font-bold">
                         {application.couponCode}
                       </span>
                     </dd>
                   </div>
                 )}
                 <div>
-                  <dt className="text-xs text-gray-400 uppercase tracking-wider">Status</dt>
+                  <dt className="text-xs text-muted uppercase tracking-wider">Status</dt>
                   <dd className="mt-0.5">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                       application.paymentId
@@ -284,20 +284,20 @@ export default function ApplicationDetail({ application }: { application: Applic
           )}
 
           {/* Meta Info */}
-          <div className="bg-white shadow rounded-xl p-6">
-            <h3 className="text-base font-semibold text-gray-900 mb-4">Application Info</h3>
+          <div className="bg-surface shadow rounded-xl p-6">
+            <h3 className="text-base font-semibold text-foreground mb-4">Application Info</h3>
             <dl className="space-y-3">
               <div>
-                <dt className="text-xs text-gray-400 uppercase tracking-wider">ID</dt>
-                <dd className="text-sm font-mono text-gray-700 mt-0.5">{application.id.slice(0, 8)}…</dd>
+                <dt className="text-xs text-muted uppercase tracking-wider">ID</dt>
+                <dd className="text-sm font-mono text-foreground mt-0.5">{application.id.slice(0, 8)}…</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-400 uppercase tracking-wider">Step Reached</dt>
-                <dd className="text-sm text-gray-700 mt-0.5">{STEP_LABELS[Math.min((application.currentStep || 1) - 1, 4)]} ({application.currentStep}/5)</dd>
+                <dt className="text-xs text-muted uppercase tracking-wider">Step Reached</dt>
+                <dd className="text-sm text-foreground mt-0.5">{STEP_LABELS[Math.min((application.currentStep || 1) - 1, 4)]} ({application.currentStep}/5)</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-400 uppercase tracking-wider">Submitted</dt>
-                <dd className="text-sm text-gray-700 mt-0.5">{new Date(application.createdAt).toLocaleDateString('en-IN')}</dd>
+                <dt className="text-xs text-muted uppercase tracking-wider">Submitted</dt>
+                <dd className="text-sm text-foreground mt-0.5">{new Date(application.createdAt).toLocaleDateString('en-IN')}</dd>
               </div>
             </dl>
           </div>

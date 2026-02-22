@@ -131,23 +131,23 @@ export function LeadManager({ initialLeads, initialTotalCount }: Props) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface p-4 rounded-xl border border-border shadow-sm">
         <div className="relative w-full sm:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
             type="text"
             placeholder="Search leads (Cmd+K)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-4 py-2 w-full text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-gray-50 hover:bg-white transition-colors"
+            className="pl-9 pr-4 py-2 w-full text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-surface-2 hover:bg-surface-2 transition-colors"
           />
         </div>
 
-        <div className="flex gap-2 w-full sm:w-auto p-1 bg-gray-100 rounded-lg">
+        <div className="flex gap-2 w-full sm:w-auto p-1 bg-surface-2 rounded-lg">
           <button
             onClick={exportToCsv}
             disabled={isExporting}
-            className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted hover:text-foreground transition-colors disabled:opacity-50"
             title="Export to Excel / CSV"
           >
             {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -158,8 +158,8 @@ export function LeadManager({ initialLeads, initialTotalCount }: Props) {
             onClick={() => setViewMode("inbox")}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
               viewMode === "inbox"
-                ? "bg-white text-gray-900 shadow-sm border border-gray-200"
-                : "text-gray-500 hover:text-gray-700"
+                ? "bg-surface text-foreground shadow-sm border border-border"
+                : "text-muted hover:text-foreground"
             }`}
           >
             <Inbox className="w-4 h-4" />
@@ -169,8 +169,8 @@ export function LeadManager({ initialLeads, initialTotalCount }: Props) {
             onClick={() => setViewMode("kanban")}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
               viewMode === "kanban"
-                ? "bg-white text-gray-900 shadow-sm border border-gray-200"
-                : "text-gray-500 hover:text-gray-700"
+                ? "bg-surface text-foreground shadow-sm border border-border"
+                : "text-muted hover:text-foreground"
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -180,8 +180,8 @@ export function LeadManager({ initialLeads, initialTotalCount }: Props) {
             onClick={() => setViewMode("reports")}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
               viewMode === "reports"
-                ? "bg-white text-gray-900 shadow-sm border border-gray-200"
-                : "text-gray-500 hover:text-gray-700"
+                ? "bg-surface text-foreground shadow-sm border border-border"
+                : "text-muted hover:text-foreground"
             }`}
           >
             <PieChart className="w-4 h-4" />

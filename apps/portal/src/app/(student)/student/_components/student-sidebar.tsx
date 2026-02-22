@@ -14,7 +14,6 @@ const navItems = [
   { label: 'Fees', href: '/student/fees', icon: <CreditCard className="h-5 w-5" /> },
   { label: 'Results', href: '/student/results', icon: <FileText className="h-5 w-5" /> },
   { label: 'Notices', href: '/student/notices', icon: <Bell className="h-5 w-5" /> },
-  { label: 'Profile', href: '/student/profile', icon: <User className="h-5 w-5" /> },
   { label: 'ID Card', href: '/student/id-card', icon: <IdCard className="h-5 w-5" /> },
 ];
 
@@ -38,7 +37,7 @@ export default function StudentSidebar() {
   return (
     <>
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-md border border-border"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-surface shadow-md border border-border"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -49,7 +48,7 @@ export default function StudentSidebar() {
       )}
 
       <aside className={cn(
-        'fixed top-0 left-0 h-dvh w-[260px] bg-white border-r border-border flex flex-col z-40 transition-transform duration-300',
+        'fixed top-0 left-0 h-dvh w-[260px] bg-surface border-r border-border flex flex-col z-40 transition-transform duration-300',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       )}>
         {/* Logo */}

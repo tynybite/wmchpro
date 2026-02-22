@@ -128,7 +128,7 @@ export default function TeacherExamsPage() {
           </button>
         </div>
 
-        <div className="bg-white border border-border rounded-xl overflow-hidden">
+        <div className="bg-surface border border-border rounded-xl overflow-hidden">
           <div className="grid grid-cols-[80px_1fr_120px] gap-4 px-4 py-2.5 bg-surface text-xs font-medium text-muted border-b border-border">
             <span>Roll No.</span>
             <span>Student</span>
@@ -175,7 +175,7 @@ export default function TeacherExamsPage() {
 
       {/* Create Modal */}
       {showCreate && (
-        <div className="bg-white border border-border rounded-xl p-5 space-y-4">
+        <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
           <h3 className="font-semibold text-foreground">Create Exam</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -218,13 +218,13 @@ export default function TeacherExamsPage() {
 
       {/* Exam List */}
       {exams.length === 0 ? (
-        <div className="bg-white border border-border rounded-xl p-12 text-center">
+        <div className="bg-surface border border-border rounded-xl p-12 text-center">
           <FileText className="h-12 w-12 text-muted mx-auto mb-4" />
           <p className="text-foreground font-medium">No Exams Yet</p>
           <p className="text-sm text-muted mt-1">Create your first exam to get started.</p>
         </div>
       ) : (
-        <div className="bg-white border border-border rounded-xl divide-y divide-border overflow-hidden">
+        <div className="bg-surface border border-border rounded-xl divide-y divide-border overflow-hidden">
           {exams.map((exam) => (
             <button
               key={exam.id}
