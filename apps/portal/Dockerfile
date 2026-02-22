@@ -31,7 +31,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=base /app/apps/portal/.next/standalone/ ./
 COPY --from=base /app/apps/portal/.next/static/ ./apps/portal/.next/static/
-COPY --from=base /app/apps/portal/public/ ./apps/portal/public/ 2>/dev/null || true
+COPY --from=base /app/apps/portal/public/ ./apps/portal/public/
 
 EXPOSE 3001
 ENV PORT=3001
