@@ -2,6 +2,7 @@
   "name": "@wmchpro/data",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -12,5 +13,8 @@
     "./testimonials": "./src/testimonials.ts",
     "./blogs": "./src/blogs.ts",
     "./stipend": "./src/stipend.ts"
+  },
+  "scripts": {
+    "build": "tsc"
   }
 }
