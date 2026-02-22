@@ -1,6 +1,9 @@
 FROM node:20-alpine AS base
 WORKDIR /app
 
+# Install openssl for Prisma
+RUN apk add --no-cache openssl
+
 # Copy root workspace files
 COPY package.json package-lock.json turbo.json tsconfig.base.json ./
 
@@ -25,6 +28,8 @@ RUN npm run build:api
 FROM node:20-alpine AS runner
 WORKDIR /app
 
+RUN apk add --no-cache openssl
+
 COPY --from=base /app/package.json /app/package-lock.json /app/turbo.json ./
 COPY --from=base /app/packages/api/package.json packages/api/
 COPY --from=base /app/packages/types/package.json packages/types/
@@ -32,11 +37,15 @@ COPY --from=base /app/packages/data/package.json packages/data/
 
 RUN npm ci --omit=dev
 
+# Copy built output
 COPY --from=base /app/packages/api/dist/ packages/api/dist/
 COPY --from=base /app/packages/api/prisma/ packages/api/prisma/
 COPY --from=base /app/packages/types/ packages/types/
 COPY --from=base /app/packages/data/ packages/data/
-COPY --from=base /app/packages/api/node_modules/.prisma/ packages/api/node_modules/.prisma/
+
+# Copy Prisma client from root node_modules (where prisma generate puts it)
+COPY --from=base /app/node_modules/.prisma/ node_modules/.prisma/
+COPY --from=base /app/node_modules/@prisma/client/ node_modules/@prisma/client/
 
 # Create uploads directory
 RUN mkdir -p packages/api/uploads
