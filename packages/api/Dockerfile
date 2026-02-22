@@ -32,28 +32,26 @@ RUN npm run build:api
 RUN sed -i 's|"./src/index.ts"|"./dist/index.js"|g' packages/types/package.json
 RUN sed -i 's|"./src/index.ts"|"./dist/index.js"|g; s|"./src/courses.ts"|"./dist/courses.js"|g; s|"./src/contact.ts"|"./dist/contact.js"|g; s|"./src/faqs.ts"|"./dist/faqs.js"|g; s|"./src/testimonials.ts"|"./dist/testimonials.js"|g; s|"./src/blogs.ts"|"./dist/blogs.js"|g; s|"./src/stipend.ts"|"./dist/stipend.js"|g' packages/data/package.json
 
+# Prune devDependencies in base so runner doesn't need npm ci
+RUN npm prune --omit=dev
+
 # Production stage
 FROM node:20-alpine AS runner
 WORKDIR /app
 
 RUN apk add --no-cache openssl
 
-COPY --from=base /app/package.json /app/package-lock.json /app/turbo.json ./
+# Copy everything needed: built output + pruned prod node_modules
+COPY --from=base /app/package.json /app/turbo.json ./
+COPY --from=base /app/node_modules/ node_modules/
 COPY --from=base /app/packages/api/package.json packages/api/
-COPY --from=base /app/packages/types/package.json packages/types/
-COPY --from=base /app/packages/data/package.json packages/data/
-
-RUN npm ci --omit=dev
-
-# Copy built output
 COPY --from=base /app/packages/api/dist/ packages/api/dist/
 COPY --from=base /app/packages/api/prisma/ packages/api/prisma/
+COPY --from=base /app/packages/api/node_modules/ packages/api/node_modules/
+COPY --from=base /app/packages/types/package.json packages/types/
 COPY --from=base /app/packages/types/dist/ packages/types/dist/
+COPY --from=base /app/packages/data/package.json packages/data/
 COPY --from=base /app/packages/data/dist/ packages/data/dist/
-
-# Copy Prisma client from root node_modules
-COPY --from=base /app/node_modules/.prisma/ node_modules/.prisma/
-COPY --from=base /app/node_modules/@prisma/client/ node_modules/@prisma/client/
 
 # Create uploads directory
 RUN mkdir -p packages/api/uploads
