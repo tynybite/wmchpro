@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '4mb',
       allowedOrigins: process.env.NEXT_PUBLIC_LANDING_URL
         ? [new URL(process.env.NEXT_PUBLIC_LANDING_URL).host]
-        : [],
+        : ['localhost:4321'],
     },
   },
 };
