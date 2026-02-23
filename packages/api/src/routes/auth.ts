@@ -114,11 +114,16 @@ auth.post('/login', async (c) => {
     });
 
     if (user.twoFactorEmailEnabled && otp) {
-      await sendEmail({
-        to: user.email,
-        subject: 'Your Login Verification Code',
-        html: `<p>Your WMCH Pro login code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
-      });
+      console.log(`\n========================================\nLOGIN 2FA OTP for ${user.email}: ${otp}\n========================================\n`);
+      try {
+        await sendEmail({
+          to: user.email,
+          subject: 'Your Login Verification Code',
+          html: `<p>Your WMCH Pro login code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
+        });
+      } catch {
+        // Email send failed — OTP is printed to terminal as fallback
+      }
     }
 
     return c.json({
@@ -156,17 +161,19 @@ auth.post('/login', async (c) => {
   });
 
   const authCode = crypto.randomBytes(32).toString('hex');
+  const requires2faSetup = !user.twoFactorAppEnabled && !user.twoFactorEmailEnabled;
   authCodeStore.set(authCode, {
     accessToken,
     refreshToken,
-    expiresAt: Date.now() + 30_000,
+    expiresAt: Date.now() + (requires2faSetup ? 10 * 60_000 : 30_000), // 10 min for setup, 30s for normal
   });
 
   return c.json({
     success: true,
     data: {
       authCode,
-      requires2faSetup: !user.twoFactorAppEnabled && !user.twoFactorEmailEnabled, // Tell frontend they need to setup 2FA
+      requires2faSetup,
+      accessToken: requires2faSetup ? accessToken : undefined, // Only expose token for 2FA setup flow
       user: {
         id: user.id,
         email: user.email,
@@ -226,7 +233,6 @@ auth.post('/verify-2fa', async (c) => {
   }
 
   if (!isValid) {
-    // Optional: Add brute force protection on OTPs here if needed
     return c.json({ success: false, error: 'Invalid verification code.' }, 401);
   }
 

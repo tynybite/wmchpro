@@ -1,0 +1,89 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SetupTwoFactor from "../components/islands/SetupTwoFactor";
+import { branding } from "@wmchpro/data";
+---
+
+<Layout
+  title="Setup Two-Step Verification"
+  description="Secure your account with two-step verification"
+  noindex={true}
+  hideFooter={true}
+  hideNavbar={true}
+>
+  <div class="h-screen overflow-hidden grid lg:grid-cols-2">
+    {/* Left: Branding (same as login) */}
+    <div
+      class="hidden lg:flex flex-col justify-between bg-emerald-950 text-white p-12 relative overflow-hidden"
+    >
+      <div
+        class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2670&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-overlay"
+      >
+      </div>
+
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-900/40 to-transparent"
+      >
+      </div>
+
+      <div class="relative z-10">
+        <div
+          class="flex items-center gap-3 text-2xl font-bold font-display tracking-tight"
+        >
+          <img src="/logo_white.png" alt={branding.name} class="h-12 w-auto" />
+          <span class="text-emerald-50">{branding.name}</span>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-lg space-y-6">
+        <h1
+          class="text-5xl font-bold font-display leading-tight tracking-tight text-white drop-shadow-sm"
+        >
+          One More <br />
+          <span class="text-emerald-400">Step</span>
+        </h1>
+        <p
+          class="text-emerald-200/80 text-lg font-light leading-relaxed max-w-sm"
+        >
+          Two-step verification adds an extra layer of security to your account.
+          It only takes a minute to set up.
+        </p>
+      </div>
+
+      <div
+        class="relative z-10 text-xs text-emerald-400/60 font-mono flex justify-between w-full"
+      >
+        <span
+          >© {new Date().getFullYear()} Wadeh Medical College & Hospital.</span
+        >
+        <a href="/" class="hover:text-emerald-300 transition-colors"
+          >Back to Home &rarr;</a
+        >
+      </div>
+    </div>
+
+    {/* Right: Setup Form */}
+    <div
+      class="relative flex items-center justify-center p-8 bg-zinc-50 overflow-hidden"
+    >
+      <div
+        class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
+      >
+        <div
+          class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-400/20 rounded-full blur-[100px] opacity-40 animate-pulse"
+        >
+        </div>
+        <div
+          class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-teal-400/20 rounded-full blur-[80px] opacity-30"
+        >
+        </div>
+      </div>
+
+      <div
+        class="relative z-10 max-w-[440px] w-full bg-white/70 backdrop-blur-2xl shadow-xl shadow-emerald-900/5 rounded-[2rem] p-8 md:p-10 space-y-8 ring-1 ring-black/5"
+      >
+        <SetupTwoFactor client:load />
+      </div>
+    </div>
+  </div>
+</Layout>

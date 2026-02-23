@@ -70,6 +70,24 @@ export default function LoginForm() {
         return;
       }
 
+      // Check if 2FA setup is required
+      const requires2faSetup = result.data.requires2faSetup;
+      if (requires2faSetup) {
+        // Store auth credentials in sessionStorage for the setup page
+        sessionStorage.setItem('2fa_setup_token', result.data.accessToken);
+        sessionStorage.setItem('2fa_setup_auth_code', authCode);
+        sessionStorage.setItem('2fa_setup_remember', rememberMe ? '1' : '0');
+
+        if (rememberMe) {
+          localStorage.setItem("wmch_login_email", email);
+          localStorage.setItem("wmch_login_password", btoa(password));
+        }
+
+        // Redirect to the 2FA setup page on landing
+        window.location.href = '/setup-2fa';
+        return;
+      }
+
       // Redirect to portal callback with the auth code.
       // The auth code is one-time-use and expires in 30 seconds.
       if (rememberMe) {
@@ -83,9 +101,6 @@ export default function LoginForm() {
       const callbackUrl = new URL(`${PORTAL_URL}/api/auth/callback`);
       callbackUrl.searchParams.set('code', authCode);
       if (rememberMe) callbackUrl.searchParams.set('remember', '1');
-      
-      const requires2faSetup = result.data.requires2faSetup;
-      if (requires2faSetup) callbackUrl.searchParams.set('force_2fa_setup', '1');
 
       window.location.href = callbackUrl.toString();
     } catch {

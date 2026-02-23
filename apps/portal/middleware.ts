@@ -69,12 +69,17 @@ export async function middleware(request: NextRequest) {
     const allowedRoutes = ROLE_ALLOWED_ROUTES[role] ?? [];
     const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
 
-    // Force 2FA setup if user has no 2FA method enabled
+    // Security fallback: if user reaches portal with no 2FA configured,
+    // clear their stale cookies and redirect to landing login.
+    // The login flow will enforce 2FA setup before allowing portal access.
     const twoFactorAppEnabled = payload.twoFactorAppEnabled as boolean | undefined;
     const twoFactorEmailEnabled = payload.twoFactorEmailEnabled as boolean | undefined;
-    const profilePath = `/${role.toLowerCase()}/profile`;
-    if (!twoFactorAppEnabled && !twoFactorEmailEnabled && !pathname.startsWith(profilePath)) {
-       return NextResponse.redirect(new URL(profilePath, request.url));
+    if (!twoFactorAppEnabled && !twoFactorEmailEnabled) {
+      const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
+      const response = NextResponse.redirect(`${landingUrl}/login`);
+      response.cookies.delete('access_token');
+      response.cookies.delete('refresh_token');
+      return response;
     }
 
     if (!isAllowed) {

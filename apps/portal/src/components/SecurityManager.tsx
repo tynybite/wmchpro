@@ -64,7 +64,15 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         setSetupStep('IDLE');
         setCode('');
         
-        // Stay on page with active state
+        // Refresh the JWT so middleware sees updated 2FA flags
+        try {
+          await fetch('/api/auth/refresh', { method: 'POST' });
+        } catch {
+          // Best effort — page reload below will also trigger refresh
+        }
+
+        // Hard reload to let middleware route to the correct dashboard
+        window.location.reload();
       } else {
         setError(res.error || 'Verification failed. Incorrect code.');
       }

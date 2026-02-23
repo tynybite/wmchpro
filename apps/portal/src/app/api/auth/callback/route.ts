@@ -29,7 +29,6 @@ async function handleAuthCallback(
   request: NextRequest,
   code: string,
   remember: boolean,
-  force2faSetup: boolean
 ) {
   const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
 
@@ -57,13 +56,7 @@ async function handleAuthCallback(
 
   // Use the public URL (not the internal Docker address)
   const baseUrl = getPublicBaseUrl(request);
-  let redirectTo = ROLE_LANDING[role] || '/student';
-  
-  // Intercept and force setup 2FA — redirect to role-scoped profile page
-  if (force2faSetup) {
-    const roleLower = role.toLowerCase();
-    redirectTo = `/${roleLower}/profile`;
-  }
+  const redirectTo = ROLE_LANDING[role] || '/student';
 
   const response = NextResponse.redirect(`${baseUrl}${redirectTo}`);
 
@@ -112,14 +105,13 @@ export async function POST(request: NextRequest) {
   const formData = await request.formData();
   const code = formData.get('code') as string;
   const remember = formData.get('remember') === '1';
-  const force2faSetup = formData.get('force_2fa_setup') === '1';
 
   if (!code) {
     const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     return NextResponse.redirect(`${landingUrl}/login`);
   }
 
-  return handleAuthCallback(request, code, remember, force2faSetup);
+  return handleAuthCallback(request, code, remember);
 }
 
 /**
@@ -128,12 +120,11 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get('code');
   const remember = request.nextUrl.searchParams.get('remember') === '1';
-  const force2faSetup = request.nextUrl.searchParams.get('force_2fa_setup') === '1';
 
   if (!code) {
     const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     return NextResponse.redirect(`${landingUrl}/login`);
   }
 
-  return handleAuthCallback(request, code, remember, force2faSetup);
+  return handleAuthCallback(request, code, remember);
 }

@@ -6,6 +6,17 @@ import { generateSecret, generateURI, verifySync } from 'otplib';
 
 const profileSecurity = new Hono();
 
+// In-memory store for EMAIL 2FA setup OTPs (keeps twoFactorSecret safe for APP)
+const emailSetupOtpStore = new Map<string, { otp: string; expiresAt: number }>();
+
+// Clean expired email setup OTPs every 60s
+setInterval(() => {
+  const now = Date.now();
+  for (const [userId, data] of emailSetupOtpStore) {
+    if (data.expiresAt < now) emailSetupOtpStore.delete(userId);
+  }
+}, 60_000);
+
 profileSecurity.use('*', requireAuth);
 
 // GET /profile/security
@@ -71,13 +82,13 @@ profileSecurity.post('/setup-2fa', async (c) => {
   }
 
   if (type === 'EMAIL') {
-    // Generate a 6-digit OTP
+    // Generate a 6-digit OTP — store in memory, NOT in twoFactorSecret (that's for APP TOTP)
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     console.log(`\n\n========================================\nEMAIL 2FA SETUP OTP: ${otp}\n========================================\n\n`);
     
-    await db.user.update({
-      where: { id: tokenUser.userId },
-      data: { twoFactorSecret: otp },
+    emailSetupOtpStore.set(tokenUser.userId, {
+      otp,
+      expiresAt: Date.now() + 5 * 60_000,
     });
 
     return c.json({ success: true, message: 'Ready to verify email 2FA' });
@@ -120,12 +131,14 @@ profileSecurity.post('/verify-setup-2fa', async (c) => {
       data: { twoFactorAppEnabled: true },
     });
   } else if (type === 'EMAIL') {
-    if (!user.twoFactorSecret || user.twoFactorSecret !== code) {
-      return c.json({ success: false, error: 'Invalid email confirmation code' }, 400);
+    const stored = emailSetupOtpStore.get(tokenUser.userId);
+    if (!stored || stored.expiresAt < Date.now() || stored.otp !== code) {
+      return c.json({ success: false, error: 'Invalid or expired email confirmation code' }, 400);
     }
+    emailSetupOtpStore.delete(tokenUser.userId);
     await db.user.update({
       where: { id: tokenUser.userId },
-      data: { twoFactorEmailEnabled: true, twoFactorSecret: null },
+      data: { twoFactorEmailEnabled: true },
     });
   }
 
