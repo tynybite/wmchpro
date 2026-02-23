@@ -59,7 +59,7 @@ async function handleAuthCallback(
   const redirectTo = ROLE_LANDING[role] || '/student';
   const response = NextResponse.redirect(`${baseUrl}${redirectTo}`);
 
-  const accessMaxAge = remember ? 60 * 60 * 24 * 7 : 60 * 15;
+  const accessMaxAge = remember ? 60 * 60 * 24 * 7 : 60 * 60; // 7d or 1h
   const refreshMaxAge = 60 * 60 * 24 * 7;
 
   const secureCookie = isSecure(request);

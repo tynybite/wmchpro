@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
  * 5. If refresh fails (refresh token also expired), logs out immediately
  */
 
-const REFRESH_INTERVAL_MS = 12 * 60 * 1000;        // 12 min — refresh before 15min expiry
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000;        // 10 min — refresh well before 1h expiry
 const INACTIVITY_WARNING_MS = 12 * 60 * 1000;      // 12 min — show warning
 const INACTIVITY_LOGOUT_MS = 15 * 60 * 1000;       // 15 min — auto logout
 const COUNTDOWN_SECONDS = Math.floor(
@@ -22,6 +22,7 @@ const COUNTDOWN_SECONDS = Math.floor(
 
 export default function SessionManager() {
   const [showWarning, setShowWarning] = useState(false);
+  const showWarningRef = useRef(false);
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
 
   const lastActivityRef = useRef(Date.now());
@@ -71,11 +72,13 @@ export default function SessionManager() {
     lastActivityRef.current = Date.now();
     clearAllTimers();
     setShowWarning(false);
+    showWarningRef.current = false;
     setCountdown(COUNTDOWN_SECONDS);
 
     // Set warning timer
     warningTimerRef.current = setTimeout(() => {
       setShowWarning(true);
+      showWarningRef.current = true;
       setCountdown(COUNTDOWN_SECONDS);
 
       // Start countdown
@@ -122,8 +125,8 @@ export default function SessionManager() {
         throttleTimer = null;
       }, 30_000);
 
-      // Only reset if warning is NOT showing
-      if (!showWarning) {
+      // Only reset if warning is NOT showing (use ref to avoid stale closure)
+      if (!showWarningRef.current) {
         resetInactivityTimers();
       }
     };
@@ -138,7 +141,7 @@ export default function SessionManager() {
       );
       if (throttleTimer) clearTimeout(throttleTimer);
     };
-  }, [isPersistent, showWarning, resetInactivityTimers]);
+  }, [isPersistent, resetInactivityTimers]);
 
   // Setup initial timers and refresh interval
   useEffect(() => {

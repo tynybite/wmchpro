@@ -22,10 +22,11 @@ export interface JwtPayload {
 }
 
 /**
- * Sign a short-lived access token (15 minutes).
+ * Sign a short-lived access token (1 hour).
+ * Refresh cycle runs every 10 min so this is always renewed well before expiry.
  */
 export function signAccessToken(payload: JwtPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '15m' });
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
 }
 
 /**
