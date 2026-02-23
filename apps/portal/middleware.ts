@@ -31,6 +31,13 @@ export async function middleware(request: NextRequest) {
   const accessToken = request.cookies.get('access_token')?.value;
 
   if (!accessToken) {
+    // If a refresh token exists, attempt a silent refresh instead of hard logout
+    const refreshToken = request.cookies.get('refresh_token')?.value;
+    if (refreshToken) {
+      const refreshUrl = new URL('/api/auth/refresh-redirect', request.url);
+      refreshUrl.searchParams.set('returnTo', pathname);
+      return NextResponse.redirect(refreshUrl);
+    }
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
@@ -90,7 +97,15 @@ export async function middleware(request: NextRequest) {
 
     return response;
   } catch {
-    // Invalid or expired token — clear cookie and redirect
+    // Invalid or expired token — attempt silent refresh if possible
+    const refreshToken = request.cookies.get('refresh_token')?.value;
+    if (refreshToken) {
+      const refreshUrl = new URL('/api/auth/refresh-redirect', request.url);
+      refreshUrl.searchParams.set('returnTo', pathname);
+      const response = NextResponse.redirect(refreshUrl);
+      response.cookies.delete('access_token');
+      return response;
+    }
     const response = NextResponse.redirect(new URL('/login', request.url));
     response.cookies.delete('access_token');
     return response;
