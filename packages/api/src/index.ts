@@ -37,7 +37,7 @@ app.use('*', secureHeaders());
 
 const corsOrigins = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-  : [];
+  : ['http://localhost:3001', 'http://localhost:4321'];
 
 app.use('*', cors({
   origin: (origin) => {
