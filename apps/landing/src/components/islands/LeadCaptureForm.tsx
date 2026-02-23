@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Loader2, ArrowRight, Check } from "lucide-react";
 
-const API_URL = (import.meta as any).env?.PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = (import.meta as any).env?.PUBLIC_API_URL ?? '';
 
 interface LeadCaptureFormProps {
   courseName?: string;

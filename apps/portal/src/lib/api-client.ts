@@ -13,7 +13,7 @@ import type { ApiResponse, PaginatedResponse } from '@wmchpro/types';
  */
 
 // Direct API URL for server-to-server calls
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 interface FetchOptions extends RequestInit {
   token?: string;

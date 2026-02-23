@@ -31,7 +31,7 @@ export default function SessionManager() {
   const refreshTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const landingUrl =
-    process.env.NEXT_PUBLIC_LANDING_URL || "http://localhost:4321";
+    process.env.NEXT_PUBLIC_LANDING_URL ?? "";
 
   // Check if "Remember Me" is active (session_persist cookie is readable by JS)
   const isPersistent = typeof document !== "undefined" &&

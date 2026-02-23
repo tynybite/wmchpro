@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 
-const API_URL = (import.meta as any).env?.PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = (import.meta as any).env?.PUBLIC_API_URL ?? '';
 
 export default function ResetPasswordForm() {
   const [password, setPassword] = useState('');

@@ -22,7 +22,7 @@ export default function NoticesPage() {
           onClick={(e) => {
             e.stopPropagation();
             if (confirm('Delete this notice?')) {
-              fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/admin/notices/${row.id}`, { 
+              fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/notices/${row.id}`, { 
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
               }).then(() => window.location.reload());

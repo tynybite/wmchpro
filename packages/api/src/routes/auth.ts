@@ -401,7 +401,7 @@ auth.post('/forgot-password', async (c) => {
 
     // TODO: Send email with reset link
     // For now, log the reset link (dev only)
-    const landingUrl = process.env.LANDING_URL || 'http://localhost:4321';
+    const landingUrl = process.env.LANDING_URL ?? '';
     console.log(`\n🔑 Password reset link for ${email}:`);
     console.log(`   ${landingUrl}/reset-password?token=${resetToken}\n`);
   }

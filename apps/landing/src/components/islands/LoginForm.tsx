@@ -5,8 +5,8 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Checkbox } from "../ui/checkbox";
 
-const API_URL = (import.meta as any).env?.PUBLIC_API_URL || 'http://localhost:3000';
-const PORTAL_URL = (import.meta as any).env?.PUBLIC_PORTAL_URL || 'http://localhost:3001';
+const API_URL = (import.meta as any).env?.PUBLIC_API_URL ?? '';
+const PORTAL_URL = (import.meta as any).env?.PUBLIC_PORTAL_URL ?? '';
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");

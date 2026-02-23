@@ -21,7 +21,7 @@ export default function NewsPage() {
           onClick={(e) => {
             e.stopPropagation();
             if (confirm('Delete this news item?')) {
-              fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/admin/news/${row.id}`, { 
+              fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/news/${row.id}`, { 
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } // Approximate, token handling might vary
               }).then(() => window.location.reload());

@@ -35,19 +35,17 @@ app.use('*', logger());
 // Security headers
 app.use('*', secureHeaders());
 
-const defaultOrigins = ['http://localhost:3001', 'http://localhost:4321'];
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+  : [];
 
 app.use('*', cors({
   origin: (origin) => {
-    if (!origin) return defaultOrigins[0];
-    const allowedOrigins = process.env.CORS_ORIGINS
-      ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-      : defaultOrigins;
-      
-    if (allowedOrigins.includes(origin) || origin.endsWith('.netlify.app') || origin.startsWith('http://localhost:')) {
+    if (!origin) return corsOrigins[0] ?? '';
+    if (corsOrigins.includes(origin) || origin.endsWith('.netlify.app')) {
       return origin;
     }
-    return allowedOrigins[0];
+    return corsOrigins[0] ?? '';
   },
   credentials: true,
   allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

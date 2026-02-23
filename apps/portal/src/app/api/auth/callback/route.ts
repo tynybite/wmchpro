@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 /** Role → landing page mapping (mirrors @wmchpro/types ROLE_LANDING_PAGE) */
 const ROLE_LANDING: Record<string, string> = {
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   const remember = formData.get('remember') === '1';
 
   if (!code) {
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     return NextResponse.redirect(`${landingUrl}/login`);
   }
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (!exchangeResponse.ok) {
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     return NextResponse.redirect(`${landingUrl}/login?error=invalid_code`);
   }
 
@@ -97,6 +97,6 @@ export async function POST(request: NextRequest) {
  * Redirects old URL-based auth to the login page.
  */
 export async function GET(request: NextRequest) {
-  const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+  const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
   return NextResponse.redirect(`${landingUrl}/login`);
 }

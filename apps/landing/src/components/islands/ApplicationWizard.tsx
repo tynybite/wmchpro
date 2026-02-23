@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 // ── Config ──
 const STEPS = ['Personal Info', 'Education & Program', 'Documents', 'Review', 'Payment'];
 const RAZORPAY_KEY = (import.meta as any).env?.PUBLIC_RAZORPAY_KEY_ID || '';
-const API_URL = (import.meta as any).env?.PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = (import.meta as any).env?.PUBLIC_API_URL ?? '';
 
 
 declare global {

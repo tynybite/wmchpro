@@ -23,7 +23,7 @@ export default function ModeratorSidebar() {
 
   const handleLogout = async () => {
     try { await fetch('/api/auth/logout', { method: 'POST' }); } catch { /* best effort */ }
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     window.location.href = `${landingUrl}/login`;
   };
 

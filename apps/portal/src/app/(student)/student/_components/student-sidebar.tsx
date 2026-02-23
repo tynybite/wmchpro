@@ -25,7 +25,7 @@ export default function StudentSidebar() {
   const handleLogout = () => {
     document.cookie = 'access_token=; path=/; max-age=0';
     document.cookie = 'refresh_token=; path=/; max-age=0';
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
     window.location.href = `${landingUrl}/login`;
   };
 

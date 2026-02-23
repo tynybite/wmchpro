@@ -5,6 +5,6 @@ import { redirect } from 'next/navigation';
  * All authentication is handled via the Astro landing page.
  */
 export default function LoginPage() {
-  const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4321';
+  const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
   redirect(`${landingUrl}/login`);
 }
