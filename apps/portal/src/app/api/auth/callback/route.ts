@@ -17,6 +17,11 @@ function getPublicBaseUrl(request: NextRequest): string {
   return `${proto}://${host}`;
 }
 
+/** Check if the request is actually over HTTPS (not just NODE_ENV) */
+function isSecure(request: NextRequest): boolean {
+  return (request.headers.get('x-forwarded-proto') || '').includes('https');
+}
+
 /**
  * Shared logic — exchanges auth code for tokens, sets cookies, redirects.
  */
@@ -57,9 +62,11 @@ async function handleAuthCallback(
   const accessMaxAge = remember ? 60 * 60 * 24 * 7 : 60 * 15;
   const refreshMaxAge = 60 * 60 * 24 * 7;
 
+  const secureCookie = isSecure(request);
+
   response.cookies.set('access_token', accessToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: secureCookie,
     sameSite: 'lax',
     path: '/',
     maxAge: accessMaxAge,
@@ -68,7 +75,7 @@ async function handleAuthCallback(
   if (refreshToken) {
     response.cookies.set('refresh_token', refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: secureCookie,
       sameSite: 'lax',
       path: '/',
       maxAge: refreshMaxAge,
@@ -78,7 +85,7 @@ async function handleAuthCallback(
   if (remember) {
     response.cookies.set('session_persist', '1', {
       httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
+      secure: secureCookie,
       sameSite: 'lax',
       path: '/',
       maxAge: refreshMaxAge,
