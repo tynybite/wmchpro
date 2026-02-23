@@ -245,10 +245,11 @@ model Batch {
   endDate   DateTime @db.Date
   createdAt DateTime @default(now())
 
-  program         Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  students        Student[]
-  exams           Exam[]
-  facultySubjects FacultySubject[]
+  program           Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  students          Student[]
+  exams             Exam[]
+  facultySubjects   FacultySubject[]
+  timetableEntries  TimetableEntry[]
 
   @@index([programId])
   @@map("batches")
@@ -323,10 +324,11 @@ model Subject {
   credits   Int      @default(3)
   createdAt DateTime @default(now())
 
-  program         Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  attendance      Attendance[]
-  exams           Exam[]
-  facultySubjects FacultySubject[]
+  program           Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  attendance        Attendance[]
+  exams             Exam[]
+  facultySubjects   FacultySubject[]
+  timetableEntries  TimetableEntry[]
 
   @@index([programId])
   @@map("subjects")
@@ -597,4 +599,27 @@ model Sequence {
   value Int    @default(0)
 
   @@map("sequences")
+}
+
+// ============================================================
+// TIMETABLE
+// ============================================================
+
+model TimetableEntry {
+  id        String   @id @default(cuid())
+  batchId   String
+  subjectId String
+  dayOfWeek Int      // 0=Sunday .. 6=Saturday
+  startTime String   // e.g. "09:00"
+  endTime   String   // e.g. "10:30"
+  room      String?
+  createdAt DateTime @default(now())
+
+  batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, dayOfWeek, startTime])
+  @@index([batchId])
+  @@index([subjectId])
+  @@map("timetable_entries")
 }
