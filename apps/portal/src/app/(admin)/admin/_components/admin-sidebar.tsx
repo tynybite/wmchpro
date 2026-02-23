@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, FileText, GraduationCap,
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
-  ChevronDown, Calendar, BookOpen,
+  ChevronDown, Calendar, BookOpen, Award,
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -31,6 +31,7 @@ const navItems: NavItem[] = [
   { label: 'Timetable', href: '/admin/timetable', icon: <Calendar className="h-5 w-5" />, permission: 'timetable:read' },
   { label: 'Batches', href: '/admin/batches', icon: <Users className="h-5 w-5" />, permission: 'batches:read' },
   { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-5 w-5" />, permission: 'subjects:read' },
+  { label: 'Exams', href: '/admin/exams', icon: <Award className="h-5 w-5" />, permission: 'exams:read' },
   { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
   { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
   { 

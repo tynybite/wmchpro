@@ -13,16 +13,18 @@ import adminFacultyRoutes from './routes/admin/faculty';
 import adminNewsRoutes from './routes/admin/news';
 import adminNoticeRoutes from './routes/admin/notices';
 import adminDashboardRoutes from './routes/admin/dashboard';
-import adminCouponRoutes from './routes/admin/coupons';
-import adminPaymentRoutes from './routes/admin/payments';
+import adminCouponsRoutes from './routes/admin/coupons';
+import adminPaymentsRoutes from './routes/admin/payments';
 import adminSettingsRoutes from './routes/admin/settings';
-import adminUserRoutes from './routes/admin/users';
-import studentFeeRoutes from './routes/student/fees';
+import adminUsersRoutes from './routes/admin/users';
+import adminExamsRoutes from './routes/admin/exams';
+import studentFeesRoutes from './routes/student/fees';
+import studentExamsRoutes from './routes/student/exams';
 import teacherDashboardRoutes from './routes/teacher/dashboard';
-import teacherSubjectRoutes from './routes/teacher/subjects';
+import teacherSubjectsRoutes from './routes/teacher/subjects';
 import teacherAttendanceRoutes from './routes/teacher/attendance';
-import teacherExamRoutes from './routes/teacher/exams';
-import teacherNoticeRoutes from './routes/teacher/notices';
+import teacherExamsRoutes from './routes/teacher/exams';
+import teacherNoticesRoutes from './routes/teacher/notices';
 import { rateLimit } from './middleware/rate-limit';
 
 const app = new Hono();
@@ -90,18 +92,20 @@ app.route('/admin/faculty', adminFacultyRoutes);
 app.route('/admin/dashboard', adminDashboardRoutes);
 app.route('/admin/news', adminNewsRoutes);
 app.route('/admin/notices', adminNoticeRoutes);
-app.route('/admin/coupons', adminCouponRoutes);
-app.route('/admin/payments', adminPaymentRoutes);
+app.route('/admin/coupons', adminCouponsRoutes);
+app.route('/admin/payments', adminPaymentsRoutes);
 app.route('/admin/settings', adminSettingsRoutes);
-app.route('/admin/users', adminUserRoutes);
-app.route('/student/fees', studentFeeRoutes);
+app.route('/admin/users', adminUsersRoutes);
+app.route('/admin/exams', adminExamsRoutes);
+app.route('/student/fees', studentFeesRoutes);
+app.route('/student/exams', studentExamsRoutes);
 
 // Teacher routes
 app.route('/teacher/dashboard', teacherDashboardRoutes);
-app.route('/teacher/subjects', teacherSubjectRoutes);
+app.route('/teacher/subjects', teacherSubjectsRoutes);
 app.route('/teacher/attendance', teacherAttendanceRoutes);
-app.route('/teacher/exams', teacherExamRoutes);
-app.route('/teacher/notices', teacherNoticeRoutes);
+app.route('/teacher/exams', teacherExamsRoutes);
+app.route('/teacher/notices', teacherNoticesRoutes);
 
 
 // ---- 404 Handler ----

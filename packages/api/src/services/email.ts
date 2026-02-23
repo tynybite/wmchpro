@@ -88,3 +88,22 @@ export function admissionApprovalEmail(name: string) {
     `,
   };
 }
+
+export function resultPublishedEmail(name: string, examName: string) {
+  const safeName = escapeHtml(name);
+  const safeExamName = escapeHtml(examName);
+
+  return {
+    subject: `Exam Results Published: ${safeExamName} — WMCH`,
+    html: `
+      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1A4433;">📄 Results Published</h2>
+        <p>Dear ${safeName},</p>
+        <p>Your results for <strong>${safeExamName}</strong> have been published.</p>
+        <p>Please login to your student portal at <a href="https://portal.wadeh.in">portal.wadeh.in</a> to view your marks and download your report card.</p>
+        <br>
+        <p>Best regards,<br>Academic Department, WMCH</p>
+      </div>
+    `,
+  };
+}
