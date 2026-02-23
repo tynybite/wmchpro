@@ -1,0 +1,21 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/api/**"
+      - "packages/data/**"
+      - ".github/workflows/deploy-api.yml"
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Trigger Coolify Deploy
+        run: |
+          curl -s -X POST "${{ secrets.COOLIFY_WEBHOOK_API }}" \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            && echo "✅ API deploy triggered"
