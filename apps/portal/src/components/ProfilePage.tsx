@@ -3,8 +3,9 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   User, Mail, Phone, Shield, Camera,
-  Pencil, Save, X, CheckCircle, Loader2,
+  Pencil, Save, X, CheckCircle, Loader2, ShieldCheck
 } from 'lucide-react';
+import { SecurityManager } from './SecurityManager';
 
 interface ProfileData {
   id: string;
@@ -32,6 +33,7 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [security, setSecurity] = useState<any>(null);
 
   // Editable fields
   const [fullName, setFullName] = useState('');
@@ -40,13 +42,20 @@ export default function ProfilePage() {
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch('/api/v1/auth/me')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success) {
-          setUser(res.data);
-          setFullName(res.data.profile?.fullName || '');
-          setPhone(res.data.profile?.phone || '');
+    Promise.all([
+      fetch('/api/v1/auth/me').then((r) => r.json()),
+      fetch('/api/v1/profile/security').then((r) => r.json()),
+    ])
+      .then(([meRes, secRes]) => {
+        if (meRes.success) {
+          setUser(meRes.data);
+          setFullName(meRes.data.profile?.fullName || '');
+          setPhone(meRes.data.profile?.phone || '');
+        }
+        if (secRes.success && secRes.data) {
+          setSecurity(secRes.data);
+        } else {
+          setSecurity({ appConfigured: false, emailConfigured: false });
         }
       })
       .catch(() => {})
@@ -270,6 +279,14 @@ export default function ProfilePage() {
           </button>
         </div>
       )}
+      {/* Security Section */}
+      <div className="bg-surface border border-border rounded-2xl overflow-hidden p-6 md:p-8 space-y-6">
+        <div>
+          <h2 className="text-xl font-display font-bold text-foreground">Security & 2-Step Verification</h2>
+          <p className="text-muted text-sm mt-1">Manage your two-step verification methods for extra security.</p>
+        </div>
+        {security && <SecurityManager initialData={security} />}
+      </div>
     </div>
   );
 }

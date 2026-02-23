@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Loader2, ArrowRight, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Loader2, ArrowRight, AlertCircle, Eye, EyeOff, Smartphone, Mail } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -15,6 +15,21 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [requires2FA, setRequires2FA] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [tempToken, setTempToken] = useState("");
+  const [allowedMethods, setAllowedMethods] = useState<('APP' | 'EMAIL')[]>([]);
+  const [selectedMethod, setSelectedMethod] = useState<'APP' | 'EMAIL' | null>(null);
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("wmch_login_email");
+    const savedPassword = localStorage.getItem("wmch_login_password");
+    if (savedEmail && savedPassword) {
+      setEmail(savedEmail);
+      setPassword(atob(savedPassword));
+      setRememberMe(true);
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,13 +54,39 @@ export default function LoginForm() {
         return;
       }
 
-      const { authCode } = result.data;
+      const { authCode, requiresTwoFactor, tempToken: newTempToken, allowedMethods: newAllowedMethods } = result.data;
+
+      if (requiresTwoFactor) {
+        setRequires2FA(true);
+        setTempToken(newTempToken);
+        setAllowedMethods(newAllowedMethods || []);
+        
+        // Auto-select if only one method is available
+        if (newAllowedMethods?.length === 1) {
+          setSelectedMethod(newAllowedMethods[0]);
+        }
+        
+        setLoading(false);
+        return;
+      }
 
       // Redirect to portal callback with the auth code.
       // The auth code is one-time-use and expires in 30 seconds.
+      if (rememberMe) {
+        localStorage.setItem("wmch_login_email", email);
+        localStorage.setItem("wmch_login_password", btoa(password));
+      } else {
+        localStorage.removeItem("wmch_login_email");
+        localStorage.removeItem("wmch_login_password");
+      }
+
       const callbackUrl = new URL(`${PORTAL_URL}/api/auth/callback`);
       callbackUrl.searchParams.set('code', authCode);
       if (rememberMe) callbackUrl.searchParams.set('remember', '1');
+      
+      const requires2faSetup = result.data.requires2faSetup;
+      if (requires2faSetup) callbackUrl.searchParams.set('force_2fa_setup', '1');
+
       window.location.href = callbackUrl.toString();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -53,8 +94,166 @@ export default function LoginForm() {
     }
   };
 
+  const handleVerify2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/verify-2fa`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, tempToken, code: otp, method: selectedMethod }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setError(result.error || "Verification failed");
+        setLoading(false);
+        return;
+      }
+
+      const { authCode } = result.data;
+
+      if (rememberMe) {
+        localStorage.setItem("wmch_login_email", email);
+        localStorage.setItem("wmch_login_password", btoa(password));
+      }
+
+      const callbackUrl = new URL(`${PORTAL_URL}/api/auth/callback`);
+      callbackUrl.searchParams.set('code', authCode);
+      if (rememberMe) callbackUrl.searchParams.set('remember', '1');
+      window.location.href = callbackUrl.toString();
+    } catch {
+      setError("Something went wrong verifying your code.");
+      setLoading(false);
+    }
+  };
+
+  if (requires2FA) {
+    if (!selectedMethod && allowedMethods.length > 1) {
+      // User must choose a method
+      return (
+        <div className="space-y-6 mt-8">
+          <div className="space-y-3 text-center mb-8">
+            <h3 className="text-[1.75rem] font-bold text-slate-900 font-serif tracking-tight leading-tight">Choose Verification Method</h3>
+            <p className="text-[15px] text-slate-500 font-medium">You have multiple two-step verification methods<br />enabled.</p>
+          </div>
+          
+          <div className="space-y-4">
+            {allowedMethods.includes('APP') && (
+              <button
+                type="button"
+                onClick={() => setSelectedMethod('APP')}
+                className="w-full flex items-center gap-5 px-6 py-5 bg-white border border-slate-200 rounded-[2rem] hover:border-emerald-500 hover:shadow-[0_4px_14px_rgba(16,185,129,0.1)] transition-all group"
+              >
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                  <Smartphone className="w-6 h-6" />
+                </div>
+                <div className="text-left flex-1">
+                  <h4 className="font-semibold text-slate-900 text-[15px] mb-0.5">Authenticator App</h4>
+                  <p className="text-[14px] text-slate-500 pr-2">Use code from Google Authenticator, Authy, etc.</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+              </button>
+            )}
+            {allowedMethods.includes('EMAIL') && (
+              <button
+                type="button"
+                onClick={() => setSelectedMethod('EMAIL')}
+                className="w-full flex items-center gap-5 px-6 py-5 bg-white border border-slate-200 rounded-[2rem] hover:border-emerald-500 hover:shadow-[0_4px_14px_rgba(16,185,129,0.1)] transition-all group"
+              >
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                  <Mail className="w-6 h-6" />
+                </div>
+                <div className="text-left flex-1">
+                  <h4 className="font-semibold text-slate-900 text-[15px] mb-0.5">Email Verification</h4>
+                  <p className="text-[14px] text-slate-500 pr-2">Get a 6-digit code sent to your email.</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // OTP Form for the selected method
+    return (
+      <form onSubmit={handleVerify2FA} className="space-y-6 mt-8">
+        {error && (
+          <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className="space-y-3 text-center mb-8">
+          <h3 className="text-[1.75rem] font-bold text-slate-900 font-serif tracking-tight leading-tight">Verification Code</h3>
+          <p className="text-[15px] text-slate-500 font-medium">
+            {selectedMethod === 'EMAIL' 
+              ? "We've sent a 6-digit code to your email." 
+              : "Enter the 6-digit code from your authenticator app."}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="otp" className="text-slate-700 font-semibold">Verification Code</Label>
+          <Input
+            id="otp"
+            type="text"
+            placeholder="123456"
+            maxLength={6}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+            required
+            className="h-14 border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500/20 transition-all bg-slate-50 text-center text-xl tracking-[0.5em] font-mono rounded-xl"
+          />
+        </div>
+
+        <Button
+          type="submit"
+          className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[15px] shadow-[0_8px_16px_rgba(16,185,129,0.2)] active:scale-[0.98] transition-all"
+          disabled={loading || otp.length !== 6}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Verifying...
+            </>
+          ) : (
+            <>
+              Verify <ArrowRight className="ml-2 h-5 w-5" />
+            </>
+          )}
+        </Button>
+        
+        {allowedMethods.length > 1 && (
+          <button
+            type="button"
+            onClick={() => { setSelectedMethod(null); setOtp(""); setError(null); }}
+            className="w-full text-[14px] font-medium text-slate-500 hover:text-slate-800 transition-colors mt-4 pb-2"
+          >
+            ← Use a different method
+          </button>
+        )}
+      </form>
+    );
+  }
+
   return (
-    <form onSubmit={handleLogin} className="space-y-6 mt-8">
+    <>
+      <div className="text-center mb-6">
+        <h2 className="text-[2.5rem] font-bold text-slate-900 font-serif tracking-tight">
+          Sign In
+        </h2>
+        <p className="text-slate-500 mt-2 text-[15px] font-medium">
+          Enter your credentials to access your account.
+        </p>
+      </div>
+
+      <form onSubmit={handleLogin} className="space-y-6 mt-2">
       {error && (
         <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
           <AlertCircle className="h-4 w-4" />
@@ -63,7 +262,7 @@ export default function LoginForm() {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="email">Email Address</Label>
+        <Label htmlFor="email" className="text-slate-700 font-semibold">Email Address</Label>
         <Input
           id="email"
           type="email"
@@ -71,14 +270,14 @@ export default function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="h-12 border-gray-200 focus:bg-white transition-colors bg-gray-50"
+          className="h-14 border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500/20 transition-all bg-slate-50 rounded-xl px-4"
         />
       </div>
 
       <div className="space-y-2">
         <div className="flex justify-between items-center">
-          <Label htmlFor="password">Password</Label>
-          <a href="/forgot-password" className="text-sm text-emerald-600 hover:text-emerald-700">
+          <Label htmlFor="password" className="text-slate-700 font-semibold">Password</Label>
+          <a href="/forgot-password" className="text-[13px] text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
             Forgot password?
           </a>
         </div>
@@ -90,29 +289,29 @@ export default function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-colors pr-11"
+            className="h-14 bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500/20 transition-all pr-12 rounded-xl px-4"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
             tabIndex={-1}
           >
-            {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-3 pt-1">
         <Checkbox 
             id="remember" 
             checked={rememberMe}
             onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-            className="border-gray-300 data-[state=checked]:bg-emerald-600 data-[state=checked]:border-emerald-600"
+            className="border-slate-300 data-[state=checked]:bg-emerald-600 data-[state=checked]:border-emerald-600 rounded-md w-5 h-5 shadow-sm"
         />
         <label
           htmlFor="remember"
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-gray-600"
+          className="text-sm font-medium leading-none text-slate-600 cursor-pointer select-none"
         >
           Remember me
         </label>
@@ -120,20 +319,25 @@ export default function LoginForm() {
 
       <Button
         type="submit"
-        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-base shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all"
+        className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[15px] shadow-[0_8px_16px_rgba(16,185,129,0.2)] active:scale-[0.98] transition-all mt-2"
         disabled={loading}
       >
         {loading ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
             Processing...
           </>
         ) : (
           <>
-            Sign In <ArrowRight className="ml-2 h-4 w-4" />
+            Sign In <ArrowRight className="ml-2 h-5 w-5" />
           </>
         )}
       </Button>
     </form>
+
+      <div className="pt-6 text-center text-[15px] font-medium text-slate-500">
+        Not part of Wadeh yet? <a href="/apply" className="text-emerald-600 font-semibold hover:text-emerald-700 transition-colors">Apply for Admission</a>
+      </div>
+    </>
   );
 }

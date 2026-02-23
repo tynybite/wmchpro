@@ -19,6 +19,8 @@ export interface JwtPayload {
   profileId?: string;
   fullName?: string;
   sessionId: string;
+  twoFactorAppEnabled: boolean;
+  twoFactorEmailEnabled: boolean;
 }
 
 /**

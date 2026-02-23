@@ -24,6 +24,8 @@
     "lucia": "^3.2.2",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.16",
+    "otplib": "^13.3.0",
+    "qrcode": "^1.5.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -32,6 +34,7 @@
     "@types/multer": "^1.4.12",
     "@types/node": "^22.13.4",
     "@types/nodemailer": "^6.4.17",
+    "@types/qrcode": "^1.5.6",
     "prisma": "^5.22.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.19.2",

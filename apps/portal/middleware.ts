@@ -69,6 +69,14 @@ export async function middleware(request: NextRequest) {
     const allowedRoutes = ROLE_ALLOWED_ROUTES[role] ?? [];
     const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
 
+    // Force 2FA setup if user has no 2FA method enabled
+    const twoFactorAppEnabled = payload.twoFactorAppEnabled as boolean | undefined;
+    const twoFactorEmailEnabled = payload.twoFactorEmailEnabled as boolean | undefined;
+    const profilePath = `/${role.toLowerCase()}/profile`;
+    if (!twoFactorAppEnabled && !twoFactorEmailEnabled && !pathname.startsWith(profilePath)) {
+       return NextResponse.redirect(new URL(profilePath, request.url));
+    }
+
     if (!isAllowed) {
       const landingPage = ROLE_LANDING_PAGE[role] ?? '/login';
       return NextResponse.redirect(new URL(landingPage, request.url));

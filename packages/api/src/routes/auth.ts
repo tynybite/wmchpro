@@ -4,19 +4,28 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 const { hash, compare } = bcrypt;
 import { db } from '../lib/db';
+import { Role } from '@prisma/client';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jwt';
 import { requireAuth, getUser } from '../middleware/auth';
+import { verifySync } from 'otplib';
+import { sendEmail } from '../services/email';
 
 const auth = new Hono();
 
 // ---- In-memory auth code store (short-lived, for secure cross-origin login) ----
 const authCodeStore = new Map<string, { accessToken: string; refreshToken: string; expiresAt: number }>();
 
-// Clean expired codes every 60s
+// ---- In-memory temp tokens for 2FA flow (5 mins TTL) ----
+const temp2faStore = new Map<string, { userId: string; expiresAt: number; otp?: string }>();
+
+// Clean expired codes & tokens every 60s
 setInterval(() => {
   const now = Date.now();
   for (const [code, data] of authCodeStore) {
     if (data.expiresAt < now) authCodeStore.delete(code);
+  }
+  for (const [token, data] of temp2faStore) {
+    if (data.expiresAt < now) temp2faStore.delete(token);
   }
 }, 60_000);
 
@@ -88,7 +97,41 @@ auth.post('/login', async (c) => {
   // Successful login — clear failed attempts
   loginAttempts.delete(email);
 
-  // Create session in DB (manual, no Lucia)
+  // Check 2FA Status
+  if (user.twoFactorAppEnabled || user.twoFactorEmailEnabled) {
+    // Requires 2FA verification before issuing actual session
+    const allowedMethods = [];
+    if (user.twoFactorAppEnabled) allowedMethods.push('APP');
+    if (user.twoFactorEmailEnabled) allowedMethods.push('EMAIL');
+
+    const tempToken = crypto.randomBytes(32).toString('hex');
+    const otp = user.twoFactorEmailEnabled ? Math.floor(100000 + Math.random() * 900000).toString() : undefined;
+    
+    temp2faStore.set(tempToken, {
+      userId: user.id,
+      expiresAt: Date.now() + 5 * 60_000, // 5 mins
+      otp,
+    });
+
+    if (user.twoFactorEmailEnabled && otp) {
+      await sendEmail({
+        to: user.email,
+        subject: 'Your Login Verification Code',
+        html: `<p>Your WMCH Pro login code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
+      });
+    }
+
+    return c.json({
+      success: true,
+      data: {
+        requiresTwoFactor: true,
+        allowedMethods,
+        tempToken,
+      },
+    });
+  }
+
+  // Generate session directly if no 2FA is active
   const sessionId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
@@ -96,14 +139,15 @@ auth.post('/login', async (c) => {
     data: { id: sessionId, userId: user.id, expiresAt },
   });
 
-  // Sign tokens
   const accessToken = signAccessToken({
     userId: user.id,
     email: user.email,
-    role: user.role,
+    role: user.role as Role,
     profileId: user.profile?.id,
     fullName: user.profile?.fullName,
     sessionId,
+    twoFactorAppEnabled: user.twoFactorAppEnabled,
+    twoFactorEmailEnabled: user.twoFactorEmailEnabled,
   });
 
   const refreshToken = signRefreshToken({
@@ -111,18 +155,119 @@ auth.post('/login', async (c) => {
     sessionId,
   });
 
-  // Generate a one-time auth code for secure cross-origin redirect
   const authCode = crypto.randomBytes(32).toString('hex');
   authCodeStore.set(authCode, {
     accessToken,
     refreshToken,
-    expiresAt: Date.now() + 30_000, // 30 seconds TTL
+    expiresAt: Date.now() + 30_000,
   });
 
   return c.json({
     success: true,
     data: {
-      authCode, // Frontend uses this for secure redirect (not the raw tokens)
+      authCode,
+      requires2faSetup: !user.twoFactorAppEnabled && !user.twoFactorEmailEnabled, // Tell frontend they need to setup 2FA
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        fullName: user.profile?.fullName ?? '',
+        avatarUrl: user.profile?.avatarUrl ?? null,
+      },
+    },
+  });
+});
+
+// ---- POST /auth/verify-2fa ----
+const verify2faSchema = z.object({
+  email: z.string().email(),
+  tempToken: z.string(),
+  code: z.string().min(6).max(6),
+  method: z.enum(['APP', 'EMAIL']),
+});
+
+auth.post('/verify-2fa', async (c) => {
+  const body = await c.req.json();
+  const result = verify2faSchema.safeParse(body);
+
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const { email, tempToken, code, method } = result.data;
+  
+  const tempSession = temp2faStore.get(tempToken);
+  if (!tempSession || tempSession.expiresAt < Date.now()) {
+    return c.json({ success: false, error: 'Session expired. Please log in again.' }, 401);
+  }
+
+  const user = await db.user.findUnique({
+    where: { id: tempSession.userId },
+    include: { profile: true },
+  });
+
+  if (!user || user.email !== email || (!user.twoFactorAppEnabled && !user.twoFactorEmailEnabled)) {
+    return c.json({ success: false, error: 'Invalid 2FA request.' }, 400);
+  }
+
+  // Validate OTP
+  let isValid = false;
+  
+  if (method === 'EMAIL' && user.twoFactorEmailEnabled) {
+    if (tempSession.otp === code) {
+      isValid = true;
+    }
+  } else if (method === 'APP' && user.twoFactorAppEnabled && user.twoFactorSecret) {
+    try {
+      isValid = verifySync({ token: code, secret: user.twoFactorSecret }).valid;
+    } catch {
+      isValid = false;
+    }
+  }
+
+  if (!isValid) {
+    // Optional: Add brute force protection on OTPs here if needed
+    return c.json({ success: false, error: 'Invalid verification code.' }, 401);
+  }
+
+  // Valid 2FA -> Issue session
+  temp2faStore.delete(tempToken);
+
+  const sessionId = crypto.randomUUID();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); 
+
+  await db.session.create({
+    data: { id: sessionId, userId: user.id, expiresAt },
+  });
+
+  const accessToken = signAccessToken({
+    userId: user.id,
+    email: user.email,
+    role: user.role as Role,
+    profileId: user.profile?.id,
+    fullName: user.profile?.fullName,
+    sessionId,
+    twoFactorAppEnabled: user.twoFactorAppEnabled,
+    twoFactorEmailEnabled: user.twoFactorEmailEnabled,
+  });
+
+  const refreshToken = signRefreshToken({
+    userId: user.id,
+    sessionId,
+  });
+
+  const authCode = crypto.randomBytes(32).toString('hex');
+  authCodeStore.set(authCode, {
+    accessToken,
+    refreshToken,
+    expiresAt: Date.now() + 30_000,
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      authCode,
+      requires2faSetup: false,
       user: {
         id: user.id,
         email: user.email,
@@ -222,10 +367,12 @@ auth.post('/refresh', async (c) => {
     const accessToken = signAccessToken({
       userId: user.id,
       email: user.email,
-      role: user.role,
+      role: user.role as Role,
       profileId: user.profile?.id,
       fullName: user.profile?.fullName,
       sessionId: payload.sessionId,
+      twoFactorAppEnabled: user.twoFactorAppEnabled,
+      twoFactorEmailEnabled: user.twoFactorEmailEnabled,
     });
 
     return c.json({ success: true, data: { accessToken } });
