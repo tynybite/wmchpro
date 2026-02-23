@@ -59,9 +59,10 @@ async function handleAuthCallback(
   const baseUrl = getPublicBaseUrl(request);
   let redirectTo = ROLE_LANDING[role] || '/student';
   
-  // Intercept and force setup 2FA
+  // Intercept and force setup 2FA — redirect to role-scoped profile page
   if (force2faSetup) {
-    redirectTo = '/profile/security';
+    const roleLower = role.toLowerCase();
+    redirectTo = `/${roleLower}/profile`;
   }
 
   const response = NextResponse.redirect(`${baseUrl}${redirectTo}`);
