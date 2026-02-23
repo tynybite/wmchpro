@@ -41,35 +41,12 @@ export default function LoginForm() {
 
       const { authCode } = result.data;
 
-      // SECURITY: Use a form POST to send the auth code to the portal callback.
-      // The auth code is short-lived (30s) and one-time-use.
-      // Tokens are NEVER passed in URL query parameters.
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = `${PORTAL_URL}/api/auth/callback`;
-
-      const codeInput = document.createElement('input');
-      codeInput.type = 'hidden';
-      codeInput.name = 'code';
-      codeInput.value = authCode;
-      form.appendChild(codeInput);
-
-      const redirectInput = document.createElement('input');
-      redirectInput.type = 'hidden';
-      redirectInput.name = 'redirect';
-      redirectInput.value = redirectTo;
-      form.appendChild(redirectInput);
-
-      if (rememberMe) {
-        const rememberInput = document.createElement('input');
-        rememberInput.type = 'hidden';
-        rememberInput.name = 'remember';
-        rememberInput.value = '1';
-        form.appendChild(rememberInput);
-      }
-
-      document.body.appendChild(form);
-      form.submit();
+      // Redirect to portal callback with the auth code.
+      // The auth code is one-time-use and expires in 30 seconds.
+      const callbackUrl = new URL(`${PORTAL_URL}/api/auth/callback`);
+      callbackUrl.searchParams.set('code', authCode);
+      if (rememberMe) callbackUrl.searchParams.set('remember', '1');
+      window.location.href = callbackUrl.toString();
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);
