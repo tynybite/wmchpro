@@ -60,6 +60,18 @@ export const PERMISSIONS = {
   'notices:write': 'Create and manage notices',
   'notices:own': 'Create notices for own class',
 
+  // Batches
+  'batches:read': 'View batches',
+  'batches:write': 'Create and manage batches',
+
+  // Subjects
+  'subjects:read': 'View subjects',
+  'subjects:write': 'Create and manage subjects',
+
+  // Timetable
+  'timetable:read': 'View timetable',
+  'timetable:write': 'Create and manage timetable',
+
   // Settings
   'settings:read': 'View app settings',
   'settings:write': 'Update app settings',
@@ -91,6 +103,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'exams:read', 'exams:write',
     'results:read', 'results:write',
     'notices:read', 'notices:own',
+    'batches:read', 'subjects:read', 'timetable:read',
   ],
 
   STUDENT: [
