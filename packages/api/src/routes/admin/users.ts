@@ -22,11 +22,19 @@ adminUsers.use('*', requireAuth, requirePermission('users:read'));
 
 // ---- GET /admin/users ----
 adminUsers.get('/', async (c) => {
-  const users = await db.user.findMany({
-    where: { role: { in: ['ADMIN', 'MODERATOR'] } },
-    include: { profile: true },
-    orderBy: { createdAt: 'desc' },
-  });
+  const page = Number(c.req.query('page') ?? 1);
+  const limit = Number(c.req.query('limit') ?? 50);
+
+  const [users, total] = await Promise.all([
+    db.user.findMany({
+      where: { role: { in: ['ADMIN', 'MODERATOR'] } },
+      include: { profile: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    db.user.count({ where: { role: { in: ['ADMIN', 'MODERATOR'] } } })
+  ]);
 
   // Strip hashes before sending to frontend
   const safeUsers = users.map(u => ({
@@ -40,7 +48,11 @@ adminUsers.get('/', async (c) => {
     profile: u.profile,
   }));
 
-  return c.json({ success: true, data: safeUsers });
+  return c.json({ 
+    success: true, 
+    data: safeUsers,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+  });
 });
 
 // ---- POST /admin/users ----

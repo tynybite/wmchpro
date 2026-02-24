@@ -153,19 +153,19 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-surface rounded-2xl border border-border shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
         
-        <div className="flex items-center justify-between p-6 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between p-6 border-b border-border shrink-0">
           <div>
-            <h2 className="text-xl font-bold font-serif text-slate-900">Edit User Access</h2>
+            <h2 className="text-xl font-bold text-foreground">Edit User Access</h2>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-sm font-semibold text-slate-700">{user.profile?.fullName || 'No Name'}</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-sm text-slate-500">{user.email}</span>
+              <span className="text-sm font-semibold text-foreground">{user.profile?.fullName || 'No Name'}</span>
+              <span className="text-muted">•</span>
+              <span className="text-sm text-muted">{user.email}</span>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+          <button onClick={onClose} className="p-2 text-muted hover:text-foreground hover:bg-surface-2 rounded-xl transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -179,31 +179,31 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
           )}
 
           {/* Account Status Toggle */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-surface-2 border border-border rounded-xl p-4 flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-slate-900">Account Status</h3>
-              <p className="text-sm text-slate-500">Enable or disable login access</p>
+              <h3 className="font-bold text-foreground">Account Status</h3>
+              <p className="text-sm text-muted">Enable or disable login access</p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" className="sr-only peer" checked={isActive} onChange={e => setIsActive(e.target.checked)} />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-semibold text-slate-700">Role</label>
+            <label className="text-sm font-semibold text-foreground">Role</label>
             <div className="grid grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={() => setRole("ADMIN")}
                 className={`p-4 rounded-xl border-2 text-left transition-all ${
                   role === 'ADMIN' 
-                    ? 'border-indigo-600 bg-indigo-50 ring-4 ring-indigo-500/10' 
-                    : 'border-slate-200 hover:border-slate-300'
+                    ? 'border-primary-600 bg-primary-50 ring-4 ring-primary-500/10' 
+                    : 'border-border hover:border-gray-300 bg-surface'
                 }`}
               >
-                <div className="font-bold text-slate-900 mb-1">Administrator</div>
-                <div className="text-xs text-slate-500">Unrestricted access to all modules and settings.</div>
+                <div className="font-bold text-foreground mb-1">Administrator</div>
+                <div className="text-xs text-muted">Unrestricted access to all modules and settings.</div>
               </button>
               <button
                 type="button"
@@ -211,34 +211,34 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
                 className={`p-4 rounded-xl border-2 text-left transition-all ${
                   role === 'MODERATOR' 
                     ? 'border-emerald-600 bg-emerald-50 ring-4 ring-emerald-500/10' 
-                    : 'border-slate-200 hover:border-slate-300'
+                    : 'border-border hover:border-gray-300 bg-surface'
                 }`}
               >
-                <div className="font-bold text-slate-900 mb-1">Moderator</div>
-                <div className="text-xs text-slate-500">Configurable access to specific modules.</div>
+                <div className="font-bold text-foreground mb-1">Moderator</div>
+                <div className="text-xs text-muted">Configurable access to specific modules.</div>
               </button>
             </div>
           </div>
 
           {role === 'MODERATOR' && (
-            <div className="space-y-4 pt-4 border-t border-slate-100 animate-in fade-in slide-in-from-top-4">
+            <div className="space-y-4 pt-4 border-t border-border animate-in fade-in slide-in-from-top-4">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldAlert className="w-5 h-5 text-emerald-600" />
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Custom Permissions</h3>
-                  <p className="text-xs text-slate-500">Overrides default moderator access. Empty selection means defaults apply.</p>
+                  <h3 className="text-sm font-bold text-foreground">Custom Permissions</h3>
+                  <p className="text-xs text-muted">Overrides default moderator access. Empty selection means defaults apply.</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {PERMISSION_GROUPS.map(group => (
                   <div key={group.name} className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">{group.name}</h4>
+                    <div className="flex items-center justify-between border-b border-border pb-2">
+                      <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">{group.name}</h4>
                       <button 
                         type="button" 
                         onClick={() => selectAllInGroup(group.items.map(i => i.id))}
-                        className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700 uppercase"
+                        className="text-[10px] font-semibold text-primary-600 hover:text-primary-700 uppercase"
                       >
                         Toggle All
                       </button>
@@ -255,11 +255,11 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
                           <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                             customPermissions.has(item.id) 
                               ? 'bg-emerald-500 border-emerald-500 text-white' 
-                              : 'border-slate-300 group-hover/label:border-emerald-400 bg-white'
+                              : 'border-border group-hover/label:border-emerald-400 bg-surface'
                           }`}>
                             {customPermissions.has(item.id) && <X className="w-3 h-3 scale-x-[-1]" style={{ clipPath: 'polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%)' }} />}
                           </div>
-                          <span className="text-sm text-slate-600 group-hover/label:text-slate-900 font-medium select-none">
+                          <span className="text-sm text-foreground font-medium select-none">
                             {item.label}
                           </span>
                         </label>
@@ -272,11 +272,11 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
           )}
         </form>
 
-        <div className="p-6 border-t border-slate-100 shrink-0 flex items-center justify-end gap-3 bg-slate-50/50 rounded-b-2xl">
+        <div className="p-6 border-t border-border shrink-0 flex items-center justify-end gap-3 bg-surface-2 rounded-b-2xl">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+            className="px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-2 border border-transparent hover:border-border rounded-xl transition-colors"
           >
             Cancel
           </button>
@@ -284,7 +284,7 @@ export default function EditUserModal({ user, onClose, onSuccess }: EditUserModa
             type="submit"
             form="edit-form"
             disabled={loading}
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-[0_8px_16px_rgba(79,70,229,0.2)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl shadow-[0_8px_16px_rgba(var(--primary-600),0.2)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Changes

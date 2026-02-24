@@ -211,4 +211,29 @@ adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
   return c.json({ success: true, data: updatedStudent });
 });
 
+// ---- DELETE /admin/students/:id ----
+adminStudents.delete('/:id', requirePermission('students:write'), async (c) => {
+  const studentId = c.req.param('id');
+
+  const student = await db.student.findUnique({
+    where: { id: studentId },
+    select: { profileId: true, profile: { select: { userId: true } } },
+  });
+
+  if (!student) {
+    return c.json({ success: false, error: 'Student not found' }, 404);
+  }
+
+  await db.$transaction(async (tx) => {
+    // Delete student record first (references profile)
+    await tx.student.delete({ where: { id: studentId } });
+    // Delete profile (references user)
+    await tx.profile.delete({ where: { id: student.profileId } });
+    // Delete user account
+    await tx.user.delete({ where: { id: student.profile.userId } });
+  });
+
+  return c.json({ success: true, message: 'Student deleted successfully' });
+});
+
 export default adminStudents;

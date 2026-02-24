@@ -1,12 +1,13 @@
 "use client";
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from '@wmchpro/ui';
 import type { Application } from '@wmchpro/types';
-
-// Omitted the local Application interface because we are importing from types
+import { clientApi } from '@/lib/api-client';
+import { Loader2 } from 'lucide-react';
 
 interface Props {
-  applications: Application[];
+  initialApplications: Application[];
+  initialTotalCount: number;
 }
 
 const tabs = ['ALL', 'SUBMITTED', 'APPROVED', 'REJECTED', 'DRAFT'] as const;
@@ -18,21 +19,51 @@ const statusColors: Record<string, string> = {
   REJECTED: 'badge-error',
 };
 
-export default function ApplicationsTable({ applications }: Props) {
+export default function ApplicationsTable({ initialApplications, initialTotalCount }: Props) {
   const [activeTab, setActiveTab] = useState<string>('ALL');
+  
+  const [applications, setApplications] = useState<Application[]>(initialApplications || []);
+  const [totalCount, setTotalCount] = useState(initialTotalCount || 0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    if (activeTab === 'ALL') return applications;
-    return applications.filter((a) => a.status === activeTab);
-  }, [applications, activeTab]);
+  useEffect(() => {
+    fetchApplications(1, activeTab);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { ALL: applications.length };
-    for (const a of applications) {
-      c[a.status] = (c[a.status] || 0) + 1;
+  const fetchApplications = async (targetPage: number = 1, currentTab: string = activeTab) => {
+    setLoading(true);
+    try {
+      // For now we don't have a backend status filter, but we added pagination. 
+      // If we need status filtering on backend we would add `&status=${currentTab}` 
+      // but since the backend doesn't support it yet, we just refetch and client-side filter
+      // (in a real app, the backend MUST support ?status= filter for accurate totals.)
+      const result = await clientApi.getPaginated<Application>(`/applications?page=${targetPage}&limit=50`);
+      
+      if (result.success && result.data) {
+        setApplications(result.data);
+        setPage(targetPage);
+        setTotalCount(result.pagination?.total || 0);
+      } else {
+        setError(result.error || "Failed to fetch applications");
+      }
+    } catch {
+      setError("Failed to fetch applications");
+    } finally {
+      setLoading(false);
     }
-    return c;
-  }, [applications]);
+  };
+
+  const filtered = activeTab === 'ALL' ? applications : applications.filter((a) => a.status === activeTab);
+
+  // Note: counts are based on current page data. For global counts, backend aggregation is needed
+  // which is outside the scope of adding simple pagination to the lists.
+  const counts: Record<string, number> = { ALL: applications.length };
+  for (const a of applications) {
+    counts[a.status] = (counts[a.status] || 0) + 1;
+  }
 
   const columns = [
     {
@@ -113,17 +144,52 @@ export default function ApplicationsTable({ applications }: Props) {
         })}
       </div>
 
-      <DataTable
-        columns={columns as any}
-        data={filtered as any[]}
-        searchFields={['applicantName', 'applicantEmail', 'applicantPhone']}
-        searchPlaceholder="Search by name, email, or phone…"
-        onRowClick={(row: unknown) => {
-          const appRow = row as unknown as Application;
-          window.location.href = `/admin/applications/${appRow.id}`;
-        }}
-        emptyMessage="No applications found"
-      />
+      {error ? (
+        <div className="p-4 bg-red-50 text-red-600 rounded-md border border-red-200">{error}</div>
+      ) : loading && applications.length === 0 ? (
+        <div className="flex justify-center items-center py-20">
+          <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+        </div>
+      ) : (
+        <>
+          <DataTable
+            columns={columns as any}
+            data={filtered as any[]}
+            searchFields={['applicantName', 'applicantEmail', 'applicantPhone']}
+            searchPlaceholder="Search by name, email, or phone…"
+            onRowClick={(row: unknown) => {
+              const appRow = row as unknown as Application;
+              window.location.href = `/admin/applications/${appRow.id}`;
+            }}
+            emptyMessage={activeTab === 'ALL' ? "No applications found" : `No ${activeTab.toLowerCase()} applications found`}
+          />
+
+          {/* Pagination */}
+          {totalCount > 50 && (
+            <div className="px-6 py-4 border-t border-border flex items-center justify-between bg-surface-2/50 mt-4 rounded-xl shadow-sm border">
+              <span className="text-xs text-muted font-medium">
+                Showing {Math.min((page - 1) * 50 + 1, totalCount)} to {Math.min(page * 50, totalCount)} of {totalCount} applications
+              </span>
+              <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => fetchApplications(page - 1)}
+                    disabled={page === 1}
+                    className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-surface text-foreground hover:bg-surface-2 disabled:opacity-50 transition-colors"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    onClick={() => fetchApplications(page + 1)}
+                    disabled={page >= Math.ceil(totalCount / 50)}
+                    className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-surface text-foreground hover:bg-surface-2 disabled:opacity-50 transition-colors"
+                  >
+                    Next
+                  </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

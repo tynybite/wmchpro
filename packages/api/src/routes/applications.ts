@@ -237,11 +237,23 @@ applications.post('/submit', async (c) => {
 
 // ---- Admin: List all applications ----
 applications.get('/', requireAuth, requirePermission('applications:read'), async (c) => {
-  const apps = await db.application.findMany({
-    orderBy: { createdAt: 'desc' },
-  });
+  const page = Number(c.req.query('page') ?? 1);
+  const limit = Number(c.req.query('limit') ?? 50);
 
-  return c.json({ success: true, data: apps });
+  const [apps, total] = await Promise.all([
+    db.application.findMany({
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    db.application.count()
+  ]);
+
+  return c.json({ 
+    success: true, 
+    data: apps,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+  });
 });
 
 // ---- Admin: Get single application ----

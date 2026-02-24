@@ -11,7 +11,7 @@ export default async function LeadsPage() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-8">
         <h1 className="text-2xl font-display font-bold text-foreground">Lead Management</h1>
         <p className="text-muted text-sm mt-1">Manage all incoming leads and inquiries</p>
       </div>

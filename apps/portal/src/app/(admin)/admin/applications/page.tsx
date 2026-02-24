@@ -6,10 +6,14 @@ export const metadata = {
   title: 'Applications | WMCH Portal',
 };
 
-export default async function ApplicationsPage() {
+export default async function ApplicationsPage(props: { searchParams: Promise<{ page?: string }> }) {
   const token = await getServerToken();
-  const result = await api.get<Application[]>('/applications', { token });
-  const applications = result.data || [];
+  const searchParams = await props.searchParams;
+  const page = searchParams.page ? parseInt(searchParams.page) : 1;
+  const result = await api.getPaginated<Application>(`/applications?page=${page}&limit=50`, { token });
+  
+  const initialApplications = result.success && result.data ? result.data : [];
+  const initialTotalCount = result.success && result.pagination?.total ? result.pagination.total : 0;
 
   return (
     <div className="space-y-6">
@@ -22,7 +26,7 @@ export default async function ApplicationsPage() {
         </div>
       </div>
 
-      <ApplicationsTable applications={applications} />
+      <ApplicationsTable initialApplications={initialApplications} initialTotalCount={initialTotalCount} />
     </div>
   );
 }

@@ -129,7 +129,7 @@ export function LeadManager({ initialLeads, initialTotalCount }: Props) {
   const hasMore = leads.length < totalCount;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6">
       {/* Top Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface p-4 rounded-xl border border-border shadow-sm">
         <div className="relative w-full sm:w-96">

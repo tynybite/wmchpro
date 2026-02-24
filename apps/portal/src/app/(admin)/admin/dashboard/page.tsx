@@ -1,6 +1,5 @@
 import { headers } from 'next/headers';
 import { api, getServerToken } from '@/lib/api-client';
-import { Badge } from '@wmchpro/ui';
 import {
   Users, FileText, GraduationCap, Target,
   TrendingUp, CreditCard, ArrowUpRight,
@@ -10,6 +9,10 @@ import { RevenueChart } from './_components/RevenueChart';
 import { ApplicationsChart } from './_components/ApplicationsChart';
 import { LeadsPieChart } from './_components/LeadsPieChart';
 import { StudentsChart } from './_components/StudentsChart';
+import { AttendanceRadarChart } from './_components/AttendanceRadarChart';
+import { FeeCollectionChart } from './_components/FeeCollectionChart';
+import { EnrollmentTrendChart } from './_components/EnrollmentTrendChart';
+import { ExamPerformanceChart } from './_components/ExamPerformanceChart';
 
 interface StatCardProps {
   title: string;
@@ -46,7 +49,6 @@ export default async function AdminDashboard() {
   const userRole = headersList.get('x-user-role') ?? 'ADMIN';
   const token = await getServerToken();
 
-  // Fetch dashboard stats from API
   const res = await api.get('/admin/dashboard/stats', token ? {
     headers: { Authorization: `Bearer ${token}` }
   } : undefined);
@@ -56,11 +58,17 @@ export default async function AdminDashboard() {
     totalApplications: 0,
     totalStudents: 0,
     revenue: '₹0',
+    leadsThisWeek: 0,
+    pendingApplications: 0,
+    revenueThisMonth: '₹0',
   }) as {
     totalLeads: number;
     totalApplications: number;
     totalStudents: number;
     revenue: string;
+    leadsThisWeek: number;
+    pendingApplications: number;
+    revenueThisMonth: string;
   };
 
   return (
@@ -80,14 +88,14 @@ export default async function AdminDashboard() {
         <StatCard
           title="Total Leads"
           value={stats.totalLeads}
-          change="+12 this week"
+          change={stats.leadsThisWeek > 0 ? `+${stats.leadsThisWeek} this week` : undefined}
           icon={<Target className="h-5 w-5" />}
           trend="up"
         />
         <StatCard
           title="Applications"
           value={stats.totalApplications}
-          change="+5 pending"
+          change={stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : undefined}
           icon={<FileText className="h-5 w-5" />}
           trend="up"
         />
@@ -101,7 +109,7 @@ export default async function AdminDashboard() {
             <StatCard
               title="Revenue"
               value={stats.revenue}
-              change="+₹2.1L this month"
+              change={stats.revenueThisMonth !== '₹0' ? `+${stats.revenueThisMonth} this month` : undefined}
               icon={<CreditCard className="h-5 w-5" />}
               trend="up"
             />
@@ -109,8 +117,8 @@ export default async function AdminDashboard() {
         )}
       </div>
 
-      {/* Analytics Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      {/* Analytics Charts — Row 1 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
         <div className="xl:col-span-1">
           <RevenueChart />
         </div>
@@ -122,6 +130,22 @@ export default async function AdminDashboard() {
         </div>
         <div className="xl:col-span-1">
           <StudentsChart />
+        </div>
+      </div>
+
+      {/* Analytics Charts — Row 2 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+        <div className="xl:col-span-1">
+          <AttendanceRadarChart />
+        </div>
+        <div className="xl:col-span-1">
+          <FeeCollectionChart />
+        </div>
+        <div className="xl:col-span-1">
+          <EnrollmentTrendChart />
+        </div>
+        <div className="xl:col-span-1">
+          <ExamPerformanceChart />
         </div>
       </div>
 

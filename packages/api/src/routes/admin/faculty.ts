@@ -11,14 +11,26 @@ adminFaculty.use('*', requireAuth, requirePermission('faculty:read'));
 
 // ---- GET /admin/faculty ----
 adminFaculty.get('/', async (c) => {
-  const data = await db.faculty.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: {
-      profile: { select: { fullName: true, phone: true, avatarUrl: true } },
-    },
-  });
+  const page = Number(c.req.query('page') ?? 1);
+  const limit = Number(c.req.query('limit') ?? 50);
 
-  return c.json({ success: true, data });
+  const [data, total] = await Promise.all([
+    db.faculty.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        profile: { select: { fullName: true, phone: true, avatarUrl: true } },
+      },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    db.faculty.count()
+  ]);
+
+  return c.json({ 
+    success: true, 
+    data,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+  });
 });
 
 // ---- GET /admin/faculty/:id ----
