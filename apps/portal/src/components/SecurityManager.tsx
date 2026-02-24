@@ -101,7 +101,7 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
 
   // ── Error banner (matches login) ──
   const ErrorBanner = () => error ? (
-    <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
+    <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-md flex items-center gap-2">
       <AlertCircle className="h-4 w-4 shrink-0" />
       <span>{error}</span>
     </div>
@@ -114,8 +114,8 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         <ErrorBanner />
 
         <div className="space-y-2 text-center">
-          <h3 className="text-lg font-semibold text-gray-900">Choose Method</h3>
-          <p className="text-sm text-gray-500">Select how you&apos;d like to verify your identity.</p>
+          <h3 className="text-lg font-semibold text-foreground">Choose Method</h3>
+          <p className="text-sm text-muted">Select how you&apos;d like to verify your identity.</p>
         </div>
 
         <div className="space-y-3">
@@ -123,16 +123,16 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
             <button
               onClick={() => initSetup('APP')}
               disabled={loading}
-              className="w-full flex items-center gap-4 p-4 bg-gray-50 border border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50/50 transition-all group disabled:opacity-50"
+              className="w-full flex items-center gap-4 p-4 bg-surface-2 border border-border rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all group disabled:opacity-50 cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0 group-hover:bg-emerald-200 transition-colors">
-                <Smartphone className="w-5 h-5 text-emerald-700" />
+              <div className="w-10 h-10 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 group-hover:border-primary-200 transition-colors">
+                <Smartphone className="w-5 h-5 text-primary-600" />
               </div>
               <div className="text-left">
-                <h4 className="font-semibold text-gray-900 text-sm">Authenticator App</h4>
-                <p className="text-xs text-gray-500">Google Authenticator, Authy, etc.</p>
+                <h4 className="font-semibold text-foreground text-sm">Authenticator App</h4>
+                <p className="text-xs text-muted">Google Authenticator, Authy, etc.</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-400 ml-auto group-hover:text-emerald-600 transition-colors" />
+              <ArrowRight className="w-4 h-4 text-muted ml-auto group-hover:text-primary-600 transition-colors" />
             </button>
           )}
 
@@ -140,29 +140,29 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
             <button
               onClick={() => initSetup('EMAIL')}
               disabled={loading}
-              className="w-full flex items-center gap-4 p-4 bg-gray-50 border border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50/50 transition-all group disabled:opacity-50"
+              className="w-full flex items-center gap-4 p-4 bg-surface-2 border border-border rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all group disabled:opacity-50 cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0 group-hover:bg-emerald-200 transition-colors">
-                <Mail className="w-5 h-5 text-emerald-700" />
+              <div className="w-10 h-10 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 group-hover:border-primary-200 transition-colors">
+                <Mail className="w-5 h-5 text-primary-600" />
               </div>
               <div className="text-left">
-                <h4 className="font-semibold text-gray-900 text-sm">Email Verification</h4>
-                <p className="text-xs text-gray-500">6-digit code sent to your email.</p>
+                <h4 className="font-semibold text-foreground text-sm">Email Verification</h4>
+                <p className="text-xs text-muted">6-digit code sent to your email.</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-400 ml-auto group-hover:text-emerald-600 transition-colors" />
+              <ArrowRight className="w-4 h-4 text-muted ml-auto group-hover:text-primary-600 transition-colors" />
             </button>
           )}
 
           {data.appConfigured && data.emailConfigured && (
-            <div className="text-center p-4 bg-gray-50 border border-gray-200 rounded-xl">
-              <p className="text-sm text-gray-500">No more methods to add.</p>
+            <div className="text-center p-4 bg-surface-2 border border-border rounded-xl">
+              <p className="text-sm text-muted">No more methods to add.</p>
             </div>
           )}
         </div>
 
         <button
           onClick={() => setSetupStep('IDLE')}
-          className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors flex items-center justify-center gap-1.5"
+          className="w-full text-sm text-muted hover:text-foreground transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Cancel
         </button>
@@ -177,25 +177,25 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         <ErrorBanner />
 
         <div className="space-y-2 text-center">
-          <h3 className="text-lg font-semibold text-gray-900">Set Up Authenticator</h3>
-          <p className="text-sm text-gray-500">Scan the QR code with your authenticator app.</p>
+          <h3 className="text-lg font-semibold text-foreground">Set Up Authenticator</h3>
+          <p className="text-sm text-muted">Scan the QR code with your authenticator app.</p>
         </div>
 
         <div className="flex justify-center">
-          <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+          <div className="bg-white p-3 rounded-xl border border-border bg-surface-2 shadow-sm">
             <QRCodeSVG value={otpauth} size={180} />
           </div>
         </div>
 
         <div className="text-center">
-          <p className="text-xs text-gray-500 mb-1">Or enter this code manually:</p>
-          <code className="inline-block font-mono text-sm tracking-wider text-gray-900 px-3 py-1.5 bg-gray-100 rounded-md border border-gray-200 select-all">
+          <p className="text-xs text-muted mb-1">Or enter this code manually:</p>
+          <code className="inline-block font-mono text-sm tracking-wider text-foreground px-3 py-1.5 bg-surface rounded-md border border-border select-all">
             {secret}
           </code>
         </div>
 
-        <div className="border-t border-gray-200 pt-4 space-y-3">
-          <p className="text-sm text-gray-500 text-center">Enter the 6-digit code to verify:</p>
+        <div className="border-t border-border pt-4 space-y-3">
+          <p className="text-sm text-muted text-center">Enter the 6-digit code to verify:</p>
           <input
             type="text"
             required
@@ -203,7 +203,7 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             placeholder="123456"
-            className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-lg font-mono text-lg tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors"
+            className="w-full h-12 px-4 bg-surface-2 border border-border rounded-lg font-mono text-lg tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:bg-surface transition-colors"
           />
         </div>
 
@@ -211,14 +211,14 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
           <button
             type="button"
             onClick={() => setSetupStep('CHOOSE_METHOD')}
-            className="flex-1 h-12 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors text-sm"
+            className="flex-1 h-12 bg-surface border border-border text-foreground font-medium rounded-lg hover:bg-surface-2 transition-colors text-sm cursor-pointer"
           >
             Back
           </button>
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="flex-1 h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 text-sm flex items-center justify-center gap-2"
+            className="flex-1 h-12 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Verify <ArrowRight className="w-4 h-4" /></>}
           </button>
@@ -234,8 +234,8 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         <ErrorBanner />
 
         <div className="space-y-2 text-center">
-          <h3 className="text-lg font-semibold text-gray-900">Email Verification</h3>
-          <p className="text-sm text-gray-500">
+          <h3 className="text-lg font-semibold text-foreground">Email Verification</h3>
+          <p className="text-sm text-muted">
             We&apos;ve sent a 6-digit code to your email address.
           </p>
         </div>
@@ -247,21 +247,21 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
           placeholder="123456"
-          className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-lg font-mono text-lg tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors"
+          className="w-full h-12 px-4 bg-surface-2 border border-border rounded-lg font-mono text-lg tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:bg-surface transition-colors"
         />
 
         <div className="flex gap-3">
           <button
             type="button"
             onClick={() => setSetupStep('CHOOSE_METHOD')}
-            className="flex-1 h-12 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors text-sm"
+            className="flex-1 h-12 bg-surface text-foreground border border-border font-medium rounded-lg hover:bg-surface-2 transition-colors text-sm cursor-pointer"
           >
             Back
           </button>
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="flex-1 h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 text-sm flex items-center justify-center gap-2"
+            className="flex-1 h-12 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Verify <ArrowRight className="w-4 h-4" /></>}
           </button>
@@ -274,26 +274,26 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
   if (data.appConfigured || data.emailConfigured) {
     return (
       <div className="space-y-5">
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+        <div className="p-4 bg-success/10 border border-success/20 rounded-xl">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+            <div className="w-10 h-10 rounded-lg bg-surface flex border border-success/20 items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-success" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5 mb-2">
+              <h3 className="font-semibold text-foreground text-sm flex items-center gap-1.5 mb-2">
                 2FA is Active
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="inline-block w-2 h-2 rounded-full bg-success" />
               </h3>
 
               <div className="space-y-2 mt-1">
                 {data.appConfigured && (
-                  <div className="flex items-center gap-2 text-xs text-gray-700 bg-emerald-100/50 px-2 py-1.5 rounded-md w-fit">
-                    <Smartphone className="w-3.5 h-3.5" /> Authenticator App Enabled
+                  <div className="flex items-center gap-2 text-xs text-foreground bg-surface border border-border px-2.5 py-1.5 rounded-md w-fit">
+                    <Smartphone className="w-3.5 h-3.5 text-muted" /> Authenticator App Enabled
                   </div>
                 )}
                 {data.emailConfigured && (
-                  <div className="flex items-center gap-2 text-xs text-gray-700 bg-emerald-100/50 px-2 py-1.5 rounded-md w-fit">
-                    <Mail className="w-3.5 h-3.5" /> Email Verification Enabled
+                  <div className="flex items-center gap-2 text-xs text-foreground bg-surface border border-border px-2.5 py-1.5 rounded-md w-fit">
+                    <Mail className="w-3.5 h-3.5 text-muted" /> Email Verification Enabled
                   </div>
                 )}
               </div>
@@ -304,7 +304,7 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         {(!data.appConfigured || !data.emailConfigured) && (
           <button
             onClick={handleStartSetup}
-            className="w-full h-12 bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 font-medium rounded-lg transition-all text-sm flex items-center justify-center gap-2"
+            className="w-full h-12 bg-surface text-foreground border border-border hover:bg-surface-2 font-medium rounded-lg transition-all text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             Add Another Method
           </button>
@@ -313,7 +313,7 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
         <button
           onClick={handleDisable}
           disabled={loading}
-          className="w-full h-12 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-gray-200 transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full h-12 bg-surface text-foreground font-medium rounded-lg hover:bg-error/10 hover:text-error hover:border-error/20 border border-border transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -332,14 +332,14 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
   // ── Not Configured ──
   return (
     <div className="space-y-5">
-      <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+      <div className="p-4 bg-warning/10 border border-warning/20 rounded-xl">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-amber-700" />
+          <div className="w-10 h-10 rounded-lg bg-surface border border-warning/20 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-warning" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900 text-sm">Not Configured</h3>
-            <p className="text-xs text-gray-500">
+            <h3 className="font-semibold text-foreground text-sm">Not Configured</h3>
+            <p className="text-xs text-muted">
               Your account is less secure without 2FA.
             </p>
           </div>
@@ -348,7 +348,7 @@ export function SecurityManager({ initialData }: { initialData: SecurityData }) 
 
       <button
         onClick={handleStartSetup}
-        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all text-sm flex items-center justify-center gap-2"
+        className="w-full h-12 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm active:scale-[0.98] transition-all text-sm flex items-center justify-center gap-2 cursor-pointer"
       >
         Set Up Now <ArrowRight className="w-4 h-4" />
       </button>

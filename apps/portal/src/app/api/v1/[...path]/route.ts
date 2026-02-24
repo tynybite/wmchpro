@@ -59,9 +59,14 @@ async function proxyRequest(
     url.searchParams.set(key, value);
   });
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
+  const headers: Record<string, string> = {};
+
+  const contentType = request.headers.get('Content-Type');
+  if (contentType) {
+    headers['Content-Type'] = contentType;
+  } else {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
@@ -69,7 +74,7 @@ async function proxyRequest(
 
   try {
     const body = request.method !== 'GET' && request.method !== 'HEAD'
-      ? await request.text()
+      ? await request.arrayBuffer()
       : undefined;
 
     const response = await fetch(url.toString(), {
@@ -78,9 +83,9 @@ async function proxyRequest(
       body,
     });
 
-    const data = await response.text();
+    const bodyStream = response.body;
 
-    return new NextResponse(data, {
+    return new NextResponse(bodyStream, {
       status: response.status,
       headers: {
         'Content-Type': response.headers.get('Content-Type') || 'application/json',

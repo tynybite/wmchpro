@@ -9,6 +9,8 @@ import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jw
 import { requireAuth, getUser } from '../middleware/auth';
 import { verifySync } from 'otplib';
 import { sendEmail } from '../services/email';
+import fs from 'fs';
+import path from 'path';
 
 const auth = new Hono();
 
@@ -510,6 +512,85 @@ auth.patch('/me', requireAuth, async (c) => {
       avatarUrl: updated.avatarUrl,
     },
   });
+});
+
+// ---- POST /auth/me/avatar ----
+const AVATARS_UPLOADS_DIR = path.resolve(process.cwd(), 'uploads', 'avatars');
+const AVATARS_MAX_UPLOAD_SIZE = 5 * 1024 * 1024; // 5 MB
+const AVATARS_ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+
+if (!fs.existsSync(AVATARS_UPLOADS_DIR)) {
+  fs.mkdirSync(AVATARS_UPLOADS_DIR, { recursive: true });
+}
+
+auth.post('/me/avatar', requireAuth, async (c) => {
+  try {
+    const tokenUser = getUser(c);
+    const body = await c.req.parseBody({ all: true });
+    const file = body['avatar'];
+
+    // In some Node.js Hono environments, `instanceof File` can be flaky, so we check if it's an object with a size property.
+    if (!file || typeof file === 'string' || !('size' in file)) {
+      return c.json({ success: false, error: 'No image provided' }, 400);
+    }
+
+    if (!AVATARS_ALLOWED_MIME.includes(file.type)) {
+      return c.json({ success: false, error: 'Only JPEG, PNG, and WebP are allowed' }, 400);
+    }
+
+    if (file.size > AVATARS_MAX_UPLOAD_SIZE) {
+      return c.json({ success: false, error: 'File size must be less than 5MB' }, 400);
+    }
+
+    const ext = file.name.split('.').pop() || 'tmp';
+    const filename = `${tokenUser.userId}-${Date.now()}.${ext}`;
+    const filePath = path.join(AVATARS_UPLOADS_DIR, filename);
+
+    // Write file
+    const buffer = await file.arrayBuffer();
+    fs.writeFileSync(filePath, Buffer.from(buffer));
+
+    const avatarUrl = `/api/v1/auth/avatar/${filename}`;
+
+    const profile = await db.profile.findUnique({ where: { userId: tokenUser.userId } });
+    if (profile) {
+      await db.profile.update({
+        where: { id: profile.id },
+        data: { avatarUrl },
+      });
+    }
+
+    return c.json({ success: true, data: { avatarUrl } });
+  } catch (err) {
+    console.error('Avatar upload error:', err);
+    return c.json({ success: false, error: 'Upload failed' }, 500);
+  }
+});
+
+// ---- GET /auth/avatar/:filename ----
+auth.get('/avatar/:filename', async (c) => {
+  const filename = c.req.param('filename');
+  // basic sanitization to prevent directory traversal
+  if (filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+    return c.json({ error: 'Invalid file' }, 400);
+  }
+
+  const filePath = path.join(process.cwd(), 'uploads', 'avatars', filename);
+
+  if (!fs.existsSync(filePath)) {
+    return c.json({ error: 'File not found' }, 404);
+  }
+
+  const fileExt = filename.split('.').pop()?.toLowerCase();
+  let contentType = 'application/octet-stream';
+  if (fileExt === 'jpg' || fileExt === 'jpeg') contentType = 'image/jpeg';
+  if (fileExt === 'png') contentType = 'image/png';
+  if (fileExt === 'webp') contentType = 'image/webp';
+
+  c.header('Content-Type', contentType);
+  c.header('Cache-Control', 'public, max-age=31536000');
+  const buffer = fs.readFileSync(filePath);
+  return c.body(buffer);
 });
 
 // ---- POST /auth/register (admin-only user creation) ----
