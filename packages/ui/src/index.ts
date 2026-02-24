@@ -5,6 +5,15 @@ export { Input } from './components/input';
 export { Label } from './components/label';
 export { Checkbox } from './components/checkbox';
 export { default as DataTable } from './components/data-table';
+export {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  ChartStyle,
+  type ChartConfig,
+} from './components/chart';
 
 // Utilities
 export { cn } from './lib/utils';

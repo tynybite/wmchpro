@@ -18,9 +18,11 @@ export function requirePermission(...permissions: Permission[]) {
       return c.json({ success: false, error: 'Unauthorized' }, 401);
     }
 
+    const customPerms = (user as any).customPermissions as string[] | undefined;
+
     const hasAccess = permissions.length === 1
-      ? hasPermission(user.role, permissions[0])
-      : hasAnyPermission(user.role, permissions);
+      ? hasPermission(user.role, permissions[0], customPerms)
+      : hasAnyPermission(user.role, permissions, customPerms);
 
     if (!hasAccess) {
       return c.json(

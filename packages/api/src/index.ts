@@ -85,6 +85,8 @@ app.use('/leads', rateLimit(60_000, 20));
 app.route('/leads', leadRoutes);
 
 // Application routes: rate-limited public endpoints (30 req/min)
+app.use('/applications/send-email-otp', rateLimit(60_000, 5));
+app.use('/applications/verify-email-otp', rateLimit(60_000, 10));
 app.use('/applications/draft', rateLimit(60_000, 30));
 app.use('/applications/upload', rateLimit(60_000, 30));
 app.use('/applications/submit', rateLimit(60_000, 10));

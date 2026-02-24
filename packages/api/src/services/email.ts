@@ -1,9 +1,11 @@
 import nodemailer from 'nodemailer';
 
+const smtpPort = Number(process.env.SMTP_PORT ?? 587);
+
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST ?? 'smtp.hostinger.com',
-  port: Number(process.env.SMTP_PORT ?? 465),
-  secure: true,
+  host: process.env.SMTP_HOST ?? 'smtp-relay.brevo.com',
+  port: smtpPort,
+  secure: smtpPort === 465, // true for 465 (SSL), false for 587 (STARTTLS)
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
@@ -18,11 +20,11 @@ interface SendEmailOptions {
 }
 
 export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
-  const sender = from ?? process.env.SMTP_USER ?? 'noreply@wadeh.in';
+  const sender = from ?? process.env.SMTP_FROM ?? 'no-reply@wadeh.in';
 
   try {
     const info = await transporter.sendMail({
-      from: `"WMCH" <${sender}>`,
+      from: `"Wadeh Medical College & Hospital" <${sender}>`,
       to,
       subject,
       html,
@@ -103,6 +105,49 @@ export function resultPublishedEmail(name: string, examName: string) {
         <p>Please login to your student portal at <a href="https://portal.wadeh.in">portal.wadeh.in</a> to view your marks and download your report card.</p>
         <br>
         <p>Best regards,<br>Academic Department, WMCH</p>
+      </div>
+    `,
+  };
+}
+
+export function adminWelcomeEmail(name: string, tempPassword: string) {
+  const safeName = escapeHtml(name);
+  const safePassword = escapeHtml(tempPassword);
+  const landingUrl = process.env.LANDING_URL || 'https://wadeh.in';
+
+  return {
+    subject: 'Welcome to WMCH Admin Portal — Action Required',
+    html: `
+      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h2 style="color: #1A4433;">Account Created</h2>
+        <p>Dear ${safeName},</p>
+        <p>An administrator account has been created for you at Wadeh Medical College &amp; Hospital.</p>
+        <p>Your temporary password is: <strong><code style="background: #f4f4f4; padding: 4px 8px; border-radius: 4px;">${safePassword}</code></strong></p>
+        <p>Please login to the admin portal at <a href="${landingUrl}/login" style="color: #1A4433;">${landingUrl}/login</a> to set your new password and enable two-factor authentication.</p>
+        <br>
+        <p>For your security, this temporary password must be changed immediately upon your first login.</p>
+        <p>Best regards,<br>IT Administration, WMCH</p>
+      </div>
+    `,
+  };
+}
+
+export function passwordResetEmail(name: string, tempPassword: string) {
+  const safeName = escapeHtml(name);
+  const safePassword = escapeHtml(tempPassword);
+  const landingUrl = process.env.LANDING_URL || 'https://wadeh.in';
+
+  return {
+    subject: 'Temporary Password Issued — WMCH Admin Portal',
+    html: `
+      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h2 style="color: #1A4433;">Password Reset</h2>
+        <p>Dear ${safeName},</p>
+        <p>An administrator has reset your password for the WMCH portal.</p>
+        <p>Your new temporary password is: <strong><code style="background: #f4f4f4; padding: 4px 8px; border-radius: 4px;">${safePassword}</code></strong></p>
+        <p>Please login immediately at <a href="${landingUrl}/login" style="color: #1A4433;">${landingUrl}/login</a> to set your permanent password.</p>
+        <br>
+        <p>Best regards,<br>IT Administration, WMCH</p>
       </div>
     `,
   };

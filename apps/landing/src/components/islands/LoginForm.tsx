@@ -38,7 +38,7 @@ export default function LoginForm() {
 
     try {
       const params = new URLSearchParams(window.location.search);
-      const redirectTo = params.get("redirect") || '/admin';
+      const redirectTo = params.get("redirect") || '/admin/dashboard';
 
       const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
@@ -54,7 +54,19 @@ export default function LoginForm() {
         return;
       }
 
-      const { authCode, requiresTwoFactor, tempToken: newTempToken, allowedMethods: newAllowedMethods } = result.data;
+      const { 
+        authCode, 
+        requiresTwoFactor, 
+        tempToken: newTempToken, 
+        allowedMethods: newAllowedMethods,
+        mustChangePassword 
+      } = result.data;
+
+      // Handle forced password change before any 2FA logic
+      if (mustChangePassword && newTempToken) {
+        window.location.href = `/change-password?token=${newTempToken}`;
+        return;
+      }
 
       if (requiresTwoFactor) {
         setRequires2FA(true);

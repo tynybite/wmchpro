@@ -69,12 +69,10 @@ export async function middleware(request: NextRequest) {
     const allowedRoutes = ROLE_ALLOWED_ROUTES[role] ?? [];
     const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
 
-    // Security fallback: if user reaches portal with no 2FA configured,
-    // clear their stale cookies and redirect to landing login.
-    // The login flow will enforce 2FA setup before allowing portal access.
+    // Security: Authenticator app 2FA is mandatory.
+    // Email 2FA is auto-enabled as backup but doesn't bypass this gate.
     const twoFactorAppEnabled = payload.twoFactorAppEnabled as boolean | undefined;
-    const twoFactorEmailEnabled = payload.twoFactorEmailEnabled as boolean | undefined;
-    if (!twoFactorAppEnabled && !twoFactorEmailEnabled) {
+    if (!twoFactorAppEnabled) {
       const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL ?? '';
       const response = NextResponse.redirect(`${landingUrl}/login`);
       response.cookies.delete('access_token');
@@ -92,7 +90,7 @@ export async function middleware(request: NextRequest) {
       const allowedModeratorPaths = [
         '/admin/leads',
         '/admin/applications',
-        '/admin',
+        '/admin/dashboard',
       ];
       const isModeratorAllowed = allowedModeratorPaths.some(
         (p) => pathname === p || pathname.startsWith(p + '/'),

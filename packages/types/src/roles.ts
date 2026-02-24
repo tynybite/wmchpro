@@ -120,22 +120,26 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 /**
  * Check if a role has a specific permission.
  */
-export function hasPermission(role: Role, permission: Permission): boolean {
+export function hasPermission(role: Role, permission: Permission, customPermissions?: string[]): boolean {
+  if (role === 'ADMIN') return true; // Admin always has full access
+  if (customPermissions && customPermissions.length > 0) {
+    return customPermissions.includes(permission);
+  }
   return ROLE_PERMISSIONS[role].includes(permission);
 }
 
 /**
  * Check if a role has ALL of the specified permissions.
  */
-export function hasAllPermissions(role: Role, permissions: Permission[]): boolean {
-  return permissions.every((p) => hasPermission(role, p));
+export function hasAllPermissions(role: Role, permissions: Permission[], customPermissions?: string[]): boolean {
+  return permissions.every((p) => hasPermission(role, p, customPermissions));
 }
 
 /**
  * Check if a role has ANY of the specified permissions.
  */
-export function hasAnyPermission(role: Role, permissions: Permission[]): boolean {
-  return permissions.some((p) => hasPermission(role, p));
+export function hasAnyPermission(role: Role, permissions: Permission[], customPermissions?: string[]): boolean {
+  return permissions.some((p) => hasPermission(role, p, customPermissions));
 }
 
 /**
@@ -153,8 +157,8 @@ export const ROLE_ALLOWED_ROUTES: Record<Role, readonly string[]> = {
  * The landing page after login for each role.
  */
 export const ROLE_LANDING_PAGE: Record<Role, string> = {
-  ADMIN: '/admin',
-  MODERATOR: '/moderator',
+  ADMIN: '/admin/dashboard',
+  MODERATOR: '/admin/dashboard',
   TEACHER: '/teacher',
   STUDENT: '/student',
 } as const;

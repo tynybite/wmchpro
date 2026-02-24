@@ -126,6 +126,14 @@ export function ApplicationWizard() {
   const [errorMsg, setErrorMsg] = useState('');
   const [isApiConnected, setIsApiConnected] = useState(true);
 
+  // Email OTP verification state
+  const [emailOtp, setEmailOtp] = useState('');
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+
   const [appId, setAppId] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = window.localStorage.getItem('wmch_application_id');
@@ -252,6 +260,75 @@ export function ApplicationWizard() {
     return () => { document.body.removeChild(script); };
   }, []);
 
+  // ── OTP cooldown timer ──
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setTimeout(() => setOtpCooldown(c => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [otpCooldown]);
+
+  // Reset email verification when email changes
+  const handleEmailChange = (val: string) => {
+    if (emailVerified && val !== form.email) {
+      setEmailVerified(false);
+      setOtpSent(false);
+      setEmailOtp('');
+      setOtpError(null);
+    }
+    set('email', val);
+  };
+
+  const sendEmailOtp = async () => {
+    const email = form.email?.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setOtpError('Please enter a valid email address');
+      return;
+    }
+    setOtpLoading(true);
+    setOtpError(null);
+    try {
+      const res = await fetch(`${API_URL}/applications/send-email-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setOtpError(data.error || 'Failed to send verification code');
+        return;
+      }
+      setOtpSent(true);
+      setOtpCooldown(60);
+    } catch {
+      setOtpError('Failed to send code. Please try again.');
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const verifyEmailOtp = async () => {
+    setOtpLoading(true);
+    setOtpError(null);
+    try {
+      const res = await fetch(`${API_URL}/applications/verify-email-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email.trim(), code: emailOtp }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setOtpError(data.error || 'Invalid code');
+        return;
+      }
+      setEmailVerified(true);
+      setOtpSent(false);
+    } catch {
+      setOtpError('Verification failed. Please try again.');
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
   // ── Background file upload to server ──
   const uploadFileInBackground = useCallback(async (key: FileKey, file: File) => {
     if (uploadedRef.current[key]) return;
@@ -318,7 +395,7 @@ export function ApplicationWizard() {
   // ── Validation ──
   const isStepValid = () => {
     if (step === 0) {
-      return form.fullName?.trim() && form.email?.trim() && form.phone?.trim().length >= 10;
+      return form.fullName?.trim() && form.email?.trim() && form.phone?.trim().length >= 10 && emailVerified;
     }
     if (step === 1) {
       return form.program && form.qualification;
@@ -612,7 +689,46 @@ export function ApplicationWizard() {
               <div><label className={labelClass}>Father's Name *</label><input className={inputClass} value={form.fatherName} onChange={e => set('fatherName', e.target.value)} placeholder="Father's full name" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div><label className={labelClass}>Email Address *</label><input type="email" className={inputClass} value={form.email} onChange={e => set('email', e.target.value)} placeholder="you@example.com" /></div>
+              <div>
+                <label className={labelClass}>Email Address * {emailVerified && <span className="text-green-600 text-xs font-medium ml-1">✓ Verified</span>}</label>
+                <div className="flex gap-2">
+                  <input type="email" className={`${inputClass} ${emailVerified ? 'bg-green-50 border-green-300' : ''}`} value={form.email} onChange={e => handleEmailChange(e.target.value)} placeholder="you@example.com" disabled={emailVerified} />
+                  {!emailVerified && (
+                    <button
+                      type="button"
+                      onClick={sendEmailOtp}
+                      disabled={otpLoading || !form.email?.trim() || otpCooldown > 0}
+                      className="shrink-0 px-4 py-3 rounded-xl text-sm font-semibold bg-[var(--color-primary-500)] text-white hover:bg-[var(--color-primary-600)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                    >
+                      {otpLoading ? 'Sending...' : otpCooldown > 0 ? `Resend (${otpCooldown}s)` : otpSent ? 'Resend' : 'Verify'}
+                    </button>
+                  )}
+                </div>
+                {otpSent && !emailVerified && (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-xs text-[var(--color-muted)]">Enter the 6-digit code sent to your email</p>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={emailOtp}
+                        onChange={(e) => setEmailOtp(e.target.value.replace(/\D/g, ''))}
+                        placeholder="123456"
+                        className={`${inputClass} text-center tracking-[0.3em] font-mono`}
+                      />
+                      <button
+                        type="button"
+                        onClick={verifyEmailOtp}
+                        disabled={otpLoading || emailOtp.length !== 6}
+                        className="shrink-0 px-4 py-3 rounded-xl text-sm font-semibold bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {otpLoading ? 'Checking...' : 'Submit'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {otpError && <p className="text-xs text-red-500 mt-1">{otpError}</p>}
+              </div>
               <div><label className={labelClass}>Phone Number *</label><input type="tel" className={inputClass} value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+91 98765 43210" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

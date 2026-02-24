@@ -6,6 +6,11 @@ import {
   TrendingUp, CreditCard, ArrowUpRight,
 } from 'lucide-react';
 
+import { RevenueChart } from './_components/RevenueChart';
+import { ApplicationsChart } from './_components/ApplicationsChart';
+import { LeadsPieChart } from './_components/LeadsPieChart';
+import { StudentsChart } from './_components/StudentsChart';
+
 interface StatCardProps {
   title: string;
   value: string | number;
@@ -102,6 +107,22 @@ export default async function AdminDashboard() {
             />
           </>
         )}
+      </div>
+
+      {/* Analytics Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+        <div className="xl:col-span-1">
+          <RevenueChart />
+        </div>
+        <div className="xl:col-span-1">
+          <ApplicationsChart />
+        </div>
+        <div className="xl:col-span-1">
+          <LeadsPieChart />
+        </div>
+        <div className="xl:col-span-1">
+          <StudentsChart />
+        </div>
       </div>
 
       {/* Quick Actions */}

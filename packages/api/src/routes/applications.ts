@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../lib/db';
 import { requireAuth, getUser } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
+import { sendEmail } from '../services/email';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +15,17 @@ const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'im
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
+
+// In-memory OTP store for application email verification
+const appEmailOtpStore = new Map<string, { otp: string; expiresAt: number; sentAt: number }>();
+
+// Clean expired OTPs every 60s
+setInterval(() => {
+  const now = Date.now();
+  for (const [email, data] of appEmailOtpStore) {
+    if (data.expiresAt < now) appEmailOtpStore.delete(email);
+  }
+}, 60_000);
 
 const applications = new Hono();
 
@@ -34,6 +46,71 @@ const submitSchema = z.object({
   paymentId: z.string().optional(),
   feeAmount: z.number().min(0),
   couponCode: z.string().optional(),
+});
+
+// ---- Public: Send email OTP for application ----
+applications.post('/send-email-otp', async (c) => {
+  const body = await c.req.json();
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return c.json({ success: false, error: 'Valid email is required' }, 400);
+  }
+
+  // Rate limit: 1 OTP per email per 60 seconds
+  const existing = appEmailOtpStore.get(email);
+  if (existing && Date.now() - existing.sentAt < 60_000) {
+    const wait = Math.ceil((60_000 - (Date.now() - existing.sentAt)) / 1000);
+    return c.json({ success: false, error: `Please wait ${wait}s before requesting a new code` }, 429);
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  appEmailOtpStore.set(email, { otp, expiresAt: Date.now() + 5 * 60_000, sentAt: Date.now() });
+
+  console.log(`\n========================================\nAPPLICATION EMAIL OTP for ${email}: ${otp}\n========================================\n`);
+
+  try {
+    await sendEmail({
+      to: email,
+      subject: 'Verify Your Email — WMCH Admissions',
+      html: `<div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1A4433;">Email Verification</h2>
+        <p>Your verification code for WMCH admission application is:</p>
+        <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1A4433; text-align: center; margin: 24px 0;">${otp}</p>
+        <p>This code expires in 5 minutes.</p>
+        <br>
+        <p style="color: #666; font-size: 12px;">If you did not request this, please ignore this email.</p>
+      </div>`,
+      from: 'no-reply@wadeh.in',
+    });
+  } catch {
+    // Email failed — OTP is printed to terminal
+  }
+
+  return c.json({ success: true, message: 'Verification code sent' });
+});
+
+// ---- Public: Verify email OTP for application ----
+applications.post('/verify-email-otp', async (c) => {
+  const body = await c.req.json();
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const code = typeof body.code === 'string' ? body.code.trim() : '';
+
+  if (!email || !code) {
+    return c.json({ success: false, error: 'Email and code are required' }, 400);
+  }
+
+  const stored = appEmailOtpStore.get(email);
+  if (!stored || stored.expiresAt < Date.now()) {
+    return c.json({ success: false, error: 'Code expired. Please request a new one.' }, 400);
+  }
+
+  if (stored.otp !== code) {
+    return c.json({ success: false, error: 'Invalid verification code' }, 400);
+  }
+
+  appEmailOtpStore.delete(email);
+  return c.json({ success: true, message: 'Email verified' });
 });
 
 // ---- Public: Get application fee ----

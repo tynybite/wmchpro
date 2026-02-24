@@ -4,8 +4,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 /** Role → landing page mapping */
 const ROLE_LANDING: Record<string, string> = {
-  ADMIN: '/admin',
-  MODERATOR: '/moderator',
+  ADMIN: '/admin/dashboard',
+  MODERATOR: '/admin/dashboard',
   TEACHER: '/teacher',
   STUDENT: '/student',
 };

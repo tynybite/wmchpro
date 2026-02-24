@@ -21,6 +21,8 @@ export interface JwtPayload {
   sessionId: string;
   twoFactorAppEnabled: boolean;
   twoFactorEmailEnabled: boolean;
+  customPermissions?: string[];
+  mustChangePassword?: boolean;
 }
 
 /**

@@ -26,16 +26,19 @@ enum Role {
 // Removed TwoFactorType enum
 
 model User {
-  id                String         @id @default(cuid())
-  email             String         @unique
-  hashedPassword    String
-  role              Role           @default(STUDENT)
-  emailVerified     Boolean        @default(false)
+  id                    String         @id @default(cuid())
+  email                 String         @unique
+  hashedPassword        String
+  role                  Role           @default(STUDENT)
+  emailVerified         Boolean        @default(false)
+  mustChangePassword    Boolean        @default(false)
   twoFactorAppEnabled   Boolean        @default(false)
   twoFactorEmailEnabled Boolean        @default(false)
   twoFactorSecret       String?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  customPermissions     Json?          // Per-user permission overrides (for MODERATOR role)
+  isActive              Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
 
   sessions Session[]
   profile  Profile?

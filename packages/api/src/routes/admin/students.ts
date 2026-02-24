@@ -99,6 +99,7 @@ adminStudents.post('/', requirePermission('students:write'), async (c) => {
         hashedPassword,
         role: 'STUDENT',
         emailVerified: true,
+        twoFactorEmailEnabled: true,
       },
     });
 

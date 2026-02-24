@@ -55,7 +55,7 @@ adminFaculty.post('/', requirePermission('faculty:write'), async (c) => {
 
   const faculty = await db.$transaction(async (tx) => {
     const user = await tx.user.create({
-      data: { email: data.email, hashedPassword, role: 'TEACHER', emailVerified: true },
+      data: { email: data.email, hashedPassword, role: 'TEACHER', emailVerified: true, twoFactorEmailEnabled: true },
     });
     const profile = await tx.profile.create({
       data: { userId: user.id, fullName: data.fullName, phone: data.phone },

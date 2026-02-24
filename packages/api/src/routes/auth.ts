@@ -97,6 +97,25 @@ auth.post('/login', async (c) => {
   // Successful login — clear failed attempts
   loginAttempts.delete(email);
 
+  // Check if password change is forced
+  if (user.mustChangePassword) {
+    // Issue a temporary token just for password change
+    const changePwdToken = crypto.randomBytes(32).toString('hex');
+    temp2faStore.set(changePwdToken, {
+      userId: user.id,
+      expiresAt: Date.now() + 15 * 60_000, // 15 mins to change password
+      otp: '', // Not used here
+    });
+
+    return c.json({
+      success: true,
+      data: {
+        mustChangePassword: true,
+        tempToken: changePwdToken,
+      },
+    });
+  }
+
   // Check 2FA Status
   if (user.twoFactorAppEnabled || user.twoFactorEmailEnabled) {
     // Requires 2FA verification before issuing actual session
@@ -161,7 +180,7 @@ auth.post('/login', async (c) => {
   });
 
   const authCode = crypto.randomBytes(32).toString('hex');
-  const requires2faSetup = !user.twoFactorAppEnabled && !user.twoFactorEmailEnabled;
+  const requires2faSetup = !user.twoFactorAppEnabled; // App 2FA is mandatory (email is auto-enabled as backup)
   authCodeStore.set(authCode, {
     accessToken,
     refreshToken,
@@ -417,6 +436,46 @@ auth.get('/me', requireAuth, async (c) => {
   });
 });
 
+// ---- POST /auth/change-password ----
+const changePasswordSchema = z.object({
+  tempToken: z.string(),
+  newPassword: z.string().min(8, 'Password must be at least 8 characters'),
+});
+
+auth.post('/change-password', async (c) => {
+  const body = await c.req.json();
+  const result = changePasswordSchema.safeParse(body);
+
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const { tempToken, newPassword } = result.data;
+
+  // Verify temp token
+  const tempSession = temp2faStore.get(tempToken);
+  if (!tempSession || tempSession.expiresAt < Date.now()) {
+    return c.json({ success: false, error: 'Session expired. Please log in again.' }, 401);
+  }
+
+  // Hash new password
+  const hashedPassword = await hash(newPassword, 12);
+
+  // Update user
+  await db.user.update({
+    where: { id: tempSession.userId },
+    data: {
+      hashedPassword,
+      mustChangePassword: false, // Clear flag
+    },
+  });
+
+  // Delete temp session — user must log in again with new password
+  temp2faStore.delete(tempToken);
+
+  return c.json({ success: true, message: 'Password changed successfully' });
+});
+
 // ---- PATCH /auth/me ----
 const updateProfileSchema = z.object({
   fullName: z.string().min(1).optional(),
@@ -491,7 +550,7 @@ auth.post('/register', requireAuth, async (c) => {
   // Create user + profile in transaction
   const user = await db.$transaction(async (tx) => {
     const newUser = await tx.user.create({
-      data: { email, hashedPassword, role: role as any },
+      data: { email, hashedPassword, role: role as any, twoFactorEmailEnabled: true },
     });
 
     await tx.profile.create({

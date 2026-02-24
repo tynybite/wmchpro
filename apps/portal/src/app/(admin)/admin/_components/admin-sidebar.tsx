@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, FileText, GraduationCap,
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
-  ChevronDown, Calendar, BookOpen, Award,
+  ChevronDown, Calendar, BookOpen, Award, Inbox
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -21,8 +21,9 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/admin', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { label: 'Leads', href: '/admin/leads', icon: <Target className="h-5 w-5" />, permission: 'leads:read' },
+  { label: 'Dashboard', href: '/admin/dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
+  { label: 'Users', href: '/admin/users', icon: <Users className="h-5 w-5" />, permission: 'users:read' },
+  { label: 'Leads', href: '/admin/leads', icon: <Inbox className="h-5 w-5" />, permission: 'leads:read' },
   { label: 'Applications', href: '/admin/applications', icon: <FileText className="h-5 w-5" />, permission: 'applications:read' },
   { label: 'Students', href: '/admin/students', icon: <GraduationCap className="h-5 w-5" />, permission: 'students:read' },
   { label: 'Faculty', href: '/admin/faculty', icon: <BookUser className="h-5 w-5" />, permission: 'faculty:read' },
@@ -40,7 +41,6 @@ const navItems: NavItem[] = [
     permission: 'settings:read',
     subItems: [
       { label: 'Branding', href: '/admin/settings/branding' },
-      { label: 'SMTP Settings', href: '/admin/settings/smtp' }
     ]
   },
 ];
