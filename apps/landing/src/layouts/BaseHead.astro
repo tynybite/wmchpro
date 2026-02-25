@@ -66,35 +66,56 @@ const fullTitle =
       rel="stylesheet"
     />
 
-    <!-- JSON-LD Schema -->
-    {
-      schema && (
-        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-      )
-    }
-
-    <!-- Default Organization Schema -->
+    <!-- JSON-LD Schema (Knowledge Panel & Sitelinks) -->
     <script
       type="application/ld+json"
       set:html={JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "EducationalOrganization",
-        name: branding.name,
-        alternateName: branding.shortName,
-        url: branding.collegeUrl,
-        logo: `${branding.collegeUrl}/logo.svg`,
-        description: description,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: contactInfo.address.line1,
-          addressLocality: contactInfo.address.city,
-          addressRegion: contactInfo.address.state,
-          postalCode: contactInfo.address.pincode,
-          addressCountry: "IN",
-        },
-        telephone: contactInfo.phone,
-        email: contactInfo.email,
-        sameAs: Object.values(contactInfo.socialMedia),
+        "@graph": [
+          {
+            "@type": ["EducationalOrganization", "CollegeOrUniversity"],
+            "@id": `${branding.collegeUrl}/#organization`,
+            name: branding.name,
+            alternateName: branding.shortName,
+            url: branding.collegeUrl,
+            logo: {
+              "@type": "ImageObject",
+              url: new URL("/logo.png", Astro.site || branding.collegeUrl).href,
+            },
+            image: new URL(image, Astro.site || branding.collegeUrl).href,
+            description: description,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: contactInfo.address.line1,
+              addressLocality: contactInfo.address.city,
+              addressRegion: contactInfo.address.state,
+              postalCode: contactInfo.address.pincode,
+              addressCountry: "IN",
+            },
+            telephone: contactInfo.phone,
+            email: contactInfo.email,
+            sameAs: Object.values(contactInfo.socialMedia),
+          },
+          {
+            "@type": "WebSite",
+            "@id": `${branding.collegeUrl}/#website`,
+            url: branding.collegeUrl,
+            name: branding.name,
+            description: description,
+            publisher: {
+              "@id": `${branding.collegeUrl}/#organization`,
+            },
+            potentialAction: {
+              "@type": "SearchAction",
+              target: {
+                "@type": "EntryPoint",
+                urlTemplate: `${branding.collegeUrl}/search?q={search_term_string}`,
+              },
+              "query-input": "required name=search_term_string",
+            },
+          },
+          ...(schema ? [schema] : []),
+        ],
       })}
     />
   </head>

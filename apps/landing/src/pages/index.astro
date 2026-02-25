@@ -19,13 +19,8 @@ const stats = [
 ];
 
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  name: branding.name,
-  alternateName: branding.shortName,
-  url: branding.collegeUrl,
-  description:
-    "Premier Electro-Homeopathy Medical College in West Bengal offering BEMS, MD, DEMS, CEMS programs.",
+  "@type": "CollegeOrUniversity",
+  "@id": `${branding.collegeUrl}/#organization`,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Medical Programs",
@@ -34,7 +29,7 @@ const schema = {
       position: i + 1,
       name: c.title,
       description: c.description,
-      provider: { "@type": "Organization", name: branding.name },
+      provider: { "@id": `${branding.collegeUrl}/#organization` },
     })),
   },
 };

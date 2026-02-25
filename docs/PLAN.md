@@ -1,42 +1,46 @@
-# Course Application Draft Recovery Plan
+# Wadeh SEO and Knowledge Panel Optimization Plan
 
-## Context
+## Objective
 
-When users apply for the BEMS course and the payment gateway fails (or they drop off midway), their progress is saved as a `DRAFT` in the database. When they return and verify their email, we want to detect this draft and prompt them:
+To achieve a rich Google Search result for "wadeh" comparable to the Knowledge Panel and detailed sitelinks seen for "Sun Web Service," we need to implement best-in-class `<head>` meta properties, JSON-LD Schema.org structured data, and semantic HTML structure.
 
-1. Proceed with the draft
-2. Discard the draft and start fresh
+> [!IMPORTANT]
+> The large panel on the right side of the search result is a **Google Knowledge Panel**, specifically derived from a **Google Business Profile (formerly Google My Business)**.
+> **Manual User Action Required:** The business owner must register "Wadeh Medical College & Hospital" on Google Business Profile, verify the address, and fill in complete details (phone, logo, website, opening hours, products/programs). This cannot be done via code. The code changes below will feed structured data to corroborate this profile.
 
-If they choose to discard, the draft will be permanently deleted from the database.
+## Proposed Changes
 
-## Proposed Implementation Phase (Phase 2)
+### 1. Comprehensive Structured Data (Schema.org)
 
-We will use the **Backend Specialist** and **Frontend Specialist** to execute the following steps in parallel.
+- **LocalBusiness / CollegeOrUniversity Schema:** Expand the existing `EducationalOrganization` schema in `apps/landing/src/pages/index.astro` to include exact details matching the Google Business Profile (logo, address, geo-coordinates, telephone).
+- **WebSite Schema:** Add `WebSite` schema with a `potentialAction` (SearchAction) to encourage Google Sitelinx search boxes.
+- **Site Navigation Element Schema:** Ensure navigation menus are semantically structured so Google knows exactly which subpages to promote as sitelinks.
 
-### 1. Backend Changes (`packages/api/src/routes/applications.ts`)
+### 2. OpenGraph and Meta Tags
 
-- **Update `/verify-email-otp`:**
-  - After successfully verifying the OTP, query the database for any existing application with `status = 'DRAFT'` and `applicantEmail = email`.
-  - Include the draft data in the success response.
-- **Add `DELETE /drafts/:id` Endpoint:**
-  - Allow deleting an existing draft by its ID. It will verify the email matches or simply accept the deletion if requested (since this happens right after email verification).
+- Refine `<title>` and `<meta name="description">` to perfectly encapsulate the college brand, ensuring keywords appear naturally (E-E-A-T principles).
+- Explicitly set `og:image` and `og:logo` tags to ensure Google associates the visual assets with the brand search.
 
-### 2. Frontend Changes (`apps/landing/src/components/islands/ApplicationWizard.tsx`)
+### 3. Sitelinks Optimization
 
-- **State Management:**
-  - Add a new state `existingDraft` to hold the draft returned from the OTP verification.
-- **UI Updates:**
-  - When `existingDraft` is detected after email verification, show a Prompt/Modal inside Step 0 instead of the regular fields.
-  - The Prompt will display: "We found an incomplete application associated with this email."
-  - Buttons: **"Proceed with Draft"** and **"Discard & Start Fresh"**.
-- **Action Handlers:**
-  - **Proceed:** Load the draft's `id` into `appId` (saving it to `localStorage`), populate the `form` state with `stepData`, and set `step` to `currentStep`.
-  - **Discard:** Send a `DELETE` request to `/drafts/:id` to permanently remove it from the DB, clear `existingDraft`, generate a new `appId`, and let the user fill out the empty form.
+- Sitelinks are generated automatically by Google based on site structure and user behavior. We will ensure the main programs (B.E.M.S, M.D., etc.) are in a highly crawlable format on the homepage with clear `<nav>`, deep linked anchored headers, and clean URLs so Google promotes them below the main search result.
 
-## Verification
+## Orchestration Plan (Phase 2 - Execution)
 
-- Test verifying an email with no prior draft (starts fresh).
-- Fill out some fields, go to Step 2, then reload the page (or clear localStorage to simulate device switch).
-- Re-verify the same email. Ensure the "Draft Found" prompt appears.
-- Test "Discard": ensure the DB record is deleted and a clean form is presented.
-- Test "Proceed": ensure the form values are restored and the user jumps to the correct step, ensuring payment works with the old draft ID.
+Once this plan is approved, we will orchestrate the following agents in parallel:
+
+- **`seo-specialist`**: Injects advanced structured data into `BaseHead.astro` and `index.astro`. Updates all meta labels.
+- **`frontend-specialist`**: Audits and adjusts `Navbar.astro` and inner `<nav>` structures for clearer sitelink generation by Google crawlers mapping `H1`, `H2` hierarchy.
+- **`test-engineer`**: Validates the `sitemap.xml` and `robots.txt` output to ensure complete indexing.
+
+## Verification Plan
+
+### Automated Tests
+
+- Run `npm run typecheck` to ensure the new schema structures do not break existing TypeScript interfaces.
+- Run `npm run lint` to ensure code quality is maintained.
+
+### Manual Verification
+
+- Review the generated output in the `/apps/landing/dist` folder (or via dev server) and test the homepage markup using the [Google Rich Results Test](https://search.google.com/test/rich-results) tool to confirm that `CollegeOrUniversity` and `WebSite` schemas are valid.
+- The user will verify that the site structure is clean and matches the meta tag requirements.
