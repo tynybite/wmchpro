@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { db } from '../lib/db';
 import { requireAuth, getUser } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
-import { sendEmail, admissionApprovalEmail, admissionRejectionEmail, applicationConfirmationEmail } from '../services/email';
+import { sendEmail, admissionApprovalEmail, admissionRejectionEmail, applicationConfirmationEmail, applicationOtpEmail } from '../services/email';
 import { redis } from '../lib/redis';
 import { generateRollNumber } from '../lib/sequence';
 import { randomBytes } from 'node:crypto';
@@ -127,19 +127,8 @@ applications.post('/send-email-otp', async (c) => {
   console.log(`\n========================================\nAPPLICATION EMAIL OTP for ${email}: ${otp}\n========================================\n`);
 
   try {
-    await sendEmail({
-      to: email,
-      subject: 'Verify Your Email — WMCH Admissions',
-      html: `<div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #1A4433;">Email Verification</h2>
-        <p>Your verification code for WMCH admission application is:</p>
-        <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1A4433; text-align: center; margin: 24px 0;">${otp}</p>
-        <p>This code expires in 5 minutes.</p>
-        <br>
-        <p style="color: #666; font-size: 12px;">If you did not request this, please ignore this email.</p>
-      </div>`,
-      from: 'no-reply@wadeh.in',
-    });
+    const emailContent = applicationOtpEmail(otp);
+    await sendEmail({ to: email, ...emailContent, from: 'admissions@wadeh.in' });
   } catch {
     // Email failed — OTP is printed to terminal
   }
