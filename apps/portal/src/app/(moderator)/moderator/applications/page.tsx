@@ -17,7 +17,7 @@ export default async function ModeratorApplicationsPage() {
           <p className="text-sm text-muted mt-1">Review and manage student applications.</p>
         </div>
       </div>
-      <ApplicationsTable applications={applications} />
+      <ApplicationsTable initialApplications={applications} initialTotalCount={applications.length} />
     </div>
   );
 }
