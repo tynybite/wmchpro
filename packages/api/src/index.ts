@@ -77,6 +77,35 @@ app.get('/health', (c) => {
   return c.json({ status: 'ok' });
 });
 
+// ---- Static File Serving (uploaded documents) ----
+app.get('/uploads/*', async (c) => {
+  const { createReadStream, existsSync } = await import('fs');
+  const { resolve } = await import('path');
+  const filePath = c.req.path.replace(/^\/uploads\//, '');
+  const safePath = filePath.replace(/\.\./g, '').replace(/\/+/g, '/'); // prevent traversal
+  const fullPath = resolve(process.cwd(), 'uploads', safePath);
+
+  if (!fullPath.includes('/uploads/') || !existsSync(fullPath)) {
+    return c.json({ error: 'File not found' }, 404);
+  }
+
+  const ext = fullPath.split('.').pop()?.toLowerCase() ?? '';
+  const mimeTypes: Record<string, string> = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+    webp: 'image/webp', heic: 'image/heic', pdf: 'application/pdf',
+  };
+  const contentType = mimeTypes[ext] ?? 'application/octet-stream';
+
+  const stream = createReadStream(fullPath);
+  return new Response(stream as any, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': 'private, max-age=3600',
+    },
+  });
+});
+
+
 // ---- Mount Routes ----
 // Auth routes: rate-limited to prevent brute-force (10 req/min per IP)
 app.use('/auth/login', rateLimit(60_000, 10));
