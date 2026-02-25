@@ -377,15 +377,46 @@ applications.post('/submit', async (c) => {
   // Send confirmation email
   if (app.applicantEmail && app.applicantName) {
     try {
-      const emailContent = applicationConfirmationEmail(app.applicantName, app.id, {
-        paymentId: paymentId ?? undefined,
-        feeAmount,
-      });
+      // Fetch payment method details from Razorpay (non-critical)
+      let paymentDetails: {
+        paymentId?: string;
+        feeAmount?: number;
+        method?: string;
+        last4?: string;
+        network?: string;
+        upiId?: string;
+      } = { paymentId: paymentId ?? undefined, feeAmount };
+
+      if (paymentId && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+        try {
+          const rzpAuth = Buffer.from(
+            `${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`
+          ).toString('base64');
+          const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {
+            headers: { Authorization: `Basic ${rzpAuth}` },
+          });
+          if (rzpRes.ok) {
+            const rzpData = await rzpRes.json() as any;
+            paymentDetails = {
+              ...paymentDetails,
+              method: rzpData.method,
+              last4: rzpData.card?.last4,
+              network: rzpData.card?.network,
+              upiId: rzpData.vpa,
+            };
+          }
+        } catch (rzpErr) {
+          console.warn('[submit] Could not fetch Razorpay payment details:', rzpErr);
+        }
+      }
+
+      const emailContent = applicationConfirmationEmail(app.applicantName, app.id, paymentDetails);
       await sendEmail({ to: app.applicantEmail, ...emailContent, from: 'admissions@wadeh.in' });
     } catch (emailErr) {
       console.error('[submit] Email send failed (non-critical):', emailErr);
     }
   }
+
 
   return c.json({ success: true, data: app });
 });

@@ -91,11 +91,27 @@ function ctaButton(href: string, text: string) {
 export function applicationConfirmationEmail(
   name: string,
   appId: string,
-  payment?: { paymentId?: string; feeAmount?: number },
+  payment?: { paymentId?: string; feeAmount?: number; method?: string; last4?: string; network?: string; upiId?: string },
 ) {
   const safeName  = escapeHtml(name);
   const safeAppId = escapeHtml(appId);
   const shortId   = safeAppId.slice(0, 8).toUpperCase();
+
+  // Build method-specific display string
+  let methodDisplay = '';
+  if (payment?.method === 'card') {
+    const net = payment.network ? `${escapeHtml(payment.network)} ` : '';
+    const last4 = payment.last4 ? ` ending ••••${escapeHtml(payment.last4)}` : '';
+    methodDisplay = `${net}Card${last4}`;
+  } else if (payment?.method === 'upi') {
+    methodDisplay = payment.upiId ? `UPI &nbsp;(${escapeHtml(payment.upiId)})` : 'UPI';
+  } else if (payment?.method === 'netbanking') {
+    methodDisplay = 'Net Banking';
+  } else if (payment?.method === 'wallet') {
+    methodDisplay = 'Wallet';
+  } else if (payment?.method) {
+    methodDisplay = escapeHtml(payment.method);
+  }
 
   const paymentSection = payment?.paymentId
     ? card(
@@ -103,6 +119,7 @@ export function applicationConfirmationEmail(
          <table width="100%" cellpadding="0" cellspacing="0">
            ${row('Payment ID', `<code style="font-family:monospace;letter-spacing:0.5px;">${escapeHtml(payment.paymentId)}</code>`)}
            ${payment.feeAmount !== undefined ? row('Amount Paid', `&#8377;${Number(payment.feeAmount).toLocaleString('en-IN')}`) : ''}
+           ${methodDisplay ? row('Payment Method', methodDisplay) : ''}
            ${row('Status', '<span style="color:#059669;">&#10003;&nbsp;Successful</span>')}
          </table>`,
         '#f0fdf4', '#6ee7b7'

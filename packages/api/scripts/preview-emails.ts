@@ -65,7 +65,7 @@ const FAKE_PASS   = 'Temp@2026!';
 const FAKE_OTP    = '847291';
 
 const templates = [
-  { id: '1-application-received',  label: 'Application Received',          ...applicationConfirmationEmail(FAKE_NAME, FAKE_APP_ID) },
+  { id: '1-application-received',  label: 'Application Received',          ...applicationConfirmationEmail(FAKE_NAME, FAKE_APP_ID, { paymentId: 'pay_QZ8x3kALmnop9R', feeAmount: 500, method: 'card', network: 'Visa', last4: '4242' }) },
   { id: '2-admission-approved',    label: 'Admission Approved',            ...admissionApprovalEmail(FAKE_NAME, FAKE_ROLL, FAKE_EMAIL, FAKE_PASS) },
   { id: '3-admission-rejected',    label: 'Admission Rejected',            ...admissionRejectionEmail(FAKE_NAME) },
   { id: '4-result-published',      label: 'Result Published',              ...resultPublishedEmail(FAKE_NAME, 'MBBS 1st Year — Nov 2025') },
