@@ -195,8 +195,10 @@ export default function ApplicationDetail({ application }: { application: Applic
         <h3 className="text-sm font-semibold text-muted uppercase tracking-wider mb-4">Application Progress</h3>
         <div className="flex items-center gap-1">
           {STEP_LABELS.map((label, i) => {
-            const completed = (application.currentStep || 0) > i;
-            const current = (application.currentStep || 0) === i;
+            // For completed/decided applications, all steps are done
+            const isFullyComplete = ['SUBMITTED', 'APPROVED', 'REJECTED'].includes(application.status);
+            const completed = isFullyComplete || (application.currentStep || 0) > i;
+            const current = !isFullyComplete && (application.currentStep || 0) === i;
             return (
               <React.Fragment key={label}>
                 <div className="flex flex-col items-center flex-1">
@@ -475,7 +477,12 @@ export default function ApplicationDetail({ application }: { application: Applic
               </div>
               <div>
                 <dt className="text-xs text-muted uppercase tracking-wider">Step Reached</dt>
-                <dd className="text-sm text-foreground mt-0.5">{STEP_LABELS[Math.min((application.currentStep || 1) - 1, 4)]} ({application.currentStep}/5)</dd>
+                <dd className="text-sm text-foreground mt-0.5">
+                  {['SUBMITTED', 'APPROVED', 'REJECTED'].includes(application.status)
+                    ? `Payment (5/5) — Submitted`
+                    : `${STEP_LABELS[Math.min((application.currentStep || 1) - 1, 4)]} (${application.currentStep}/5)`
+                  }
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted uppercase tracking-wider">Submitted</dt>
