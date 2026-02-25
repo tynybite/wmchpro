@@ -9,40 +9,102 @@ import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jw
 import { requireAuth, getUser } from '../middleware/auth';
 import { verifySync } from 'otplib';
 import { sendEmail } from '../services/email';
+import { redis } from '../lib/redis';
 import fs from 'fs';
 import path from 'path';
 
 const auth = new Hono();
 
-// ---- In-memory auth code store (short-lived, for secure cross-origin login) ----
-const authCodeStore = new Map<string, { accessToken: string; refreshToken: string; expiresAt: number }>();
+// ---- In-memory fallback stores (used when Redis is unavailable) ----
+const _authCodeStore = new Map<string, { accessToken: string; refreshToken: string; expiresAt: number }>();
+const _temp2faStore = new Map<string, { userId: string; expiresAt: number; otp?: string }>();
+const _loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
-// ---- In-memory temp tokens for 2FA flow (5 mins TTL) ----
-const temp2faStore = new Map<string, { userId: string; expiresAt: number; otp?: string }>();
-
-// Clean expired codes & tokens every 60s
+// Clean in-memory fallback stores every 60s
 setInterval(() => {
   const now = Date.now();
-  for (const [code, data] of authCodeStore) {
-    if (data.expiresAt < now) authCodeStore.delete(code);
-  }
-  for (const [token, data] of temp2faStore) {
-    if (data.expiresAt < now) temp2faStore.delete(token);
-  }
+  for (const [k, v] of _authCodeStore) if (v.expiresAt < now) _authCodeStore.delete(k);
+  for (const [k, v] of _temp2faStore) if (v.expiresAt < now) _temp2faStore.delete(k);
+  for (const [email, v] of _loginAttempts) if (v.lockedUntil < now && v.count === 0) _loginAttempts.delete(email);
 }, 60_000);
 
-// ---- Account lockout tracking (in-memory) ----
+// ---- Redis-backed auth store helpers ----
+
+async function setAuthCode(code: string, data: { accessToken: string; refreshToken: string; expiresAt: number }) {
+  const ttlSec = Math.ceil((data.expiresAt - Date.now()) / 1000);
+  if (redis) {
+    await redis.set(`auth:code:${code}`, JSON.stringify(data), 'EX', ttlSec);
+  } else {
+    _authCodeStore.set(code, data);
+  }
+}
+
+async function getAuthCode(code: string) {
+  if (redis) {
+    const raw = await redis.get(`auth:code:${code}`);
+    return raw ? (JSON.parse(raw) as { accessToken: string; refreshToken: string; expiresAt: number }) : null;
+  }
+  return _authCodeStore.get(code) ?? null;
+}
+
+async function delAuthCode(code: string) {
+  if (redis) await redis.del(`auth:code:${code}`);
+  else _authCodeStore.delete(code);
+}
+
+async function setTemp2fa(token: string, data: { userId: string; expiresAt: number; otp?: string }) {
+  const ttlSec = Math.ceil((data.expiresAt - Date.now()) / 1000);
+  if (redis) {
+    await redis.set(`auth:2fa:${token}`, JSON.stringify(data), 'EX', ttlSec);
+  } else {
+    _temp2faStore.set(token, data);
+  }
+}
+
+async function getTemp2fa(token: string) {
+  if (redis) {
+    const raw = await redis.get(`auth:2fa:${token}`);
+    return raw ? (JSON.parse(raw) as { userId: string; expiresAt: number; otp?: string }) : null;
+  }
+  return _temp2faStore.get(token) ?? null;
+}
+
+async function delTemp2fa(token: string) {
+  if (redis) await redis.del(`auth:2fa:${token}`);
+  else _temp2faStore.delete(token);
+}
+
+// ---- Account lockout tracking ----
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
-const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
-// Clean stale lockout entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [email, data] of loginAttempts) {
-    if (data.lockedUntil < now && data.count === 0) loginAttempts.delete(email);
+async function getLoginAttempts(email: string) {
+  if (redis) {
+    const raw = await redis.get(`auth:lockout:${email}`);
+    return raw ? (JSON.parse(raw) as { count: number; lockedUntil: number }) : null;
   }
-}, 5 * 60_000);
+  return _loginAttempts.get(email) ?? null;
+}
+
+async function recordFailedAttempt(email: string) {
+  const current = (await getLoginAttempts(email)) ?? { count: 0, lockedUntil: 0 };
+  current.count += 1;
+  if (current.count >= MAX_LOGIN_ATTEMPTS) {
+    current.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
+    current.count = 0;
+  }
+  const ttlSec = current.lockedUntil > Date.now() ? Math.ceil((current.lockedUntil - Date.now()) / 1000) : 60 * 16;
+  if (redis) {
+    await redis.set(`auth:lockout:${email}`, JSON.stringify(current), 'EX', ttlSec);
+  } else {
+    _loginAttempts.set(email, current);
+  }
+}
+
+async function clearLoginAttempts(email: string) {
+  if (redis) await redis.del(`auth:lockout:${email}`);
+  else _loginAttempts.delete(email);
+}
 
 // ---- POST /auth/login ----
 const loginSchema = z.object({
@@ -61,7 +123,7 @@ auth.post('/login', async (c) => {
   const { email, password } = result.data;
 
   // Check account lockout
-  const attempts = loginAttempts.get(email);
+  const attempts = await getLoginAttempts(email);
   if (attempts && attempts.lockedUntil > Date.now()) {
     const remainingSeconds = Math.ceil((attempts.lockedUntil - Date.now()) / 1000);
     return c.json({
@@ -78,15 +140,15 @@ auth.post('/login', async (c) => {
 
   if (!user) {
     // Track failed attempt even for non-existent users (prevent enumeration)
-    recordFailedAttempt(email);
+    await recordFailedAttempt(email);
     return c.json({ success: false, error: 'Invalid email or password' }, 401);
   }
 
   // Verify password
   const validPassword = await compare(password, user.hashedPassword);
   if (!validPassword) {
-    recordFailedAttempt(email);
-    const current = loginAttempts.get(email);
+    await recordFailedAttempt(email);
+    const current = await getLoginAttempts(email);
     if (current && current.lockedUntil > Date.now()) {
       return c.json({
         success: false,
@@ -97,13 +159,13 @@ auth.post('/login', async (c) => {
   }
 
   // Successful login — clear failed attempts
-  loginAttempts.delete(email);
+  await clearLoginAttempts(email);
 
   // Check if password change is forced
   if (user.mustChangePassword) {
     // Issue a temporary token just for password change
     const changePwdToken = crypto.randomBytes(32).toString('hex');
-    temp2faStore.set(changePwdToken, {
+    await setTemp2fa(changePwdToken, {
       userId: user.id,
       expiresAt: Date.now() + 15 * 60_000, // 15 mins to change password
       otp: '', // Not used here
@@ -128,7 +190,7 @@ auth.post('/login', async (c) => {
     const tempToken = crypto.randomBytes(32).toString('hex');
     const otp = user.twoFactorEmailEnabled ? Math.floor(100000 + Math.random() * 900000).toString() : undefined;
     
-    temp2faStore.set(tempToken, {
+    await setTemp2fa(tempToken, {
       userId: user.id,
       expiresAt: Date.now() + 5 * 60_000, // 5 mins
       otp,
@@ -182,11 +244,11 @@ auth.post('/login', async (c) => {
   });
 
   const authCode = crypto.randomBytes(32).toString('hex');
-  const requires2faSetup = !user.twoFactorAppEnabled; // App 2FA is mandatory (email is auto-enabled as backup)
-  authCodeStore.set(authCode, {
+  const requires2faSetup = !user.twoFactorAppEnabled;
+  await setAuthCode(authCode, {
     accessToken,
     refreshToken,
-    expiresAt: Date.now() + (requires2faSetup ? 10 * 60_000 : 30_000), // 10 min for setup, 30s for normal
+    expiresAt: Date.now() + (requires2faSetup ? 10 * 60_000 : 30_000),
   });
 
   return c.json({
@@ -224,7 +286,7 @@ auth.post('/verify-2fa', async (c) => {
 
   const { email, tempToken, code, method } = result.data;
   
-  const tempSession = temp2faStore.get(tempToken);
+  const tempSession = await getTemp2fa(tempToken);
   if (!tempSession || tempSession.expiresAt < Date.now()) {
     return c.json({ success: false, error: 'Session expired. Please log in again.' }, 401);
   }
@@ -258,7 +320,7 @@ auth.post('/verify-2fa', async (c) => {
   }
 
   // Valid 2FA -> Issue session
-  temp2faStore.delete(tempToken);
+  await delTemp2fa(tempToken);
 
   const sessionId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); 
@@ -284,7 +346,7 @@ auth.post('/verify-2fa', async (c) => {
   });
 
   const authCode = crypto.randomBytes(32).toString('hex');
-  authCodeStore.set(authCode, {
+  await setAuthCode(authCode, {
     accessToken,
     refreshToken,
     expiresAt: Date.now() + 30_000,
@@ -306,15 +368,6 @@ auth.post('/verify-2fa', async (c) => {
   });
 });
 
-function recordFailedAttempt(email: string) {
-  const current = loginAttempts.get(email) || { count: 0, lockedUntil: 0 };
-  current.count += 1;
-  if (current.count >= MAX_LOGIN_ATTEMPTS) {
-    current.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    current.count = 0; // Reset count after locking
-  }
-  loginAttempts.set(email, current);
-}
 
 // ---- POST /auth/exchange-code ----
 // Server-to-server exchange: short-lived auth code → tokens
@@ -326,15 +379,15 @@ auth.post('/exchange-code', async (c) => {
     return c.json({ success: false, error: 'Auth code is required' }, 400);
   }
 
-  const stored = authCodeStore.get(code);
+  const stored = await getAuthCode(code);
 
   if (!stored || stored.expiresAt < Date.now()) {
-    authCodeStore.delete(code);
+    await delAuthCode(code);
     return c.json({ success: false, error: 'Invalid or expired auth code' }, 401);
   }
 
   // Delete code immediately (one-time use)
-  authCodeStore.delete(code);
+  await delAuthCode(code);
 
   return c.json({
     success: true,
@@ -455,7 +508,7 @@ auth.post('/change-password', async (c) => {
   const { tempToken, newPassword } = result.data;
 
   // Verify temp token
-  const tempSession = temp2faStore.get(tempToken);
+  const tempSession = await getTemp2fa(tempToken);
   if (!tempSession || tempSession.expiresAt < Date.now()) {
     return c.json({ success: false, error: 'Session expired. Please log in again.' }, 401);
   }
@@ -473,7 +526,7 @@ auth.post('/change-password', async (c) => {
   });
 
   // Delete temp session — user must log in again with new password
-  temp2faStore.delete(tempToken);
+  await delTemp2fa(tempToken);
 
   return c.json({ success: true, message: 'Password changed successfully' });
 });

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { db } from '../../lib/db';
+import { redis } from '../../lib/redis';
 import { requireAuth } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 
@@ -33,6 +34,12 @@ function formatRevenue(amount: number) {
 // ── /stats (enhanced with real deltas) ──────────────────────────
 adminDashboard.get('/stats', async (c) => {
   try {
+    // Serve from cache if available (5-min TTL)
+    if (redis) {
+      const cached = await redis.get('cache:dashboard:stats');
+      if (cached) return c.json(JSON.parse(cached));
+    }
+
     const now = new Date();
     const weekAgo = startOfWeek();
     const monthStart = startOfMonth();
@@ -61,7 +68,7 @@ adminDashboard.get('/stats', async (c) => {
     const revenue = revenueAll._sum.amount ? Number(revenueAll._sum.amount) : 0;
     const monthlyRev = revenueThisMonth._sum.amount ? Number(revenueThisMonth._sum.amount) : 0;
 
-    return c.json({
+    const payload = {
       success: true,
       data: {
         totalLeads,
@@ -72,7 +79,11 @@ adminDashboard.get('/stats', async (c) => {
         pendingApplications,
         revenueThisMonth: formatRevenue(monthlyRev),
       },
-    });
+    };
+
+    if (redis) await redis.set('cache:dashboard:stats', JSON.stringify(payload), 'EX', 300); // 5 min
+
+    return c.json(payload);
   } catch (error: any) {
     return c.json({ success: false, error: 'Failed to fetch dashboard stats' }, 500);
   }

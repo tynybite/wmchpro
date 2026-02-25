@@ -1,47 +1,58 @@
 import type { Context, Next } from 'hono';
+import { redis } from '../lib/redis';
+
+// In-memory fallback store (used when Redis is unavailable)
+const _store = new Map<string, { count: number; resetAt: number }>();
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of _store) {
+    if (entry.resetAt < now) _store.delete(key);
+  }
+}, 60_000);
 
 /**
- * Simple in-memory rate limiter middleware.
+ * Rate limiter middleware — Redis-backed in production, in-memory fallback for dev.
  *
- * Uses a sliding window approach per client IP.
- * Not suitable for multi-instance deployments — use Redis-backed
- * rate limiting (e.g. @hono-rate-limiter/redis) in production clusters.
+ * Uses atomic Redis INCR + EXPIRE for multi-instance correctness.
  *
- * @param windowMs — Time window in milliseconds
+ * @param windowMs   — Time window in milliseconds
  * @param maxRequests — Max requests per window per IP
  */
 export function rateLimit(windowMs: number, maxRequests: number) {
-  const store = new Map<string, { count: number; resetAt: number }>();
-
-  // Periodic cleanup every minute
-  setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of store) {
-      if (entry.resetAt < now) store.delete(key);
-    }
-  }, 60_000);
+  const windowSec = Math.ceil(windowMs / 1000);
 
   return async (c: Context, next: Next) => {
-    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim()
-      || c.req.header('x-real-ip')
-      || 'unknown';
+    const ip =
+      c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ||
+      c.req.header('x-real-ip') ||
+      'unknown';
 
-    const key = `${ip}:${c.req.path}`;
+    const key = `rl:${ip}:${c.req.path}`;
     const now = Date.now();
-    const entry = store.get(key);
 
-    if (!entry || entry.resetAt < now) {
-      // New window
-      store.set(key, { count: 1, resetAt: now + windowMs });
-      await next();
-      return;
+    let count: number;
+
+    if (redis) {
+      // Atomic increment — if key is new, set TTL immediately
+      count = await redis.incr(key);
+      if (count === 1) {
+        await redis.expire(key, windowSec);
+      }
+    } else {
+      // In-memory fallback
+      const entry = _store.get(key);
+      if (!entry || entry.resetAt < now) {
+        _store.set(key, { count: 1, resetAt: now + windowMs });
+        count = 1;
+      } else {
+        entry.count += 1;
+        count = entry.count;
+      }
     }
 
-    entry.count += 1;
-
-    if (entry.count > maxRequests) {
-      const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
-      c.header('Retry-After', retryAfter.toString());
+    if (count > maxRequests) {
+      c.header('Retry-After', windowSec.toString());
       return c.json(
         { success: false, error: 'Too many requests. Please try again later.' },
         429,
