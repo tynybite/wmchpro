@@ -543,7 +543,7 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
     // 10. Send approval email (outside transaction — non-critical)
     try {
       const emailContent = admissionApprovalEmail(fullName, result.rollNumber, email, tempPassword);
-      await sendEmail({ to: email, ...emailContent });
+      await sendEmail({ to: email, ...emailContent, from: 'admissions@wadeh.in' });
     } catch (emailErr) {
       console.error('[approve] Email send failed (non-critical):', emailErr);
     }
@@ -588,7 +588,7 @@ applications.post('/:id/reject', requireAuth, requirePermission('applications:ap
   if (email) {
     try {
       const emailContent = admissionRejectionEmail(applicantName);
-      await sendEmail({ to: email, ...emailContent });
+      await sendEmail({ to: email, ...emailContent, from: 'admissions@wadeh.in' });
     } catch (emailErr) {
       console.error('[reject] Email send failed (non-critical):', emailErr);
     }
