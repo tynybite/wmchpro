@@ -238,6 +238,8 @@ model Application {
 
   @@index([cycleId])
   @@index([leadId])
+  @@index([status])
+  @@index([applicantEmail])
   @@map("applications")
 }
 

@@ -1,20 +1,79 @@
 "use client";
 import React, { useState } from 'react';
-import { CheckCircle, XCircle, FileText, User, GraduationCap, BookOpen, Calendar, MapPin } from 'lucide-react';
+import { CheckCircle, XCircle, FileText, User, GraduationCap, BookOpen, MapPin, Eye, Download, Printer, X, Image as ImageIcon } from 'lucide-react';
 import type { Application } from '@wmchpro/types';
 import { clientApi } from '@/lib/api-client';
 
-const STEP_LABELS = ['Personal Info', 'Education & Program', 'Documents', 'Payment', 'Review'];
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+const STEP_LABELS = ['Personal Info', 'Education & Program', 'Documents', 'Review','Payment'];
+
+interface DocRecord {
+  fieldName: string;
+  fileName: string;
+  originalName?: string;
+  mimeType?: string;
+  size?: number;
+  url: string;
+  folderName?: string;
+  uploadedAt?: string;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function ApplicationDetail({ application }: { application: Application }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const [lightboxDoc, setLightboxDoc] = useState<DocRecord | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'approve' | 'reject' | null>(null);
 
-  const handleAction = async (action: 'approve' | 'reject') => {
-    if (!confirm(`Are you sure you want to ${action} this application?`)) return;
+  // Read documents from application.documents (JSON array from upload endpoint)
+  const documents: DocRecord[] = Array.isArray((application as any).documents)
+    ? (application as any).documents
+    : [];
 
+  const getDocUrl = (doc: DocRecord) => `${API_URL}${doc.url}`;
+
+  const handlePrint = (doc: DocRecord) => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Print Document - ${doc.fieldName}</title>
+          <style>
+            body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #fff; }
+            img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+            @media print {
+              @page { margin: 0; }
+              body { margin: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          <img src="${getDocUrl(doc)}" alt="Document" onload="window.print(); window.close();" />
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  const handleActionClick = (action: 'approve' | 'reject') => {
+    setConfirmAction(action);
+  };
+
+  const executeAction = async () => {
+    if (!confirmAction) return;
+    
     setIsProcessing(true);
     setActionMessage(null);
+
+    const action = confirmAction;
+    setConfirmAction(null);
 
     try {
       const response = await clientApi.post(`/applications/${application.id}/${action}`, {});
@@ -46,10 +105,74 @@ export default function ApplicationDetail({ application }: { application: Applic
   const personal = stepData.personalInfo || {};
   const education = stepData.education || {};
   const programChoice = stepData.programChoice || {};
-  const docsList: { name: string; fileName: string }[] = Array.isArray(stepData.documents) ? stepData.documents : [];
+
+  function handleAction(arg0: string): void {
+    throw new Error('Function not implemented.');
+  }
 
   return (
     <div className="space-y-6">
+      {/* Lightbox Modal */}
+      {lightboxDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setLightboxDoc(null)}
+        >
+          <div
+            className="relative bg-surface rounded-2xl shadow-2xl max-w-4xl max-h-[90vh] w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+              <div>
+                <h4 className="text-sm font-semibold text-foreground">{lightboxDoc.fieldName}</h4>
+                {lightboxDoc.size && (
+                  <p className="text-xs text-muted">{formatBytes(lightboxDoc.size)}</p>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={getDocUrl(lightboxDoc)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-lg hover:bg-surface-2 text-muted hover:text-foreground transition-colors"
+                  title="Open in new tab"
+                >
+                  <Eye className="w-4 h-4" />
+                </a>
+                <a
+                  href={getDocUrl(lightboxDoc)}
+                  download={lightboxDoc.originalName || lightboxDoc.fileName}
+                  className="p-2 rounded-lg hover:bg-surface-2 text-muted hover:text-foreground transition-colors"
+                  title="Download"
+                >
+                  <Download className="w-4 h-4" />
+                </a>
+                <button
+                  onClick={() => handlePrint(lightboxDoc)}
+                  className="p-2 rounded-lg hover:bg-surface-2 text-muted hover:text-foreground transition-colors"
+                  title="Print"
+                >
+                  <Printer className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setLightboxDoc(null)}
+                  className="p-2 rounded-lg hover:bg-red-50 text-muted hover:text-red-600 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 flex items-center justify-center overflow-auto max-h-[calc(90vh-60px)] bg-gray-50">
+              <img
+                src={getDocUrl(lightboxDoc)}
+                alt={lightboxDoc.fieldName}
+                className="max-w-full max-h-[75vh] object-contain rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="bg-surface shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -186,31 +309,88 @@ export default function ApplicationDetail({ application }: { application: Applic
             <div className="px-6 py-4 border-b border-border flex items-center gap-2">
               <FileText className="w-5 h-5 text-muted" />
               <h3 className="text-base font-semibold text-foreground">Uploaded Documents</h3>
-            </div>
-            <ul className="divide-y divide-gray-100">
-              {docsList.length > 0 ? docsList.map((doc, i) => (
-                <li key={i} className="px-6 py-3 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface-2 flex items-center justify-center">
-                    <FileText className="w-4 h-4 text-foreground" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{doc.name}</p>
-                    <p className="text-xs text-muted">{doc.fileName}</p>
-                  </div>
-                  <span className="ml-auto text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full font-medium">Uploaded</span>
-                </li>
-              )) : (
-                <li className="px-6 py-6 text-center text-sm text-muted">
-                  No documents uploaded yet.
-                </li>
+              {documents.length > 0 && (
+                <span className="ml-auto text-xs text-muted bg-surface-2 px-2 py-0.5 rounded-full">{documents.length} files</span>
               )}
-            </ul>
-            <div className="px-6 py-3 bg-surface-2 border-t border-border">
-              <p className="text-xs text-muted flex items-center gap-1">
-                <Calendar className="w-3 h-3" />
-                Documents are stored in Google Drive under the "Admission Docs" folder.
-              </p>
             </div>
+
+            {documents.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5">
+                {documents.map((doc, i) => (
+                  <div
+                    key={i}
+                    className="group border border-border rounded-xl overflow-hidden hover:border-primary-300 hover:shadow-md transition-all cursor-pointer"
+                    onClick={() => setLightboxDoc(doc)}
+                  >
+                    {/* Thumbnail */}
+                    <div className="relative h-40 bg-gray-50 flex items-center justify-center overflow-hidden">
+                      <img
+                        src={getDocUrl(doc)}
+                        alt={doc.fieldName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                          // If image fails to load, show icon fallback
+                          const target = e.currentTarget;
+                          target.style.display = 'none';
+                          target.parentElement?.classList.add('fallback-shown');
+                        }}
+                      />
+                      <div className="hidden fallback-shown:flex absolute inset-0 items-center justify-center bg-surface-2">
+                        <ImageIcon className="w-10 h-10 text-muted" />
+                      </div>
+                      {/* Hover overlay */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                        <Eye className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
+                      </div>
+                    </div>
+
+                    {/* Info */}
+                    <div className="px-4 py-3 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{doc.fieldName}</p>
+                        <p className="text-xs text-muted truncate">
+                          {doc.size ? formatBytes(doc.size) : doc.fileName}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <a
+                          href={getDocUrl(doc)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="p-1.5 rounded-lg hover:bg-surface-2 text-muted hover:text-foreground transition-colors"
+                          title="Open in new tab"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </a>
+                        <a
+                          href={getDocUrl(doc)}
+                          download={doc.originalName || doc.fileName}
+                          onClick={(e) => e.stopPropagation()}
+                          className="p-1.5 rounded-lg hover:bg-surface-2 text-muted hover:text-foreground transition-colors"
+                          title="Download"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="px-6 py-10 text-center">
+                <ImageIcon className="w-10 h-10 text-muted mx-auto mb-3 opacity-50" />
+                <p className="text-sm text-muted">No documents uploaded yet.</p>
+              </div>
+            )}
+
+            {documents.length > 0 && (
+              <div className="px-6 py-3 bg-surface-2 border-t border-border">
+                <p className="text-xs text-muted">
+                  Documents stored on server · Click any document to preview
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -220,20 +400,20 @@ export default function ApplicationDetail({ application }: { application: Applic
             <h3 className="text-base font-semibold text-foreground mb-4">Actions</h3>
             <div className="space-y-3">
               <button
-                onClick={() => handleAction('approve')}
-                disabled={isProcessing || application.status === 'approved'}
+                onClick={() => handleActionClick('approve')}
+                disabled={isProcessing || application.status.toUpperCase() === 'APPROVED'}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <CheckCircle className="w-4 h-4" />
-                {application.status === 'approved' ? 'Already Approved' : 'Approve & Enroll'}
+                {application.status.toUpperCase() === 'APPROVED' ? 'Already Approved' : 'Approve & Enroll'}
               </button>
               <button
-                onClick={() => handleAction('reject')}
-                disabled={isProcessing || application.status === 'rejected'}
+                onClick={() => handleActionClick('reject')}
+                disabled={isProcessing || application.status.toUpperCase() === 'REJECTED'}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <XCircle className="w-4 h-4" />
-                {application.status === 'rejected' ? 'Already Rejected' : 'Reject Application'}
+                {application.status.toUpperCase() === 'REJECTED' ? 'Already Rejected' : 'Reject Application'}
               </button>
             </div>
           </div>
@@ -303,6 +483,58 @@ export default function ApplicationDetail({ application }: { application: Applic
           </div>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {confirmAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200 leading-normal">
+          <div className="bg-surface rounded-2xl shadow-xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6">
+              <div className="flex items-center gap-4 mb-4">
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${
+                  confirmAction === 'approve' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                }`}>
+                  {confirmAction === 'approve' ? <CheckCircle className="w-6 h-6" /> : <XCircle className="w-6 h-6" />}
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    {confirmAction === 'approve' ? 'Approve Application?' : 'Reject Application?'}
+                  </h3>
+                  <p className="text-sm text-muted mt-1">
+                    {confirmAction === 'approve' 
+                      ? 'This will enroll the student, generate a roll number, and email them login credentials.' 
+                      : 'This will reject the application and send a rejection email.'}
+                  </p>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-xl p-4 border border-border mt-6">
+                <p className="text-sm text-foreground font-medium">Applicant: {application.applicantName}</p>
+                <p className="text-xs text-muted mt-1 mt-0">ID: {application.id}</p>
+              </div>
+            </div>
+            
+            <div className="px-6 py-4 border-t border-border bg-gray-50 flex items-center justify-end gap-3">
+              <button
+                onClick={() => setConfirmAction(null)}
+                className="px-4 py-2 text-sm font-semibold text-muted hover:text-foreground transition-colors"
+                disabled={isProcessing}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={executeAction}
+                disabled={isProcessing}
+                className={`px-6 py-2 rounded-lg text-sm font-semibold text-white transition-colors shadow-sm flex items-center gap-2 ${
+                  confirmAction === 'approve' 
+                    ? 'bg-green-600 hover:bg-green-700' 
+                    : 'bg-red-600 hover:bg-red-700'
+                }`}
+              >
+                {isProcessing ? 'Processing...' : (confirmAction === 'approve' ? 'Yes, Approve' : 'Yes, Reject')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

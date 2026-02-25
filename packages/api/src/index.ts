@@ -38,8 +38,12 @@ const app = new Hono();
 // Logging
 app.use('*', logger());
 
-// Security headers
-app.use('*', secureHeaders());
+// Security headers — cross-origin resource policy set to cross-origin
+// because the portal (different origin) needs to load images from the API.
+// CORS middleware already restricts which origins can access the API.
+app.use('*', secureHeaders({
+  crossOriginResourcePolicy: 'cross-origin',
+}));
 
 const corsOrigins = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())

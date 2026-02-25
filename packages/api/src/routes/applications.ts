@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { db } from '../lib/db';
 import { requireAuth, getUser } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
-import { sendEmail } from '../services/email';
+import { sendEmail, admissionApprovalEmail, admissionRejectionEmail, applicationConfirmationEmail } from '../services/email';
+import { redis } from '../lib/redis';
+import { generateRollNumber } from '../lib/sequence';
+import { randomBytes } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+const { hash } = bcrypt;
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +19,26 @@ const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'im
 // Ensure uploads dir exists at startup
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+/**
+ * Build a human-readable folder name for an application.
+ * Format: 2026_Rahul_Sharma_a1b2c3d4
+ * Falls back to UUID if no applicant name is available yet.
+ */
+function buildAppFolder(appId: string, applicantName?: string | null): string {
+  const year = new Date().getFullYear();
+  const shortId = appId.replace(/-/g, '').slice(0, 8);
+
+  if (applicantName?.trim()) {
+    const safeName = applicantName.trim()
+      .replace(/[^a-zA-Z0-9\s]/g, '')
+      .replace(/\s+/g, '_')
+      .slice(0, 40);
+    return `${year}_${safeName}_${shortId}`;
+  }
+
+  return appId; // fallback to raw ID
 }
 
 // In-memory OTP store for application email verification
@@ -43,9 +68,9 @@ const draftSchema = z.object({
 
 const submitSchema = z.object({
   id: z.string().uuid(),
-  paymentId: z.string().optional(),
+  paymentId: z.string().nullable().optional(),
   feeAmount: z.number().min(0),
-  couponCode: z.string().optional(),
+  couponCode: z.string().nullable().optional(),
 });
 
 // ---- Public: Send email OTP for application ----
@@ -57,15 +82,47 @@ applications.post('/send-email-otp', async (c) => {
     return c.json({ success: false, error: 'Valid email is required' }, 400);
   }
 
+  // Prevent applying again if an account or submitted application already exists
+  const existingUser = await db.user.findUnique({ where: { email } });
+  if (existingUser) {
+    return c.json({ success: false, error: 'An account with this email already exists. Please login instead.' }, 400);
+  }
+
+  const existingApp = await db.application.findFirst({
+    where: { 
+      applicantEmail: email,
+      status: { not: 'DRAFT' } 
+    }
+  });
+  if (existingApp) {
+    return c.json({ success: false, error: 'An application has already been submitted with this email.' }, 400);
+  }
+
   // Rate limit: 1 OTP per email per 60 seconds
-  const existing = appEmailOtpStore.get(email);
-  if (existing && Date.now() - existing.sentAt < 60_000) {
-    const wait = Math.ceil((60_000 - (Date.now() - existing.sentAt)) / 1000);
+  let sentAt = 0;
+  if (redis) {
+    const existingStr = await redis.get(`app:otp:${email}`);
+    if (existingStr) {
+      try { sentAt = JSON.parse(existingStr).sentAt; } catch {}
+    }
+  } else {
+    const existing = appEmailOtpStore.get(email);
+    if (existing) sentAt = existing.sentAt;
+  }
+
+  if (sentAt && Date.now() - sentAt < 60_000) {
+    const wait = Math.ceil((60_000 - (Date.now() - sentAt)) / 1000);
     return c.json({ success: false, error: `Please wait ${wait}s before requesting a new code` }, 429);
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  appEmailOtpStore.set(email, { otp, expiresAt: Date.now() + 5 * 60_000, sentAt: Date.now() });
+  const expiresAt = Date.now() + 5 * 60_000;
+  
+  if (redis) {
+    await redis.set(`app:otp:${email}`, JSON.stringify({ otp, expiresAt, sentAt: Date.now() }), 'EX', 300); // 5 mins
+  } else {
+    appEmailOtpStore.set(email, { otp, expiresAt, sentAt: Date.now() });
+  }
 
   console.log(`\n========================================\nAPPLICATION EMAIL OTP for ${email}: ${otp}\n========================================\n`);
 
@@ -100,17 +157,97 @@ applications.post('/verify-email-otp', async (c) => {
     return c.json({ success: false, error: 'Email and code are required' }, 400);
   }
 
-  const stored = appEmailOtpStore.get(email);
-  if (!stored || stored.expiresAt < Date.now()) {
+  // Prevent verification if an account or submitted application already exists
+  const existingUser = await db.user.findUnique({ where: { email } });
+  if (existingUser) {
+    return c.json({ success: false, error: 'An account with this email already exists. Please login instead.' }, 400);
+  }
+
+  const existingApp = await db.application.findFirst({
+    where: { 
+      applicantEmail: email,
+      status: { not: 'DRAFT' } 
+    }
+  });
+  if (existingApp) {
+    return c.json({ success: false, error: 'An application has already been submitted with this email.' }, 400);
+  }
+
+  let storedOtp: string | null = null;
+  let storedExpiresAt = 0;
+
+  if (redis) {
+    const existingStr = await redis.get(`app:otp:${email}`);
+    if (existingStr) {
+      try {
+        const parsed = JSON.parse(existingStr);
+        storedOtp = parsed.otp;
+        storedExpiresAt = parsed.expiresAt;
+      } catch {}
+    }
+  } else {
+    const existing = appEmailOtpStore.get(email);
+    if (existing) {
+      storedOtp = existing.otp;
+      storedExpiresAt = existing.expiresAt;
+    }
+  }
+
+  if (!storedOtp || storedExpiresAt < Date.now()) {
     return c.json({ success: false, error: 'Code expired. Please request a new one.' }, 400);
   }
 
-  if (stored.otp !== code) {
+  if (storedOtp !== code) {
     return c.json({ success: false, error: 'Invalid verification code' }, 400);
   }
 
-  appEmailOtpStore.delete(email);
-  return c.json({ success: true, message: 'Email verified' });
+  if (redis) {
+    await redis.del(`app:otp:${email}`);
+  } else {
+    appEmailOtpStore.delete(email);
+  }
+
+  // Check for existing draft
+  const draft = await db.application.findFirst({
+    where: { 
+      applicantEmail: email,
+      status: 'DRAFT'
+    },
+    orderBy: { createdAt: 'desc' }
+  });
+
+  return c.json({ 
+    success: true, 
+    message: 'Email verified',
+    data: {
+      draft: draft ? {
+        id: draft.id,
+        currentStep: draft.currentStep,
+        stepData: draft.stepData,
+        programId: draft.programId
+      } : null
+    }
+  });
+});
+
+// ---- Public: Delete an abandoned draft ----
+applications.delete('/draft', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const id = typeof body.id === 'string' ? body.id.trim() : '';
+
+  if (!id) {
+    return c.json({ success: false, error: 'Application ID is required' }, 400);
+  }
+
+  // Delete only if it's a DRAFT status to prevent deleting submitted applications accidentally
+  const existing = await db.application.findUnique({ where: { id } });
+  if (!existing || existing.status !== 'DRAFT') {
+    return c.json({ success: false, error: 'Draft not found or cannot be deleted' }, 400);
+  }
+
+  await db.application.delete({ where: { id } });
+
+  return c.json({ success: true, message: 'Draft deleted successfully' });
 });
 
 // ---- Public: Get application fee ----
@@ -162,6 +299,11 @@ applications.post('/draft', async (c) => {
   }
 
   const { id, programId, cycleId, currentStep, stepData, applicantName, applicantEmail, applicantPhone } = result.data;
+
+  const existing = await db.application.findUnique({ where: { id } });
+  if (existing && existing.status !== 'DRAFT') {
+    return c.json({ success: false, error: 'Cannot update a submitted application' }, 400);
+  }
 
   const app = await db.application.upsert({
     where: { id },
@@ -226,11 +368,21 @@ applications.post('/submit', async (c) => {
     where: { id },
     data: {
       status: 'SUBMITTED',
-      paymentId,
+      paymentId: paymentId || null,
       feeAmount,
-      couponCode,
+      couponCode: couponCode || null,
     },
   });
+
+  // Send confirmation email
+  if (app.applicantEmail && app.applicantName) {
+    try {
+      const emailContent = applicationConfirmationEmail(app.applicantName, app.id);
+      await sendEmail({ to: app.applicantEmail, ...emailContent });
+    } catch (emailErr) {
+      console.error('[submit] Email send failed (non-critical):', emailErr);
+    }
+  }
 
   return c.json({ success: true, data: app });
 });
@@ -269,28 +421,189 @@ applications.get('/:id', requireAuth, requirePermission('applications:read'), as
   return c.json({ success: true, data: app });
 });
 
-// ---- Admin: Approve application ----
+// ---- Admin: Approve application (full enrollment) ----
 applications.post('/:id/approve', requireAuth, requirePermission('applications:approve'), async (c) => {
   const id = c.req.param('id');
 
-  const app = await db.application.update({
-    where: { id },
-    data: { status: 'APPROVED' },
-  });
+  // 1. Fetch application with program info
+  const application = await db.application.findUnique({ where: { id } });
 
-  return c.json({ success: true, data: app });
+  if (!application) {
+    return c.json({ success: false, error: 'Application not found' }, 404);
+  }
+
+  if (application.status === 'APPROVED') {
+    return c.json({ success: false, error: 'Application is already approved' }, 400);
+  }
+
+  const stepData = (application.stepData as Record<string, any>) || {};
+  const personal = stepData.personalInfo || {};
+  const email = (application.applicantEmail || personal.email || '').trim().toLowerCase();
+  const fullName = application.applicantName || personal.fullName || 'Student';
+  const phone = application.applicantPhone || personal.phone;
+
+  if (!email) {
+    return c.json({ success: false, error: 'Application has no email address' }, 400);
+  }
+
+  // Check if a user with this email already exists
+  const existingUser = await db.user.findUnique({ where: { email } });
+  if (existingUser) {
+    return c.json({ success: false, error: `A user account with email ${email} already exists` }, 400);
+  }
+
+  // 2. Generate temp password
+  const tempPassword = randomBytes(4).toString('hex'); // 8-char hex string e.g. "a3f1b9c2"
+  const hashedPassword = await hash(tempPassword, 12);
+
+  try {
+    const result = await db.$transaction(async (tx) => {
+      // 3. Create User account
+      const user = await tx.user.create({
+        data: {
+          email,
+          hashedPassword,
+          role: 'STUDENT',
+          emailVerified: true,
+          mustChangePassword: true,
+          twoFactorEmailEnabled: true,
+        },
+      });
+
+      // 4. Create Profile
+      const profile = await tx.profile.create({
+        data: {
+          userId: user.id,
+          fullName,
+          phone,
+        },
+      });
+
+      // 5. Find or create Batch
+      let batchId: string | null = null;
+      let programShortName = 'BEMS'; // default
+
+      if (application.programId) {
+        const program = await tx.program.findUnique({ where: { id: application.programId } });
+        if (program) {
+          programShortName = program.shortName;
+        }
+
+        // Find latest batch for this program
+        const existingBatch = await tx.batch.findFirst({
+          where: { programId: application.programId },
+          orderBy: { startDate: 'desc' },
+        });
+
+        if (existingBatch) {
+          batchId = existingBatch.id;
+        } else {
+          // Create a default batch
+          const currentYear = new Date().getFullYear();
+          const newBatch = await tx.batch.create({
+            data: {
+              programId: application.programId,
+              name: `${currentYear}-${currentYear + 1} Batch`,
+              startDate: new Date(`${currentYear}-08-01`),
+              endDate: new Date(`${currentYear + 4}-07-31`),
+            },
+          });
+          batchId = newBatch.id;
+        }
+      }
+
+      // 6. Generate Roll Number
+      const rollNumber = await generateRollNumber(programShortName, new Date());
+
+      // 7. Generate Enrollment Number
+      const enrollmentNumber = `WMCH-${new Date().getFullYear()}-${rollNumber}`;
+
+      // 8. Create Student record
+      const student = await tx.student.create({
+        data: {
+          profileId: profile.id,
+          batchId,
+          applicationId: application.id,
+          enrollmentNumber,
+          rollNumber,
+          admissionDate: new Date(),
+          status: 'ACTIVE',
+        },
+      });
+
+      // 9. Update application status
+      const updatedApp = await tx.application.update({
+        where: { id },
+        data: { status: 'APPROVED' },
+      });
+
+      return { user, profile, student, updatedApp, rollNumber, enrollmentNumber };
+    });
+
+    // 10. Send approval email (outside transaction — non-critical)
+    try {
+      const emailContent = admissionApprovalEmail(fullName, result.rollNumber, email, tempPassword);
+      await sendEmail({ to: email, ...emailContent });
+    } catch (emailErr) {
+      console.error('[approve] Email send failed (non-critical):', emailErr);
+    }
+
+    return c.json({
+      success: true,
+      data: {
+        application: result.updatedApp,
+        rollNumber: result.rollNumber,
+        enrollmentNumber: result.enrollmentNumber,
+      },
+    });
+  } catch (err: any) {
+    console.error('[approve] Error:', err);
+    return c.json({ success: false, error: err.message || 'Failed to approve application' }, 500);
+  }
 });
 
 // ---- Admin: Reject application ----
 applications.post('/:id/reject', requireAuth, requirePermission('applications:approve'), async (c) => {
   const id = c.req.param('id');
 
+  const application = await db.application.findUnique({ where: { id } });
+
+  if (!application) {
+    return c.json({ success: false, error: 'Application not found' }, 404);
+  }
+
+  if (application.status === 'REJECTED') {
+    return c.json({ success: false, error: 'Application is already rejected' }, 400);
+  }
+
   const app = await db.application.update({
     where: { id },
     data: { status: 'REJECTED' },
   });
 
+  // Send rejection email (non-critical)
+  const applicantName = application.applicantName || 'Applicant';
+  const email = application.applicantEmail;
+
+  if (email) {
+    try {
+      const emailContent = admissionRejectionEmail(applicantName);
+      await sendEmail({ to: email, ...emailContent });
+    } catch (emailErr) {
+      console.error('[reject] Email send failed (non-critical):', emailErr);
+    }
+  }
+
   return c.json({ success: true, data: app });
+});
+
+// ---- Admin: Get documents for an application ----
+applications.get('/:id/documents', requireAuth, requirePermission('applications:read'), async (c) => {
+  const app = await db.application.findUnique({ where: { id: c.req.param('id') } });
+  if (!app) return c.json({ success: false, error: 'Application not found' }, 404);
+
+  const docs = Array.isArray(app.documents) ? (app.documents as any[]) : [];
+  return c.json({ success: true, data: docs });
 });
 
 // ---- Public: Upload document for application ----
@@ -319,8 +632,12 @@ applications.post('/upload', async (c) => {
       return c.json({ success: false, error: `File too large. Max 10 MB, got ${(file.size / (1024 * 1024)).toFixed(1)} MB` }, 400);
     }
 
-    // Create app-specific directory
-    const appDir = path.join(UPLOADS_DIR, appId);
+    // Look up application for meaningful folder naming
+    const existing = await db.application.findUnique({ where: { id: appId } });
+    const folderName = buildAppFolder(appId, existing?.applicantName);
+
+    // Create app-specific directory with meaningful name
+    const appDir = path.join(UPLOADS_DIR, folderName);
     if (!fs.existsSync(appDir)) {
       fs.mkdirSync(appDir, { recursive: true });
     }
@@ -334,8 +651,8 @@ applications.post('/upload', async (c) => {
     const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(filePath, buffer);
 
-    // Build the document record
-    const fileUrl = `/applications/file/${appId}/${safeName}`;
+    // Build the document record (URL uses folderName for serving)
+    const fileUrl = `/applications/file/${folderName}/${safeName}`;
     const docRecord = {
       fieldName,
       fileName: safeName,
@@ -343,11 +660,11 @@ applications.post('/upload', async (c) => {
       mimeType: file.type,
       size: buffer.length,
       url: fileUrl,
+      folderName,
       uploadedAt: new Date().toISOString(),
     };
 
     // Update the application's documents array in DB
-    const existing = await db.application.findUnique({ where: { id: appId } });
     if (existing) {
       const docs = Array.isArray(existing.documents) ? (existing.documents as any[]) : [];
       // Replace if same fieldName already exists
@@ -375,15 +692,16 @@ applications.post('/upload', async (c) => {
 });
 
 // ---- Public: Serve uploaded file ----
-applications.get('/file/:appId/:filename', async (c) => {
-  const { appId, filename } = c.req.param();
+// Supports both UUID-based folders (legacy) and meaningful-name folders (new)
+applications.get('/file/:folder/:filename', async (c) => {
+  const { folder, filename } = c.req.param();
 
   // Sanitize path components
-  if (appId.includes('..') || filename.includes('..')) {
+  if (folder.includes('..') || filename.includes('..')) {
     return c.json({ success: false, error: 'Invalid path' }, 400);
   }
 
-  const filePath = path.join(UPLOADS_DIR, appId, filename);
+  const filePath = path.join(UPLOADS_DIR, folder, filename);
   if (!fs.existsSync(filePath)) {
     return c.json({ success: false, error: 'File not found' }, 404);
   }
@@ -401,6 +719,7 @@ applications.get('/file/:appId/:filename', async (c) => {
 
   c.header('Content-Type', contentType);
   c.header('Cache-Control', 'public, max-age=31536000, immutable');
+  c.header('Cross-Origin-Resource-Policy', 'cross-origin');
   return c.body(data);
 });
 

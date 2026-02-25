@@ -133,6 +133,7 @@ export function ApplicationWizard() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState<string | null>(null);
   const [otpCooldown, setOtpCooldown] = useState(0);
+  const [existingDraft, setExistingDraft] = useState<any>(null);
 
   const [appId, setAppId] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -157,10 +158,10 @@ export function ApplicationWizard() {
   const uploadedRef = useRef<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (typeof localStorage !== 'undefined' && appId) {
+    if (typeof localStorage !== 'undefined' && appId && status !== 'success') {
       localStorage.setItem('wmch_application_id', appId);
     }
-  }, [appId]);
+  }, [appId, status]);
 
   const saveDraft = useCallback(async (currentStepIndex: number, currentForm: FormData) => {
     if (!appId || !isApiConnected) return;
@@ -322,6 +323,18 @@ export function ApplicationWizard() {
       }
       setEmailVerified(true);
       setOtpSent(false);
+
+      if (data.data?.draft) {
+        setExistingDraft(data.data.draft);
+      } else {
+        // If there's no existing draft for this email, we MUST generate a new ID
+        // just in case the browser is holding onto a stale ID from a previous application.
+        const freshId = generateAppId();
+        setAppId(freshId);
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem('wmch_application_id', freshId);
+        }
+      }
     } catch {
       setOtpError('Verification failed. Please try again.');
     } finally {
@@ -449,7 +462,6 @@ export function ApplicationWizard() {
         currency: 'INR',
         name: 'Wadeh Medical College & Hospital',
         description: 'Application Fee',
-        image: '/logo.png',
         handler: async (response: any) => {
           setPaymentId(response.razorpay_payment_id);
           setPaymentComplete(true);
@@ -539,8 +551,9 @@ export function ApplicationWizard() {
       }
 
       const result = await res.json();
+      const confirmedAppId = result.data?.id || applicationId;
 
-      setAppId(result.application_id); // Use the readable ID returned from server
+      setAppId(confirmedAppId); // The raw UUID returned from server
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem('wmch_application_id');
       }
@@ -549,7 +562,7 @@ export function ApplicationWizard() {
       try {
         const { generateApplicationPDF } = await import('../../utils/pdfGenerator');
         generateApplicationPDF({
-          applicationId: result.application_id, // Use readable ID
+          applicationId: confirmedAppId,
           paymentId: payId,
           amount: finalFee,
           date: new Date().toLocaleDateString('en-IN'),
@@ -683,6 +696,81 @@ export function ApplicationWizard() {
 
         {/* ── Step 0: Personal Info ── */}
         {step === 0 && (
+          existingDraft ? (
+            <div className="space-y-6 text-center animate-fade-in p-8 border rounded-2xl bg-[var(--color-surface)] border-[var(--color-border)] mt-8">
+              <div className="w-16 h-16 rounded-full bg-[var(--color-primary-50)] flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-[var(--color-primary-500)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+              <h3 className="text-xl font-bold text-[var(--color-foreground)]">Draft Found</h3>
+              <p className="text-[var(--color-muted)] max-w-sm mx-auto">
+                We found an incomplete application associated with this email. Would you like to proceed with your saved progress?
+              </p>
+              <div className="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setOtpLoading(true);
+                    try {
+                      await fetch(`${API_URL}/applications/draft`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: existingDraft.id })
+                      });
+                    } catch (e) {
+                      console.error("Failed to delete draft", e);
+                    }
+                    setOtpLoading(false);
+                    setExistingDraft(null);
+                    const newId = generateAppId();
+                    setAppId(newId);
+                    if (typeof window !== 'undefined' && window.localStorage) {
+                      window.localStorage.setItem('wmch_application_id', newId);
+                    }
+                  }}
+                  disabled={otpLoading}
+                  className="px-6 py-3 rounded-xl font-semibold text-[var(--color-foreground)] bg-white border border-[var(--color-border)] hover:bg-gray-50 transition-colors disabled:opacity-50 shadow-sm"
+                >
+                  Discard & Start Fresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppId(existingDraft.id);
+                    if (typeof window !== 'undefined' && window.localStorage) {
+                      window.localStorage.setItem('wmch_application_id', existingDraft.id);
+                    }
+                    if (existingDraft.stepData) {
+                       const personal = existingDraft.stepData.personalInfo || {};
+                       const edu = existingDraft.stepData.education || {};
+                       setForm(prev => ({
+                         ...prev,
+                         fullName: personal.fullName || prev.fullName,
+                         phone: personal.phone || prev.phone,
+                         dob: personal.dob || prev.dob,
+                         gender: personal.gender || prev.gender,
+                         fatherName: personal.fatherName || prev.fatherName,
+                         address: personal.address || prev.address,
+                         city: personal.city || prev.city,
+                         state: personal.state || prev.state,
+                         pincode: personal.pincode || prev.pincode,
+                         qualification: edu.qualification || prev.qualification,
+                         board: edu.board || prev.board,
+                         passingYear: edu.passingYear || prev.passingYear,
+                         percentage: edu.percentage || prev.percentage,
+                         program: edu.program || prev.program,
+                         session: edu.session || prev.session,
+                       }));
+                    }
+                    setStep(Math.max(1, existingDraft.currentStep));
+                    setExistingDraft(null);
+                  }}
+                  className="px-6 py-3 rounded-xl font-semibold text-white bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-600)] transition-colors shadow-sm"
+                >
+                  Proceed with Draft
+                </button>
+              </div>
+            </div>
+          ) : (
           <div className="space-y-6 animate-count-up">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div><label className={labelClass}>Full Name *</label><input className={inputClass} value={form.fullName} onChange={e => set('fullName', e.target.value)} placeholder="e.g. Rahul Sharma" /></div>
@@ -752,6 +840,7 @@ export function ApplicationWizard() {
               <div><label className={labelClass}>Pincode *</label><input className={inputClass} value={form.pincode} onChange={e => set('pincode', e.target.value)} placeholder="ZIP Code" /></div>
             </div>
           </div>
+          )
         )}
 
         {/* ── Step 1: Education & Program ── */}

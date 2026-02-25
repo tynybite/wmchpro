@@ -1,48 +1,42 @@
-## 🎼 Orchestration Report
+# Course Application Draft Recovery Plan
 
-### Task
+## Context
 
-Implement a system for administrators to publish subject-wise exam results (via CSV upload). Students can view their published results grouped by semester and download a PDF report card. An email notification will be sent to students upon publication.
+When users apply for the BEMS course and the payment gateway fails (or they drop off midway), their progress is saved as a `DRAFT` in the database. When they return and verify their email, we want to detect this draft and prompt them:
 
-### Mode
+1. Proceed with the draft
+2. Discard the draft and start fresh
 
-edit
+If they choose to discard, the draft will be permanently deleted from the database.
 
-### Agents Invoked (MINIMUM 3)
+## Proposed Implementation Phase (Phase 2)
 
-| #   | Agent               | Focus Area                    | Status |
-| --- | ------------------- | ----------------------------- | ------ |
-| 1   | project-planner     | Task breakdown                | ✅     |
-| 2   | database-architect  | Prisma schema & migrations    | ✅     |
-| 3   | backend-specialist  | API routes & Email service    | ✅     |
-| 4   | frontend-specialist | Admin & Student UI components | ✅     |
-| 5   | test-engineer       | Type checking & Validation    | ✅     |
+We will use the **Backend Specialist** and **Frontend Specialist** to execute the following steps in parallel.
 
-### Verification Scripts Executed
+### 1. Backend Changes (`packages/api/src/routes/applications.ts`)
 
-- [x] `npx prisma validate` → Pass
-- [x] `npx tsc --noEmit` on API → Pass
-- [x] `npx tsc --noEmit` on Portal → Pass
+- **Update `/verify-email-otp`:**
+  - After successfully verifying the OTP, query the database for any existing application with `status = 'DRAFT'` and `applicantEmail = email`.
+  - Include the draft data in the success response.
+- **Add `DELETE /drafts/:id` Endpoint:**
+  - Allow deleting an existing draft by its ID. It will verify the email matches or simply accept the deletion if requested (since this happens right after email verification).
 
-### Key Findings
+### 2. Frontend Changes (`apps/landing/src/components/islands/ApplicationWizard.tsx`)
 
-1. **project-planner**: Structured the workflow across DB, Backend, and Frontend. Grouped results by semester for students.
-2. **database-architect**: Added `isPublished` Boolean and `publishedAt` DateTime directly to the `Exam` model. This cleanly separates published exams from drafts.
-3. **backend-specialist**: Implemented `/admin/exams/:id/results/csv` to support bulk uploading student marks mapping by `rollNumber`. Hooked up nodemailer to notify students upon publish. Fixed a minor typed payload issue on the student fetch endpoint.
-4. **frontend-specialist**: Built an interactive UI for Admins with `lucide-react` icons for clear workflows. Used `window.print()` and CSS `@media print` directives to elegantly handle the PDF report card view without adding heavy external library dependencies to the client bundle.
-5. **test-engineer**: Validated that all new additions pass strict TypeScript type checks across both monorepo apps.
+- **State Management:**
+  - Add a new state `existingDraft` to hold the draft returned from the OTP verification.
+- **UI Updates:**
+  - When `existingDraft` is detected after email verification, show a Prompt/Modal inside Step 0 instead of the regular fields.
+  - The Prompt will display: "We found an incomplete application associated with this email."
+  - Buttons: **"Proceed with Draft"** and **"Discard & Start Fresh"**.
+- **Action Handlers:**
+  - **Proceed:** Load the draft's `id` into `appId` (saving it to `localStorage`), populate the `form` state with `stepData`, and set `step` to `currentStep`.
+  - **Discard:** Send a `DELETE` request to `/drafts/:id` to permanently remove it from the DB, clear `existingDraft`, generate a new `appId`, and let the user fill out the empty form.
 
-### Deliverables
+## Verification
 
-- [x] PLAN.md created
-- [x] Schema updated (`schema.prisma` + db push)
-- [x] Email templates added (`services/email.ts`)
-- [x] Admin API implemented (`routes/admin/exams.ts`)
-- [x] Student API implemented (`routes/student/exams.ts`)
-- [x] Admin Portal UI (Exams List & Detail View with CSV upload)
-- [x] Student Portal UI (Grouped Results & PDF Download View)
-- [x] Tests passing
-
-### Summary
-
-The student results publication flow is complete. Admins can now manage exams, quickly upload batches of marks via simple CSV files, review them in a grid, and publish them with one click. Upon publishing, automated emails notify the students, who can log into their portals, view beautifully organized semester-wise result cards, and print/download them as PDFs.
+- Test verifying an email with no prior draft (starts fresh).
+- Fill out some fields, go to Step 2, then reload the page (or clear localStorage to simulate device switch).
+- Re-verify the same email. Ensure the "Draft Found" prompt appears.
+- Test "Discard": ensure the DB record is deleted and a clean form is presented.
+- Test "Proceed": ensure the form values are restored and the user jumps to the correct step, ensuring payment works with the old draft ID.

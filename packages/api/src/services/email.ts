@@ -73,19 +73,52 @@ export function applicationConfirmationEmail(name: string, appId: string) {
   };
 }
 
-export function admissionApprovalEmail(name: string) {
+export function admissionApprovalEmail(name: string, rollNumber: string, loginEmail: string, tempPassword: string) {
   const safeName = escapeHtml(name);
+  const safeRoll = escapeHtml(rollNumber);
+  const safeEmail = escapeHtml(loginEmail);
+  const safePass = escapeHtml(tempPassword);
+  const portalUrl = process.env.PORTAL_URL || 'https://portal.wadeh.in';
 
   return {
-    subject: 'Admission Approved — WMCH',
+    subject: 'Admission Approved — Welcome to WMCH!',
     html: `
-      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto;">
+      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
         <h2 style="color: #1A4433;">🎉 Congratulations!</h2>
         <p>Dear ${safeName},</p>
         <p>Your application has been <strong>approved</strong>. Welcome to Wadeh Medical College &amp; Hospital!</p>
-        <p>Login to your student portal at <a href="https://portal.wadeh.in">portal.wadeh.in</a> for next steps.</p>
+
+        <div style="background: #f4f8f5; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #1A4433;">
+          <h3 style="margin: 0 0 12px; color: #1A4433;">Your Details</h3>
+          <table style="border-collapse: collapse; width: 100%;">
+            <tr><td style="padding: 6px 0; color: #666;">Roll Number</td><td style="padding: 6px 0; font-weight: bold;">${safeRoll}</td></tr>
+            <tr><td style="padding: 6px 0; color: #666;">Login Email</td><td style="padding: 6px 0; font-weight: bold;">${safeEmail}</td></tr>
+            <tr><td style="padding: 6px 0; color: #666;">Temporary Password</td><td style="padding: 6px 0;"><code style="background: #e8e8e8; padding: 4px 8px; border-radius: 4px; font-weight: bold;">${safePass}</code></td></tr>
+          </table>
+        </div>
+
+        <p>Please login at <a href="${portalUrl}" style="color: #1A4433; font-weight: bold;">${portalUrl}</a> and change your password immediately.</p>
         <br>
         <p>Best regards,<br>Admissions Team, WMCH</p>
+      </div>
+    `,
+  };
+}
+
+export function admissionRejectionEmail(name: string) {
+  const safeName = escapeHtml(name);
+
+  return {
+    subject: 'Application Update — WMCH',
+    html: `
+      <div style="font-family: 'DM Sans', sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h2 style="color: #1A4433;">Application Update</h2>
+        <p>Dear ${safeName},</p>
+        <p>Thank you for your interest in Wadeh Medical College &amp; Hospital.</p>
+        <p>After careful review, we regret to inform you that we are unable to offer you admission at this time.</p>
+        <p>We encourage you to apply again in future admission cycles.</p>
+        <br>
+        <p>Wishing you the very best,<br>Admissions Team, WMCH</p>
       </div>
     `,
   };
