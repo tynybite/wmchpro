@@ -6,11 +6,14 @@ const redisUrl = process.env.REDIS_URL;
 let redis: Redis | null = null;
 
 if (redisUrl) {
+  const isTls = redisUrl.startsWith('rediss://');
   redis = new Redis(redisUrl, {
     maxRetriesPerRequest: 3,
+    // Accept self-signed certs from Coolify's internal Redis (TLS only)
+    ...(isTls && { tls: { rejectUnauthorized: false } }),
     retryStrategy(times) {
       if (times > 3) return null; // stop retrying
-      return Math.min(times * 100, 3000); // 100ms, 200ms, 300ms... max 3s
+      return Math.min(times * 100, 3000);
     }
   });
 
