@@ -206,7 +206,7 @@ export function Hero({ admissionOpen, admissionYear, admissionDeadline }: HeroPr
                         <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                       </svg>
                     ))}
-                    <span className="ml-1">50+</span>
+                    <span className="ml-1">15+</span>
                   </div>
                   <p className="text-[var(--color-muted)] mt-0.5">High Rated Faculties</p>
                 </div>
@@ -240,13 +240,13 @@ export function Hero({ admissionOpen, admissionYear, admissionDeadline }: HeroPr
                       <motion.div
                         animate={{ rotate: [0, 10, -10, 0] }}
                         transition={{ duration: 4, repeat: Infinity }}
-                        className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--color-primary-600)] via-[var(--color-primary-500)] to-[var(--color-secondary-500)] flex items-center justify-center shadow-lg"
+                        className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-lg p-1"
                       >
-                        <GraduationCap className="h-10 w-10 text-white" />
+                        <img src="/logo.webp" alt="WMCH Logo" className="h-full w-full object-contain" />
                       </motion.div>
                       <div>
                         <h3 className="font-[var(--font-display)] font-black text-2xl text-[var(--color-foreground)]">WMCH</h3>
-                        <p className="text-[var(--color-muted)]">Excellence Since 2010</p>
+                        <p className="text-[var(--color-muted)]">Excellence Since 2024</p>
                       </div>
                     </div>
                     
