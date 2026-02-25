@@ -1,0 +1,44 @@
+name: Deploy API — Production
+
+on:
+  push:
+    branches: [prod]
+    paths:
+      - "packages/api/**"
+      - "packages/data/**"
+      - ".github/workflows/deploy-api-prod.yml"
+
+jobs:
+  pre-flight:
+    name: Pre-flight Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+  deploy-prod:
+    name: Deploy to Production
+    needs: pre-flight
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Trigger Coolify Deploy
+        run: |
+          curl -s -X POST "${{ secrets.COOLIFY_WEBHOOK_API }}" \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            && echo "✅ API prod deploy triggered"
