@@ -31,3 +31,6 @@ packages/api/prisma/*.db
 
 # Uploads (user-uploaded files stored on server)
 uploads/
+
+# Email preview generated files
+packages/api/scripts/email-previews/

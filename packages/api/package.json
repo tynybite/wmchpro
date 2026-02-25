@@ -11,7 +11,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview:emails": "tsx --env-file .env scripts/preview-emails.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
