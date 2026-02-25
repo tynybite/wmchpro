@@ -432,13 +432,18 @@ export function ApplicationWizard() {
       });
       const data = await res.json();
 
-      if (!res.ok || data.error) {
+      if (!res.ok || data.error || !data.success) {
         setCouponMsg({ type: 'error', text: data.error || 'Invalid coupon' });
         return;
       }
 
-      setDiscount(data.discount);
-      setCouponMsg({ type: 'success', text: `Coupon applied! You save ₹${data.discount}` });
+      const { discountType, discountValue } = data.data;
+      const discountAmount = discountType === 'PERCENTAGE'
+        ? Math.floor(applicationFee * (Number(discountValue) / 100))
+        : Number(discountValue);
+
+      setDiscount(discountAmount);
+      setCouponMsg({ type: 'success', text: `Coupon applied! You save ₹${discountAmount}` });
     } catch {
       setCouponMsg({ type: 'error', text: 'Failed to validate coupon' });
     }
