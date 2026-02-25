@@ -128,7 +128,7 @@ applications.post('/send-email-otp', async (c) => {
 
   try {
     const emailContent = applicationOtpEmail(otp);
-    await sendEmail({ to: email, ...emailContent, from: 'admissions@wadeh.in' });
+    await sendEmail({ to: email, ...emailContent, from: 'no-reply@wadeh.in' });
   } catch {
     // Email failed — OTP is printed to terminal
   }
