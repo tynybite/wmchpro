@@ -377,7 +377,10 @@ applications.post('/submit', async (c) => {
   // Send confirmation email
   if (app.applicantEmail && app.applicantName) {
     try {
-      const emailContent = applicationConfirmationEmail(app.applicantName, app.id);
+      const emailContent = applicationConfirmationEmail(app.applicantName, app.id, {
+        paymentId: paymentId ?? undefined,
+        feeAmount,
+      });
       await sendEmail({ to: app.applicantEmail, ...emailContent, from: 'admissions@wadeh.in' });
     } catch (emailErr) {
       console.error('[submit] Email send failed (non-critical):', emailErr);
