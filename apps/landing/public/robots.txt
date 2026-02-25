@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-
-# Block internal/auth pages from indexing
 Disallow: /login
 Disallow: /apply
 Disallow: /change-password

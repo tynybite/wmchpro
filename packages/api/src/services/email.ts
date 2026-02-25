@@ -202,7 +202,7 @@ export function applicationConfirmationEmail(
     <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;text-align:center;">Questions? Email us at admissions@wadeh.in</p>`;
 
   return {
-    subject: '&#10003; Application Received — WMCH Admissions',
+    subject: '✓ Application Received — WMCH Admissions',
     html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
   };
 }
