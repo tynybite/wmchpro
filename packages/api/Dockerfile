@@ -52,8 +52,11 @@ COPY --from=base /app/packages/types/dist/ packages/types/dist/
 COPY --from=base /app/packages/data/package.json packages/data/
 COPY --from=base /app/packages/data/dist/ packages/data/dist/
 
-# Create uploads directory
-RUN mkdir -p packages/api/uploads
+# Create uploads directory at the path the app resolves to (process.cwd() = /app)
+RUN mkdir -p /app/uploads/applications
+
+# Declare as volume so container orchestration knows this path needs persistent storage
+VOLUME ["/app/uploads"]
 
 ENV NODE_ENV=production
 ENV PORT=3000
