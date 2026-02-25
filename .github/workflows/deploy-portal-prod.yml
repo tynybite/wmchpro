@@ -1,11 +1,12 @@
 name: Deploy Portal — Production
 
 on:
-  push:
-    branches: [prod]
-    paths:
-      - "apps/portal/**"
-      - ".github/workflows/deploy-portal-prod.yml"
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Reason for this production deploy"
+        required: true
+        default: "Releasing latest main to production"
 
 jobs:
   pre-flight:
@@ -13,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -37,6 +40,7 @@ jobs:
     steps:
       - name: Trigger Coolify Deploy
         run: |
+          echo "📦 Deploying: ${{ github.event.inputs.reason }}"
           curl -s -X POST "${{ secrets.COOLIFY_WEBHOOK_PORTAL }}" \
             -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}" \
             -H "Content-Type: application/json" \

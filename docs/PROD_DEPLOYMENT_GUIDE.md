@@ -2,108 +2,71 @@
 
 > **Stack:** Turborepo monorepo · Coolify on Hostinger VPS · GitHub Actions CI/CD  
 > **Apps:** `packages/api` · `apps/portal` · `apps/landing`  
-> **Current state:** `dev` environment is live. This guide adds a separate `prod` environment.
+> **Branch strategy:** Single `main` branch — dev deploys automatically, prod deploys manually on demand.
 
 ---
 
-## Architecture Overview
+## How It Works
 
 ```
-GitHub (main branch) ──────────────────── triggers ──→ dev  environment (Coolify)
-GitHub (prod  branch) ─── CI passes ──── triggers ──→ prod environment (Coolify)
+push to main ──────────────────────────────→ dev  (auto, existing behavior)
+
+GitHub Actions UI → Run workflow ──────────→ prod (manual, with approval gate)
 ```
 
-| Branch | Environment | Purpose                           |
-| ------ | ----------- | --------------------------------- |
-| `main` | `dev`       | Staging / testing — current setup |
-| `prod` | `prod`      | Live production traffic           |
+| Action                         | Environment | Trigger              |
+| ------------------------------ | ----------- | -------------------- |
+| Push to `main`                 | `dev`       | Automatic (existing) |
+| Click "Run workflow" in GitHub | `prod`      | Manual + approval    |
+
+You stay on `main`. No extra branches needed.
 
 ---
 
-## Step 1 — Create the `prod` Branch
+## Step 1 — Create Production Apps in Coolify
 
-```bash
-# From your local machine
-git checkout main
-git pull origin main
-git checkout -b prod
-git push origin prod
-```
+You need **separate Coolify services** for production — do NOT reuse your dev apps.
 
-> This is your **protected production branch**. Never force-push to it.
+### In Coolify Dashboard
 
----
+1. Open Coolify (`http://<vps-ip>:8000`)
+2. For each app (API, Portal, Landing), click **New Resource → Application**
+3. Connect the same GitHub repo, same `main` branch
+4. Set **production domains**:
 
-## Step 2 — Create Production Apps in Coolify
+| App     | Dev Domain (existing) | Prod Domain    |
+| ------- | --------------------- | -------------- |
+| API     | `api-dev.wadeh.in`    | `api.wadeh.in` |
+| Portal  | `portal-dev.wadeh.in` | `app.wadeh.in` |
+| Landing | `dev.wadeh.in`        | `wadeh.in`     |
 
-For each of the three apps, you need a **separate Coolify service** pointed at the `prod` branch.
+5. Use the **exact same Build & Start commands** as your dev apps
+6. Set production environment variables (Step 2)
+7. Copy the **Deploy Webhook URL** for each — you'll need these in Step 3
 
-### 2A. In Coolify Dashboard
-
-1. Open your Coolify instance (e.g. `http://<vps-ip>:8000`)
-2. For each app (API, Portal, Landing):
-   - Click **New Resource → Application**
-   - Connect the same GitHub repo
-   - Set **Branch** to `prod`
-   - Set a **production-appropriate domain** (see table below)
-   - Configure **Build Command** and **Start Command** (same as dev)
-   - Set **Environment Variables** from Step 3
-
-### 2B. Recommended Domain Mapping
-
-| App     | Dev Domain            | Prod Domain                         |
-| ------- | --------------------- | ----------------------------------- |
-| API     | `api-dev.wadeh.in`    | `api.wadeh.in`                      |
-| Portal  | `portal-dev.wadeh.in` | `portal.wadeh.in` or `app.wadeh.in` |
-| Landing | `dev.wadeh.in`        | `wadeh.in`                          |
-
-> Update your DNS records accordingly in Hostinger's DNS zone manager.
-
-### 2C. Copy Webhooks
-
-After creating each production app in Coolify, copy its **Deploy Webhook URL** — you'll need these in Step 4.
+> Update DNS records in Hostinger's domain panel to point prod domains to your VPS IP.
 
 ---
 
-## Step 3 — Configure Production Environment Variables
+## Step 2 — Production Environment Variables
 
-> ⚠️ **Never commit production secrets to Git.** Use GitHub Secrets exclusively.
-
-### 3A. Create a `prod` GitHub Environment
-
-1. Go to your GitHub repo → **Settings → Environments**
-2. Click **New environment** → name it `prod`
-3. Add **Environment Protection Rules**:
-   - ✅ Required reviewers (add yourself or a teammate)
-   - ✅ Restrict deployments to `prod` branch only
-
-### 3B. Add GitHub Secrets to the `prod` Environment
-
-| Secret Name               | Value                                 |
-| ------------------------- | ------------------------------------- |
-| `COOLIFY_TOKEN`           | Same Coolify API token as dev         |
-| `COOLIFY_WEBHOOK_API`     | Webhook from Coolify prod API app     |
-| `COOLIFY_WEBHOOK_PORTAL`  | Webhook from Coolify prod Portal app  |
-| `COOLIFY_WEBHOOK_LANDING` | Webhook from Coolify prod Landing app |
-
-### 3C. Production Environment Variables (set in Coolify, not GitHub)
-
-Update these in each Coolify production app's **Environment Variables** tab:
+Set these directly in each Coolify production app's **Environment Variables** tab.  
+**Do NOT copy your dev `.env` — especially secrets and API keys.**
 
 ```env
-# API — Production
-DATABASE_URL="mysql://root:<prod-password>@localhost:3306/wmchpro_prod"
-JWT_SECRET="<strong-random-32-char-secret>"
-JWT_REFRESH_SECRET="<strong-random-32-char-secret>"
+# API
+DATABASE_URL="mysql://wmchpro_prod:<strong-password>@localhost:3306/wmchpro_prod"
+JWT_SECRET="<generate-new-one>"
+JWT_REFRESH_SECRET="<generate-new-one>"
 PORT=3000
 
 # SMTP
 SMTP_HOST="smtp.hostinger.com"
 SMTP_PORT=465
 SMTP_USER="noreply@wadeh.in"
-SMTP_PASS="<production-smtp-password>"
+SMTP_PASS="<your-smtp-password>"
 
-# Razorpay — SWITCH TO LIVE KEYS
+# Razorpay — MUST use LIVE keys for prod
 RAZORPAY_KEY_ID=rzp_live_XXXXXXXXXXXXX
 RAZORPAY_KEY_SECRET=<live-secret>
 PUBLIC_RAZORPAY_KEY_ID=rzp_live_XXXXXXXXXXXXX
@@ -112,7 +75,7 @@ PUBLIC_RAZORPAY_KEY_ID=rzp_live_XXXXXXXXXXXXX
 FAST2SMS_API_KEY="<production-api-key>"
 FAST2SMS_SENDER_ID="WMCHPR"
 
-# URLs — point to production domains
+# URLs — production domains
 NEXT_PUBLIC_API_URL="https://api.wadeh.in"
 PUBLIC_API_URL="https://api.wadeh.in"
 PUBLIC_PORTAL_URL="https://app.wadeh.in"
@@ -122,48 +85,76 @@ PORTAL_URL="https://app.wadeh.in"
 CORS_ORIGINS="https://app.wadeh.in,https://wadeh.in"
 ```
 
-> 🔑 **JWT Secrets:** Generate strong secrets:
->
-> ```bash
-> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-> ```
+**Generate strong JWT secrets:**
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Run twice — one for `JWT_SECRET`, one for `JWT_REFRESH_SECRET`.
 
 ---
 
-## Step 4 — Add Production GitHub Actions Workflows
+## Step 3 — Setup GitHub Environment & Secrets
 
-Three new workflow files have been created alongside this guide. They are located at:
+### 3A. Create a `prod` GitHub Environment
 
-- `.github/workflows/deploy-api-prod.yml`
-- `.github/workflows/deploy-portal-prod.yml`
-- `.github/workflows/deploy-landing-prod.yml`
+1. Go to your GitHub repo → **Settings → Environments → New environment**
+2. Name it `prod`
+3. Add **Environment protection rules**:
+   - ✅ **Required reviewers** — add yourself
+   - ✅ **Deployment branches** — restrict to `main` branch
 
-### What's different from dev workflows
+This creates an **approval gate**: every prod deploy will pause and wait for you to click Approve.
 
-| Feature            | Dev (`main` branch) | Prod (`prod` branch)                  |
-| ------------------ | ------------------- | ------------------------------------- |
-| Trigger branch     | `main`              | `prod`                                |
-| GitHub Environment | `dev`               | `prod` (with protection rules)        |
-| Pre-flight checks  | ❌ None             | ✅ TypeScript + Build check           |
-| Manual approval    | ❌ No               | ✅ Yes (via GitHub Environment rules) |
-| Secrets used       | `dev` env secrets   | `prod` env secrets                    |
+### 3B. Add Secrets to the `prod` Environment
+
+| Secret Name               | Value                                                |
+| ------------------------- | ---------------------------------------------------- |
+| `COOLIFY_TOKEN`           | Your Coolify API token (same as dev)                 |
+| `COOLIFY_WEBHOOK_API`     | Webhook URL of the **production** API app in Coolify |
+| `COOLIFY_WEBHOOK_PORTAL`  | Webhook URL of the **production** Portal app         |
+| `COOLIFY_WEBHOOK_LANDING` | Webhook URL of the **production** Landing app        |
+
+> **Where to find:** Coolify → Your prod app → Settings → Webhooks → Deploy Webhook
 
 ---
 
-## Step 5 — Database: Separate Production Database
+## Step 4 — Add the Workflow Files
 
-> ⚠️ **Critical:** Do NOT share the dev database with production.
+Three new workflow files have been created:
 
-### 5A. Create a new MySQL database on your VPS
+```
+.github/workflows/
+├── deploy-api.yml          ← existing, dev (untouched)
+├── deploy-portal.yml       ← existing, dev (untouched)
+├── deploy-landing.yml      ← existing, dev (untouched)
+├── deploy-api-prod.yml     ← NEW, prod
+├── deploy-portal-prod.yml  ← NEW, prod
+└── deploy-landing-prod.yml ← NEW, prod
+```
+
+Commit and push them to `main`:
+
+```bash
+git add .github/workflows/deploy-*-prod.yml
+git commit -m "ci: add production deployment workflows"
+git push origin main
+```
+
+---
+
+## Step 5 — Setup Production Database
+
+> ⚠️ Never share a database between dev and prod.
 
 ```bash
 # SSH into your VPS
-ssh root@<your-vps-ip>
+ssh root@<vps-ip>
 
 # Enter MySQL
 mysql -u root -p
 
-# Create prod DB and user
 CREATE DATABASE wmchpro_prod CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'wmchpro_prod'@'localhost' IDENTIFIED BY '<strong-password>';
 GRANT ALL PRIVILEGES ON wmchpro_prod.* TO 'wmchpro_prod'@'localhost';
@@ -171,151 +162,119 @@ FLUSH PRIVILEGES;
 EXIT;
 ```
 
-### 5B. Apply Migrations to Production DB
+Then run Prisma migrations on the production DB:
 
 ```bash
-# On VPS, in your production API directory (managed by Coolify)
+# In your Coolify shell or via SSH in the deployed container
 DATABASE_URL="mysql://wmchpro_prod:<password>@localhost:3306/wmchpro_prod" npx prisma migrate deploy
 ```
 
-> Run migrations **before** deploying the first production build.
-
 ---
 
-## Step 6 — First Production Deploy
+## Step 6 — How to Deploy to Production
 
-### Pre-flight checklist (run locally before every prod deploy)
+Once everything above is set up, your new workflow:
+
+### Deploying (replaces your current manual process)
+
+1. Make sure `main` is stable (already tested on dev environment)
+2. Go to **GitHub → Actions tab**
+3. Select `Deploy API — Production` (or Portal, or Landing)
+4. Click **"Run workflow"** → fill in reason → click **Run**
+5. Pre-flight checks (TypeScript + lint) run automatically
+6. **Approval gate appears** — click **Review deployments → Approve**
+7. Coolify deploys the prod app ✅
+
+> Deploy all 3 apps if you've changed shared packages. Deploy only the affected app otherwise.
+
+### Pre-deploy checklist (run locally first)
 
 ```bash
-# 1. TypeScript check (all packages)
-npm run typecheck
+npm run typecheck    # No TypeScript errors
+npm run lint         # No lint issues
+npm run build        # Production build succeeds locally
 
-# 2. Lint
-npm run lint
-
-# 3. Production build test
-npm run build
-
-# 4. Confirm you're using live Razorpay keys (NOT test keys)
-grep -r "rzp_test_" apps/ packages/  # Should return nothing!
+# Confirm no test Razorpay keys in prod code
+grep -r "rzp_test_" apps/ packages/
+# ↑ Should return nothing if using live keys
 ```
 
-### Trigger the deploy
+---
+
+## Step 7 — Post-Deploy Verification
+
+**First 5 minutes (critical):**
 
 ```bash
-# On your local machine
-git checkout prod
-git merge main          # or cherry-pick specific commits
-git push origin prod    # ← This triggers the GitHub Actions prod workflows
+curl https://api.wadeh.in/health      # API is up
 ```
 
-> GitHub will pause at the **Environment Protection Gate** and ask for your approval before triggering Coolify.
+- Open `wadeh.in` → landing page loads
+- Open `app.wadeh.in` → login works
+- Check Coolify logs for all 3 prod apps — look for errors
+
+**Within 15 minutes:**
+
+- Test email sending (trigger a password reset)
+- Test a payment with Razorpay live keys
+- Check for any 500 errors in API logs
 
 ---
 
-## Step 7 — Post-Deploy Verification (Do This Every Time)
+## Step 8 — Rollback
 
-### Immediately after deploy (first 5 minutes)
+If something goes wrong:
+
+### Option A — Coolify (fastest, ~30 seconds)
+
+1. Coolify → affected prod app → **Deployments** tab
+2. Find the last working deployment → click **Redeploy**
+
+### Option B — Git revert
 
 ```bash
-# Health check API
-curl https://api.wadeh.in/health
-
-# Check Coolify logs for all 3 apps — look for errors
-
-# Quick smoke test
-# 1. Open wadeh.in → landing loads
-# 2. Open app.wadeh.in → portal login works
-# 3. Submit a test application (use test mode if needed)
+git revert HEAD
+git push origin main       # Triggers dev auto-deploy
+# Then manually trigger prod workflow for the reverted commit
 ```
 
-### After 15 minutes
-
-- Check application error logs in Coolify
-- Verify email sending works (test password reset or OTP)
-- Confirm Razorpay live payments work with a ₹1 test transaction
-
-### After 1 hour
-
-- Check server memory and CPU in Coolify metrics
-- Review any 4xx/5xx rates in logs
+> **Rule:** Rollback first, debug later. Never leave users on a broken build.
 
 ---
 
-## Step 8 — Rollback Plan
+## Quick Reference
 
-If something goes wrong after a prod deploy:
-
-### Option A: Rollback in Coolify (Fastest)
-
-1. Open Coolify → affected app
-2. Go to **Deployments** tab
-3. Find the last stable deployment
-4. Click **Redeploy** on it
-
-### Option B: Git rollback
-
-```bash
-git checkout prod
-git revert HEAD         # Creates a revert commit
-git push origin prod    # Triggers redeploy automatically
-```
-
-> **Rule:** Rollback FIRST, debug LATER. Never leave users on a broken build.
-
----
-
-## Ongoing Workflow
-
-```
-Daily development
-      │
-      ▼
-feature branches ──→ main (dev) ──→ tested & stable ──→ prod branch ──→ production
-                                          ↑
-                              Merge only when stable on dev
-```
-
-### Release process (recommended)
-
-1. Develop on feature branches
-2. PR → `main` (triggers dev deploy automatically)
-3. Test on dev environment (`api-dev.wadeh.in`, `portal-dev.wadeh.in`)
-4. When stable: `git checkout prod && git merge main && git push origin prod`
-5. Approve the GitHub Environment gate
-6. Monitor production for 15 minutes
-
----
-
-## Quick Reference Card
-
-| Task                | Command / Action                                                           |
+| Task                | What to do                                                                 |
 | ------------------- | -------------------------------------------------------------------------- |
-| Deploy to dev       | Push to `main`                                                             |
-| Deploy to prod      | Push to `prod` → approve GitHub gate                                       |
-| Rollback prod       | Redeploy previous in Coolify                                               |
+| Deploy to **dev**   | Push to `main` (auto, existing)                                            |
+| Deploy to **prod**  | GitHub Actions → Run workflow → Approve                                    |
+| Rollback prod       | Coolify → Deployments → Redeploy previous                                  |
 | Check prod health   | `curl https://api.wadeh.in/health`                                         |
-| View prod logs      | Coolify → App → Logs                                                       |
+| View prod logs      | Coolify → prod app → Logs                                                  |
 | Generate JWT secret | `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| Apply DB migrations | `npx prisma migrate deploy` on VPS                                         |
+| Run DB migrations   | `npx prisma migrate deploy` on VPS                                         |
 
 ---
 
-## Secrets Checklist
+## Pre-Go-Live Checklist
 
-Before going live, confirm these are configured in the `prod` GitHub Environment:
+### GitHub
 
-- [ ] `COOLIFY_TOKEN`
-- [ ] `COOLIFY_WEBHOOK_API` (production app webhook)
-- [ ] `COOLIFY_WEBHOOK_PORTAL` (production app webhook)
-- [ ] `COOLIFY_WEBHOOK_LANDING` (production app webhook)
+- [ ] `prod` environment created with required reviewers
+- [ ] `COOLIFY_TOKEN` secret added to `prod` env
+- [ ] `COOLIFY_WEBHOOK_API` added to `prod` env
+- [ ] `COOLIFY_WEBHOOK_PORTAL` added to `prod` env
+- [ ] `COOLIFY_WEBHOOK_LANDING` added to `prod` env
+- [ ] 3 new workflow files committed to `main`
 
-And these are set in Coolify production apps' env vars:
+### Coolify
 
-- [ ] `DATABASE_URL` → points to `wmchpro_prod` database
-- [ ] `JWT_SECRET` → strong random string (not the dev one!)
-- [ ] `JWT_REFRESH_SECRET` → strong random string
-- [ ] `RAZORPAY_KEY_ID` → `rzp_live_*` (NOT `rzp_test_*`)
-- [ ] `RAZORPAY_KEY_SECRET` → live secret
-- [ ] `CORS_ORIGINS` → production domains only
-- [ ] All `NEXT_PUBLIC_*` / `PUBLIC_*` URLs → production domains
+- [ ] 3 new production applications created (API, Portal, Landing)
+- [ ] Production domains configured (`api.wadeh.in`, `app.wadeh.in`, `wadeh.in`)
+- [ ] All production env vars set (especially Razorpay **live** keys)
+- [ ] SSL/HTTPS enabled for all 3 prod domains
+
+### Database
+
+- [ ] `wmchpro_prod` database created with dedicated user
+- [ ] Prisma migrations deployed to prod DB
