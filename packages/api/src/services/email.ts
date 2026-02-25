@@ -88,6 +88,29 @@ function ctaButton(href: string, text: string) {
 
 // ---- Email Templates -------------------------------------------------------
 
+export function loginOtpEmail(otp: string) {
+  const header = `
+    <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Portal</p>
+    <h1 style="margin:0 0 10px;color:#fff;font-size:26px;font-weight:700;">Login Verification</h1>
+    <p style="margin:0;color:#d4edda;font-size:14px;">Two-factor authentication code.</p>`;
+
+  const body = `
+    <p style="margin:0 0 20px;font-size:14px;color:#6b7280;line-height:1.7;text-align:center;">
+      Use the code below to complete your login to the WMCH Portal.
+    </p>
+    ${card(`
+      <p style="margin:0 0 6px;color:#94a3b8;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;text-align:center;">Your Login Code</p>
+      <p style="margin:0;color:#1a3a2a;font-size:40px;font-weight:900;letter-spacing:10px;font-family:monospace;text-align:center;">${escapeHtml(otp)}</p>
+    `)}
+    <p style="margin:0;font-size:13px;color:#9ca3af;text-align:center;">Expires in <strong>5 minutes</strong>. Do not share this code.</p>
+    <p style="margin:20px 0 0;font-size:12px;color:#dc2626;text-align:center;">&#9888; If you did not attempt to log in, secure your account immediately.</p>`;
+
+  return {
+    subject: 'Your Login Verification Code — WMCH',
+    html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
+  };
+}
+
 export function applicationOtpEmail(otp: string) {
   const header = `
     <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Admissions</p>

@@ -8,7 +8,7 @@ import { Role } from '@prisma/client';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jwt';
 import { requireAuth, getUser } from '../middleware/auth';
 import { verifySync } from 'otplib';
-import { sendEmail } from '../services/email';
+import { sendEmail, loginOtpEmail } from '../services/email';
 import { redis } from '../lib/redis';
 import fs from 'fs';
 import path from 'path';
@@ -199,11 +199,8 @@ auth.post('/login', async (c) => {
     if (user.twoFactorEmailEnabled && otp) {
       console.log(`\n========================================\nLOGIN 2FA OTP for ${user.email}: ${otp}\n========================================\n`);
       try {
-        await sendEmail({
-          to: user.email,
-          subject: 'Your Login Verification Code',
-          html: `<p>Your WMCH Pro login code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
-        });
+        const emailContent = loginOtpEmail(otp);
+        await sendEmail({ to: user.email, ...emailContent });
       } catch {
         // Email send failed — OTP is printed to terminal as fallback
       }
