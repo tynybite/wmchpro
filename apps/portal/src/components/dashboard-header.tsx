@@ -4,6 +4,7 @@ import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
 import { Sun, Moon, User } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { cn } from '@wmchpro/ui';
 
@@ -85,7 +86,7 @@ export function DashboardHeader() {
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-100 dark:bg-primary-900/30 overflow-hidden">
             {userAvatar ? (
-              <img src={userAvatar} alt={userName} className="w-full h-full object-cover" />
+              <Image src={userAvatar} alt={userName} width={32} height={32} className="w-full h-full object-cover" unoptimized />
             ) : userInitials ? (
               <span className="text-xs font-bold text-primary-600 dark:text-primary-400">{userInitials}</span>
             ) : (

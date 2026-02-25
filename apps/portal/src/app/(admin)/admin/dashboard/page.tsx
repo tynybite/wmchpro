@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { api, getServerToken } from '@/lib/api-client';
+import Link from 'next/link';
 import {
   Users, FileText, GraduationCap, Target,
   TrendingUp, CreditCard, ArrowUpRight,
@@ -79,7 +80,7 @@ export default async function AdminDashboard() {
           {userRole === 'MODERATOR' ? 'Admissions Dashboard' : 'Admin Dashboard'}
         </h1>
         <p className="text-muted text-sm mt-1">
-          Welcome back. Here's what's happening today.
+          Welcome back. Here&apos;s what&apos;s happening today.
         </p>
       </div>
 
@@ -153,7 +154,7 @@ export default async function AdminDashboard() {
       <div className="bg-surface rounded-xl border border-border p-6">
         <h2 className="font-display font-semibold text-lg mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <a
+          <Link
             href="/admin/leads"
             className="flex items-center gap-3 p-4 rounded-lg border border-border hover:border-primary-300 hover:bg-primary-50/50 transition-all group"
           >
@@ -163,8 +164,8 @@ export default async function AdminDashboard() {
               <p className="text-xs text-muted">View and manage incoming leads</p>
             </div>
             <ArrowUpRight className="h-4 w-4 ml-auto text-muted group-hover:text-primary-500 transition-colors" />
-          </a>
-          <a
+          </Link>
+          <Link
             href="/admin/applications"
             className="flex items-center gap-3 p-4 rounded-lg border border-border hover:border-primary-300 hover:bg-primary-50/50 transition-all group"
           >
@@ -174,9 +175,9 @@ export default async function AdminDashboard() {
               <p className="text-xs text-muted">Process pending applications</p>
             </div>
             <ArrowUpRight className="h-4 w-4 ml-auto text-muted group-hover:text-primary-500 transition-colors" />
-          </a>
+          </Link>
           {userRole === 'ADMIN' && (
-            <a
+            <Link
               href="/admin/students"
               className="flex items-center gap-3 p-4 rounded-lg border border-border hover:border-primary-300 hover:bg-primary-50/50 transition-all group"
             >
@@ -186,7 +187,7 @@ export default async function AdminDashboard() {
                 <p className="text-xs text-muted">View all enrolled students</p>
               </div>
               <ArrowUpRight className="h-4 w-4 ml-auto text-muted group-hover:text-primary-500 transition-colors" />
-            </a>
+            </Link>
           )}
         </div>
       </div>

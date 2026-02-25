@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import Image from 'next/image';
 import {
   User, Mail, Phone, Shield, Camera,
   Pencil, Save, X, CheckCircle, Loader2, ShieldCheck

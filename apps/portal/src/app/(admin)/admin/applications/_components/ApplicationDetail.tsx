@@ -163,6 +163,7 @@ export default function ApplicationDetail({ application }: { application: Applic
               </div>
             </div>
             <div className="p-4 flex items-center justify-center overflow-auto max-h-[calc(90vh-60px)] bg-gray-50">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={getDocUrl(lightboxDoc)}
                 alt={lightboxDoc.fieldName}
@@ -324,6 +325,7 @@ export default function ApplicationDetail({ application }: { application: Applic
                   >
                     {/* Thumbnail */}
                     <div className="relative h-40 bg-gray-50 flex items-center justify-center overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={getDocUrl(doc)}
                         alt={doc.fieldName}

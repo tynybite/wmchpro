@@ -47,7 +47,7 @@ export function ResultsView({ initialResults }: { initialResults: ExamResult[] }
              <FileText className="w-8 h-8 text-muted" />
          </div>
          <h2 className="text-xl font-semibold mb-2">No Results Found</h2>
-         <p className="text-muted text-sm max-w-sm">We couldn't find any published results for your account yet. You will be notified when your marks are available.</p>
+         <p className="text-muted text-sm max-w-sm">We couldn&apos;t find any published results for your account yet. You will be notified when your marks are available.</p>
       </div>
     );
   }
