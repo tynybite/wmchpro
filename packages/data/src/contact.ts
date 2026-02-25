@@ -34,7 +34,7 @@ export const branding = {
   name: "Wadeh Medical College & Hospital",
   shortName: "WMCH",
   tagline: "Revive, Restore, Renew.",
-  logo: "/logo.png",
+  logo: "/logo.webp",
   accreditations: ["UGC-entitled", "NAAC A+", "AICTE"],
   admissionOpen: true,
   admissionYear: 2026,

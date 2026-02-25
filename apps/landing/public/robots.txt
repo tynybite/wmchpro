@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Block internal/auth pages from indexing
+Disallow: /login
+Disallow: /apply
+Disallow: /change-password
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /setup-2fa
+
+Sitemap: https://wadeh.in/sitemap-index.xml

@@ -34,11 +34,18 @@ const currentPath = Astro.url.pathname;
       class="flex items-center gap-3 group"
       aria-label={branding.name}
     >
-      <img
-        src={branding.logo}
-        alt={branding.name}
-        class="h-10 w-auto group-hover:scale-105 transition-transform"
-      />
+      <picture>
+        <source srcset="/logo.webp" type="image/webp" />
+        <img
+          src="/logo.png"
+          alt={branding.name}
+          width="160"
+          height="160"
+          class="h-10 w-auto group-hover:scale-105 transition-transform"
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
       <div class="hidden sm:block">
         <div
           class="font-[var(--font-display)] font-bold text-[var(--color-foreground)] text-sm leading-tight"
