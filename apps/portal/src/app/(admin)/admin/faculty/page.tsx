@@ -1,68 +1,37 @@
-"use client";
+import { api, getServerToken } from "@/lib/api-client";
+import { FacultyManager } from "./_components/FacultyManager";
+import { Metadata } from "next";
 
-import { useState } from 'react';
-import { Button } from '@wmchpro/ui';
-import AdminDataTable from '@/components/admin/AdminDataTable';
-import DataForm, { FormField } from '@/components/admin/DataForm';
+export const metadata: Metadata = {
+  title: "Faculty | WMCH Pro Admin",
+  description: "Manage teaching staff, assignments, and timetables",
+};
 
-export default function FacultyPage() {
-  const [isAdding, setIsAdding] = useState(false);
+export default async function FacultyPage(props: { searchParams: Promise<{ page?: string; search?: string }> }) {
+  const token = await getServerToken();
+  const searchParams = await props.searchParams;
+  const page = searchParams.page ? parseInt(searchParams.page) : 1;
+  const search = searchParams.search || "";
 
-  const columns = [
-    { key: 'fullName', label: 'Name', sortable: true, render: (row: any) => row.profile?.fullName || '—' },
-    { key: 'email', label: 'Email', render: (row: any) => row.profile?.user?.email || '—' },
-    { key: 'department', label: 'Department', sortable: true },
-    { key: 'designation', label: 'Designation', sortable: true },
-    { key: 'phone', label: 'Phone', render: (row: any) => row.profile?.phone || '—' },
-  ];
+  const res = await api.getPaginated<any>(
+    `/admin/faculty?page=${page}&limit=50${search ? `&search=${encodeURIComponent(search)}` : ''}`,
+    { token }
+  );
 
-  const formFields: FormField[] = [
-    { name: 'fullName', label: 'Full Name', type: 'text', required: true },
-    { name: 'email', label: 'Email', type: 'email', required: true },
-    { name: 'password', label: 'Initial Password', type: 'password', required: true },
-    { name: 'phone', label: 'Phone Number', type: 'text' },
-    { name: 'department', label: 'Department', type: 'text', required: true },
-    { name: 'designation', label: 'Designation', type: 'text', required: true },
-    { name: 'bio', label: 'Biography', type: 'textarea' },
-  ];
+  const initialFaculty = res.success && res.data ? res.data : [];
+  const initialTotalCount = res.success && res.pagination?.total ? res.pagination.total : 0;
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-foreground mb-2">Faculty</h1>
-          <p className="text-muted text-sm">Manage teaching staff.</p>
-        </div>
-        {!isAdding && (
-          <Button onClick={() => setIsAdding(true)}>
-            Add Faculty
-          </Button>
-        )}
+    <div className="flex-1 w-full space-y-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-display font-bold text-foreground">Faculty</h1>
+        <p className="text-muted text-sm mt-2">Manage teaching staff, subject assignments, and schedules.</p>
       </div>
 
-      {isAdding ? (
-        <DataForm
-          title="Add New Faculty Member"
-          endpoint="/admin/faculty"
-          fields={formFields}
-          onCancel={() => setIsAdding(false)}
-          onSuccess={() => {
-            setIsAdding(false);
-            // Optionally could trigger a re-fetch, but forcing a mount achieves similar here if needed
-            // For now, window reload is a quick Admin pattern 
-            window.location.reload();
-          }}
-          submitLabel="Create Faculty"
-        />
-      ) : (
-        <AdminDataTable
-          title="Faculty Members"
-          endpoint="/admin/faculty"
-          columns={columns}
-          searchFields={['department', 'designation', 'fullName']}
-          searchPlaceholder="Search faculty..."
-        />
-      )}
+      <FacultyManager
+        initialFaculty={initialFaculty}
+        initialTotalCount={initialTotalCount}
+      />
     </div>
   );
 }

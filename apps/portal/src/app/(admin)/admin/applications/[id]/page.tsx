@@ -11,7 +11,10 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
 export default async function ApplicationPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const token = await getServerToken();
-  const result = await api.get<Application>(`/applications/${params.id}`, { token });
+  const result = await api.get<Application>(`/applications/${params.id}`, { 
+    token, 
+    cache: 'no-store' 
+  });
   const application = result.data;
 
   if (!application) return notFound();

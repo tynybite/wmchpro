@@ -349,6 +349,47 @@ export function adminWelcomeEmail(name: string, tempPassword: string) {
   };
 }
 
+export function facultyWelcomeEmail(name: string, facultyId: string, email: string, tempPassword: string, department: string) {
+  const safeName     = escapeHtml(name);
+  const safeFid      = escapeHtml(facultyId);
+  const safeEmail    = escapeHtml(email);
+  const safePassword = escapeHtml(tempPassword);
+  const safeDept     = escapeHtml(department);
+  const loginUrl     = 'https://wadeh.in/login';
+
+  const header = `
+    <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Faculty</p>
+    <div style="font-size:44px;margin:0 0 10px;">&#128218;</div>
+    <h1 style="margin:0 0 8px;color:#fff;font-size:26px;font-weight:700;">Welcome to WMCH!</h1>
+    <p style="margin:0;color:#d4edda;font-size:14px;">Your faculty account has been created.</p>`;
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:16px;color:#111827;">Dear <strong>${safeName}</strong>,</p>
+    <p style="margin:0 0 20px;font-size:14px;color:#6b7280;line-height:1.7;">
+      Welcome to the faculty team at <strong>Wadeh Medical College &amp; Hospital</strong>!
+      Your account is ready. Please use the credentials below to access the portal.
+    </p>
+    ${card(`
+      <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:#1a3a2a;">Your Details</p>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${row('Faculty ID', `<code style="background:#e5e7eb;padding:3px 8px;border-radius:5px;font-family:monospace;font-size:14px;font-weight:700;letter-spacing:1px;">${safeFid}</code>`)}
+        ${row('Department', safeDept)}
+        ${row('Login Email', safeEmail)}
+        ${row('Temporary Password', `<code style="background:#e5e7eb;padding:3px 8px;border-radius:5px;font-family:monospace;font-size:13px;">${safePassword}</code>`)}
+      </table>
+    `)}
+    <p style="margin:0;font-size:13px;color:#dc2626;text-align:center;">&#9888;&nbsp; Please change your password immediately after first login.</p>
+    ${ctaButton(loginUrl, 'Login to Portal &rarr;')}
+    <p style="margin:12px 0 0;font-size:12px;color:#9ca3af;text-align:center;">
+      Login at <a href="${loginUrl}" style="color:#2d6a4f;">${loginUrl}</a>
+    </p>`;
+
+  return {
+    subject: `Welcome to WMCH — Faculty ID: ${safeFid}`,
+    html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
+  };
+}
+
 export function passwordResetEmail(name: string, tempPassword: string) {
   const safeName     = escapeHtml(name);
   const safePassword = escapeHtml(tempPassword);

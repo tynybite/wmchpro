@@ -29,6 +29,8 @@ export default function ApplicationDetail({ application }: { application: Applic
   const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [lightboxDoc, setLightboxDoc] = useState<DocRecord | null>(null);
   const [confirmAction, setConfirmAction] = useState<'approve' | 'reject' | null>(null);
+  const [approvalPreview, setApprovalPreview] = useState<{ rollNumber: string; batchName: string; programName: string } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   // Read documents from application.documents (JSON array from upload endpoint)
   const documents: DocRecord[] = Array.isArray((application as any).documents)
@@ -62,8 +64,25 @@ export default function ApplicationDetail({ application }: { application: Applic
     printWindow.document.close();
   };
 
-  const handleActionClick = (action: 'approve' | 'reject') => {
+  const handleActionClick = async (action: 'approve' | 'reject') => {
+    setApprovalPreview(null);
     setConfirmAction(action);
+
+    if (action === 'approve') {
+      setPreviewLoading(true);
+      try {
+        const res = await clientApi.get<{ rollNumber: string; batchName: string; programName: string }>(
+          `/applications/${application.id}/preview-approval`
+        );
+        if (res.success && res.data) {
+          setApprovalPreview(res.data);
+        }
+      } catch {
+        // Preview failed — non-critical, modal still works
+      } finally {
+        setPreviewLoading(false);
+      }
+    }
   };
 
   const executeAction = async () => {
@@ -177,7 +196,14 @@ export default function ApplicationDetail({ application }: { application: Applic
       {/* Header */}
       <div className="bg-surface shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-xl font-bold text-foreground">{application.applicantName || 'Unknown Applicant'}</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            {application.applicantName || 'Unknown Applicant'}
+            {application.program && (
+              <span className="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-200 align-middle">
+                {application.program.name} ({application.program.shortName})
+              </span>
+            )}
+          </h2>
           <p className="text-sm text-muted mt-1">
             {application.applicantEmail} • {application.applicantPhone}
           </p>
@@ -405,7 +431,7 @@ export default function ApplicationDetail({ application }: { application: Applic
             <div className="space-y-3">
               <button
                 onClick={() => handleActionClick('approve')}
-                disabled={isProcessing || application.status.toUpperCase() === 'APPROVED'}
+                disabled={isProcessing || ['APPROVED', 'REJECTED'].includes(application.status.toUpperCase())}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <CheckCircle className="w-4 h-4" />
@@ -413,7 +439,7 @@ export default function ApplicationDetail({ application }: { application: Applic
               </button>
               <button
                 onClick={() => handleActionClick('reject')}
-                disabled={isProcessing || application.status.toUpperCase() === 'REJECTED'}
+                disabled={isProcessing || ['APPROVED', 'REJECTED'].includes(application.status.toUpperCase())}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <XCircle className="w-4 h-4" />
@@ -515,9 +541,28 @@ export default function ApplicationDetail({ application }: { application: Applic
                   </p>
                 </div>
               </div>
-              <div className="bg-gray-50 rounded-xl p-4 border border-border mt-6">
+              <div className="bg-gray-50 rounded-xl p-4 border border-border mt-6 space-y-2">
                 <p className="text-sm text-foreground font-medium">Applicant: {application.applicantName}</p>
-                <p className="text-xs text-muted mt-1 mt-0">ID: {application.id}</p>
+                {confirmAction === 'approve' && (
+                  previewLoading ? (
+                    <p className="text-xs text-muted animate-pulse">Loading enrollment preview…</p>
+                  ) : approvalPreview ? (
+                    <div className="mt-2 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted w-20 shrink-0">Roll No.</span>
+                        <span className="text-sm font-mono font-semibold text-foreground">{approvalPreview.rollNumber}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted w-20 shrink-0">Batch</span>
+                        <span className="text-sm font-semibold text-foreground">{approvalPreview.batchName}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted w-20 shrink-0">Program</span>
+                        <span className="text-sm text-foreground">{approvalPreview.programName}</span>
+                      </div>
+                    </div>
+                  ) : null
+                )}
               </div>
             </div>
             

@@ -353,6 +353,7 @@ applications.post('/submit', async (c) => {
     }
   }
 
+  // Update application status
   const app = await db.application.update({
     where: { id },
     data: {
@@ -362,6 +363,25 @@ applications.post('/submit', async (c) => {
       couponCode: couponCode || null,
     },
   });
+
+  // Create a Payment record so it shows up in the admin payments list
+  if (paymentId) {
+    try {
+      await db.payment.create({
+        data: {
+          applicationId: id,
+          amount: feeAmount,
+          status: 'SUCCESS',
+          paymentMethod: 'razorpay',
+          razorpayPaymentId: paymentId,
+          // Since application payments are made directly without an order, we use a prefixed paymentId to satisfy the required field
+          razorpayOrderId: `direct_${paymentId}`,
+        }
+      });
+    } catch (err) {
+      console.error('[submit] Failed to create payment record:', err);
+    }
+  }
 
   // Send confirmation email
   if (app.applicantEmail && app.applicantName) {
@@ -441,7 +461,100 @@ applications.get('/:id', requireAuth, requirePermission('applications:read'), as
     return c.json({ success: false, error: 'Application not found' }, 404);
   }
 
-  return c.json({ success: true, data: app });
+  let program = undefined;
+  
+  if (app.programId) {
+    program = await db.program.findUnique({
+      where: { id: app.programId },
+    });
+  } else {
+    // Fallback: check stepData for program shortName
+    const stepData = (app.stepData as Record<string, any>) || {};
+    const programShortName = stepData.education?.program || stepData.programChoice?.program;
+    
+    if (programShortName) {
+      // Normalize: stepData has 'cems', DB has 'C.E.M.S.' — strip dots and compare lowercase
+      const normalized = programShortName.toLowerCase().replace(/[^a-z]/g, '');
+      const allPrograms = await db.program.findMany();
+      const foundProgram = allPrograms.find(p => 
+        p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+      );
+      if (foundProgram) {
+        program = foundProgram;
+        app.programId = foundProgram.id;
+      }
+    }
+  }
+
+  return c.json({ success: true, data: { ...app, program } });
+});
+
+// ---- Admin: Preview approval info (roll number & batch) ----
+const PREVIEW_PROGRAM_CODES: Record<string, string> = {
+  'cems': '1', 'dems': '2', 'bems': '3', 'md': '4', 'phd': '5'
+};
+
+applications.get('/:id/preview-approval', requireAuth, requirePermission('applications:approve'), async (c) => {
+  const id = c.req.param('id');
+  const application = await db.application.findUnique({ where: { id } });
+
+  if (!application) {
+    return c.json({ success: false, error: 'Application not found' }, 404);
+  }
+
+  // Resolve program
+  let programName = 'Unknown Program';
+  let programShortClean = 'BEMS';
+
+  const resolveProgram = async () => {
+    if (application.programId) {
+      const program = await db.program.findUnique({ where: { id: application.programId } });
+      if (program) {
+        programName = program.name;
+        programShortClean = program.shortName.replace(/\./g, '').toUpperCase();
+      }
+      return;
+    }
+    // Fallback to stepData
+    const stepData = (application.stepData as Record<string, any>) || {};
+    const shortName = stepData.education?.program || stepData.programChoice?.program;
+    if (shortName) {
+      const normalized = shortName.toLowerCase().replace(/[^a-z]/g, '');
+      const allPrograms = await db.program.findMany();
+      const found = allPrograms.find(p => 
+        p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+      );
+      if (found) {
+        programName = found.name;
+        programShortClean = found.shortName.replace(/\./g, '').toUpperCase();
+      }
+    }
+  };
+  await resolveProgram();
+
+  // Build expected batch name
+  const yearPrefix = new Date().getFullYear().toString().slice(-2);
+  const batchName = `${yearPrefix}${programShortClean}`;
+
+  // Preview roll number (peek at current counter without incrementing)
+  const pCode = PREVIEW_PROGRAM_CODES[programShortClean.toLowerCase()] || '9';
+  const sequenceName = `ROLL_${yearPrefix}_${pCode}`;
+  const sequence = await db.sequence.findUnique({ where: { name: sequenceName } });
+  const nextValue = (sequence?.value ?? 0) + 1;
+  const counterStr = nextValue.toString().padStart(3, '0');
+
+  const collegeNameSetting = await db.appSetting.findUnique({ where: { key: 'college_short_name' } });
+  const collegeStr = (collegeNameSetting?.value as string) || 'WMCH';
+  const rollNumberPreview = `${yearPrefix}${collegeStr}${pCode}${counterStr}`;
+
+  return c.json({
+    success: true,
+    data: {
+      rollNumber: rollNumberPreview,
+      batchName,
+      programName,
+    },
+  });
 });
 
 // ---- Admin: Approve application (full enrollment) ----
@@ -493,42 +606,74 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
         },
       });
 
-      // 4. Create Profile
+      // 4. Create Profile — use passport photo as avatar
+      const docs = Array.isArray(application.documents) ? (application.documents as any[]) : [];
+      const passportDoc = docs.find((d: any) => 
+        d.fieldName === 'passport_size_photo' || d.fieldName === 'photo'
+      );
+      const avatarUrl = passportDoc?.url || null;
+
       const profile = await tx.profile.create({
         data: {
           userId: user.id,
           fullName,
           phone,
+          avatarUrl,
         },
       });
 
-      // 5. Find or create Batch
+      // 5. Find or create Batch by naming convention (e.g. "26BEMS")
       let batchId: string | null = null;
       let programShortName = 'BEMS'; // default
 
-      if (application.programId) {
-        const program = await tx.program.findUnique({ where: { id: application.programId } });
+      // Resolve program via ID or stepData fallback
+      let resolvedProgramId = application.programId;
+      if (!resolvedProgramId) {
+        // Fallback to stepData if programId is historically null
+        const sData = (application.stepData as Record<string, any>) || {};
+        const shortName = sData.education?.program || sData.programChoice?.program;
+        if (shortName) {
+          // Normalize: stepData has 'cems', DB has 'C.E.M.S.' — strip dots and compare lowercase
+          const normalized = shortName.toLowerCase().replace(/[^a-z]/g, '');
+          const allPrograms = await tx.program.findMany();
+          const found = allPrograms.find(p => 
+            p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+          );
+          if (found) resolvedProgramId = found.id;
+        }
+      }
+
+      if (resolvedProgramId) {
+        const program = await tx.program.findUnique({ where: { id: resolvedProgramId } });
         if (program) {
-          programShortName = program.shortName;
+          // Use normalized shortName for batch naming (e.g. "BEMS" not "B.E.M.S.")
+          programShortName = program.shortName.replace(/\./g, '').toUpperCase();
         }
 
-        // Find latest batch for this program
+        // Construct expected batch name: 2-digit year + program shortName (e.g. "26BEMS")
+        const yearPrefix = new Date().getFullYear().toString().slice(-2);
+        const expectedBatchName = `${yearPrefix}${programShortName}`;
+
+        // Try to find batch matching the naming convention
         const existingBatch = await tx.batch.findFirst({
-          where: { programId: application.programId },
-          orderBy: { startDate: 'desc' },
+          where: { programId: resolvedProgramId, name: expectedBatchName },
         });
 
         if (existingBatch) {
           batchId = existingBatch.id;
         } else {
-          // Create a default batch
+          // Auto-create batch with the correct naming convention
           const currentYear = new Date().getFullYear();
+          const durationMonths = program?.durationMonths || 48;
+          const endDate = new Date(`${currentYear}-08-01`);
+          endDate.setMonth(endDate.getMonth() + durationMonths);
+
           const newBatch = await tx.batch.create({
             data: {
-              programId: application.programId,
-              name: `${currentYear}-${currentYear + 1} Batch`,
+              programId: resolvedProgramId,
+              name: expectedBatchName,
               startDate: new Date(`${currentYear}-08-01`),
-              endDate: new Date(`${currentYear + 4}-07-31`),
+              endDate,
             },
           });
           batchId = newBatch.id;

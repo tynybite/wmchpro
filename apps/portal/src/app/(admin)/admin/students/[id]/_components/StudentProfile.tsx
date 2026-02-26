@@ -90,7 +90,7 @@ export function StudentProfile({ initialStudent }: Props) {
                <div className="space-y-3">
                   <div className="flex items-center gap-3 text-sm text-foreground">
                      <Mail className="w-4 h-4 text-muted" />
-                     <span className="truncate">{student.user?.email || "No email linked"}</span>
+                     <span className="truncate">{student.profile.user?.email || "No email linked"}</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-foreground">
                      <Phone className="w-4 h-4 text-muted" />
@@ -171,19 +171,105 @@ export function StudentProfile({ initialStudent }: Props) {
          <div className="flex-1 p-6 overflow-y-auto bg-surface-2/30">
             {activeTab === "overview" && (
                <div className="max-w-3xl space-y-6">
-                  <h3 className="text-lg font-semibold text-foreground">Student Profile Timeline</h3>
-                  <div className="space-y-4">
-                     {/* Mock timeline for now */}
-                     <div className="flex gap-4">
-                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                        </div>
-                        <div>
-                           <p className="font-medium text-foreground">Admission Confirmed</p>
-                           <p className="text-sm text-muted">Student was enrolled into {student.batch?.name} program.</p>
-                           <p className="text-xs text-muted mt-1">{new Date(student.admissionDate).toLocaleDateString()}</p>
-                        </div>
-                     </div>
+                  {/* Personal Details from Application */}
+                  {(() => {
+                    const appData = (student.application?.stepData as Record<string, any>) || {};
+                    const personal = appData.personalInfo || {};
+                    const education = appData.education || {};
+                    const hasPersonal = personal.fullName || personal.dob || personal.fatherName;
+                    const hasEducation = education.qualification || education.board;
+
+                    return (
+                      <>
+                        {hasPersonal && (
+                          <div className="bg-surface rounded-xl border border-border p-5">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 border-b border-border pb-2">Personal Details</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {personal.dob && (
+                                <div>
+                                  <p className="text-xs text-muted">Date of Birth</p>
+                                  <p className="text-sm font-medium text-foreground">{new Date(personal.dob).toLocaleDateString('en-IN', { dateStyle: 'long' })}</p>
+                                </div>
+                              )}
+                              {personal.gender && (
+                                <div>
+                                  <p className="text-xs text-muted">Gender</p>
+                                  <p className="text-sm font-medium text-foreground capitalize">{personal.gender}</p>
+                                </div>
+                              )}
+                              {personal.fatherName && (
+                                <div>
+                                  <p className="text-xs text-muted">Father&apos;s Name</p>
+                                  <p className="text-sm font-medium text-foreground">{personal.fatherName}</p>
+                                </div>
+                              )}
+                              {personal.phone && (
+                                <div>
+                                  <p className="text-xs text-muted">Phone</p>
+                                  <p className="text-sm font-medium text-foreground">{personal.phone}</p>
+                                </div>
+                              )}
+                              {personal.address && (
+                                <div className="sm:col-span-2">
+                                  <p className="text-xs text-muted">Address</p>
+                                  <p className="text-sm font-medium text-foreground">
+                                    {personal.address}{personal.city ? `, ${personal.city}` : ''}{personal.state ? `, ${personal.state}` : ''}{personal.pincode ? ` — ${personal.pincode}` : ''}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {hasEducation && (
+                          <div className="bg-surface rounded-xl border border-border p-5">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 border-b border-border pb-2">Previous Education</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {education.qualification && (
+                                <div>
+                                  <p className="text-xs text-muted">Qualification</p>
+                                  <p className="text-sm font-medium text-foreground">{education.qualification}</p>
+                                </div>
+                              )}
+                              {education.board && (
+                                <div>
+                                  <p className="text-xs text-muted">Board / University</p>
+                                  <p className="text-sm font-medium text-foreground">{education.board}</p>
+                                </div>
+                              )}
+                              {education.passingYear && (
+                                <div>
+                                  <p className="text-xs text-muted">Year of Passing</p>
+                                  <p className="text-sm font-medium text-foreground">{education.passingYear}</p>
+                                </div>
+                              )}
+                              {education.percentage && (
+                                <div>
+                                  <p className="text-xs text-muted">Percentage / CGPA</p>
+                                  <p className="text-sm font-medium text-foreground">{education.percentage}</p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+
+                  {/* Enrollment Timeline */}
+                  <div className="bg-surface rounded-xl border border-border p-5">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 border-b border-border pb-2">Enrollment</h3>
+                    <div className="flex gap-4">
+                      <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">Admission Confirmed</p>
+                        <p className="text-sm text-muted">Enrolled into {student.batch?.name} • {student.batch?.program?.name}</p>
+                        <p className="text-sm text-muted">Roll Number: <span className="font-mono font-semibold text-foreground">{student.rollNumber || 'N/A'}</span></p>
+                        <p className="text-xs text-muted mt-1">{new Date(student.admissionDate).toLocaleDateString('en-IN', { dateStyle: 'long' })}</p>
+                      </div>
+                    </div>
                   </div>
                </div>
             )}

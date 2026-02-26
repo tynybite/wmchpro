@@ -52,8 +52,9 @@ adminStudents.get('/:id', async (c) => {
   const student = await db.student.findUnique({
     where: { id: c.req.param('id') },
     include: {
-      profile: true,
+      profile: { include: { user: { select: { email: true } } } },
       batch: { include: { program: true } },
+      application: { select: { stepData: true, documents: true } },
       attendance: { take: 30, orderBy: { date: 'desc' } },
       feeLedger: { include: { feeStructure: true } },
       examResults: { include: { exam: { include: { subject: true } } } },

@@ -305,15 +305,23 @@ model Student {
 // ============================================================
 
 model Faculty {
-  id             String   @id @default(cuid())
-  profileId      String   @unique
+  id             String    @id @default(cuid())
+  facultyId      String?   @unique
+  profileId      String    @unique
   department     String
   designation    String
-  qualifications Json     @default("[]")
-  bio            String?  @db.Text
-  slug           String   @unique
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
+  qualifications Json      @default("[]")
+  bio            String?   @db.Text
+  slug           String    @unique
+  isActive       Boolean   @default(true)
+  dateOfBirth    DateTime? @db.Date
+  gender         String?
+  bloodGroup     String?
+  joiningDate    DateTime? @db.Date
+  specialization String?
+  experience     String?
+  documents      Json      @default("[]")
+  createdAt      DateTime  @default(now())
 
   profile         Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
   facultySubjects FacultySubject[]
