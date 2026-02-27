@@ -2,7 +2,7 @@
 
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { Sun, Moon, User } from 'lucide-react';
+import { Sun, Moon, User, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -66,8 +66,27 @@ export function DashboardHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-surface/80 px-6 backdrop-blur lg:px-8 transition-colors">
-      <div className="flex items-center gap-4 hidden lg:flex">
-        {/* Placeholder for left content if needed */}
+      <div className="flex items-center gap-2 hidden lg:flex">
+        <nav className="flex items-center text-sm font-medium text-muted">
+          {segments.map((segment, index) => {
+            const isLast = index === segments.length - 1;
+            const title = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+            const href = '/' + segments.slice(0, index + 1).join('/');
+
+            return (
+              <div key={href} className="flex items-center">
+                {index > 0 && <ChevronRight className="h-4 w-4 mx-1.5 opacity-50" />}
+                {isLast ? (
+                  <span className="text-foreground">{title}</span>
+                ) : (
+                  <Link href={href} className="hover:text-foreground transition-colors">
+                    {title}
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </nav>
       </div>
       
       {/* Mobile placeholder to push right content correctly */}

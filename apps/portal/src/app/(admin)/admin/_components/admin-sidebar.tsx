@@ -77,6 +77,7 @@ export default function AdminSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userRole, setUserRole] = useState<string>('ADMIN');
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
+  const [tagline, setTagline] = useState<string>('');
 
   const toggleSubmenu = (label: string) => {
     setExpandedMenus((prev) => {
@@ -94,6 +95,16 @@ export default function AdminSidebar() {
         setUserRole(payload.role);
       } catch { /* ignore */ }
     }
+
+    // Fetch tagline from global settings
+    fetch('/api/v1/public/settings')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && data.data.tagline) {
+          setTagline(data.data.tagline);
+        }
+      })
+      .catch(() => { /* ignore */ });
   }, []);
 
   // Filter nav items based on role permissions
@@ -121,14 +132,19 @@ export default function AdminSidebar() {
   const sidebarContent = (
     <>
       {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-border">
-        <div className="w-10 h-10 shrink-0 flex items-center justify-center">
-          <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
+      <div className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-border">
+        <div className="w-8 h-8 shrink-0 flex items-center justify-center">
+          <Image src="/logo.png" alt="Logo" width={32} height={32} className="object-contain" />
         </div>
         {!collapsed && (
-          <div className="overflow-hidden">
-            <p className="font-display font-bold text-sm text-foreground truncate">WMCH Pro</p>
-            <p className="text-xs text-muted capitalize">{userRole.toLowerCase()} panel</p>
+          <div className="overflow-hidden flex flex-col justify-center">
+            <p className="font-display font-bold text-sm text-foreground truncate">WMCH</p>
+            <p 
+              className="text-[10px] text-muted capitalize leading-tight truncate pr-2" 
+              title={tagline || `${userRole.toLowerCase()} Panel`}
+            >
+              {tagline || `${userRole.toLowerCase()} Panel`}
+            </p>
           </div>
         )}
       </div>

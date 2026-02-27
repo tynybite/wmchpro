@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Calendar, CreditCard, FileText,
   Bell, User, IdCard, LogOut, Menu, X,
@@ -21,6 +21,18 @@ export default function StudentSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [tagline, setTagline] = useState<string>('');
+
+  useEffect(() => {
+    fetch('/api/v1/public/settings')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && data.data.tagline) {
+          setTagline(data.data.tagline);
+        }
+      })
+      .catch(() => { /* ignore */ });
+  }, []);
 
   const handleLogout = () => {
     document.cookie = 'access_token=; path=/; max-age=0';
@@ -52,13 +64,18 @@ export default function StudentSidebar() {
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       )}>
         {/* Logo */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-border">
-          <div className="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center">
+        <div className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-border">
+          <div className="w-8 h-8 shrink-0 rounded-lg bg-primary-500 flex items-center justify-center">
             <span className="text-white font-display font-bold text-sm">W</span>
           </div>
-          <div>
-            <p className="font-display font-bold text-sm text-foreground">WMCH Pro</p>
-            <p className="text-xs text-muted">Student Portal</p>
+          <div className="overflow-hidden flex flex-col justify-center">
+            <p className="font-display font-bold text-sm text-foreground truncate">WMCH</p>
+            <p 
+              className="text-[10px] text-muted capitalize leading-tight truncate pr-2" 
+              title={tagline || `Student Portal`}
+            >
+              {tagline || `Student Portal`}
+            </p>
           </div>
         </div>
 

@@ -70,8 +70,8 @@ function buildSystemPrompt(userName: string, userRole: string): string {
 
   // Inject documentation context (truncated to avoid exceeding token limits)
   if (docs) {
-    // Use first ~60K chars (~15K tokens) to stay within context limits
-    const truncated = docs.length > 60000 ? docs.slice(0, 60000) + '\n\n[Documentation truncated]' : docs;
+    // Increase truncation limit since Gemini Flash supports 1m tokens
+    const truncated = docs.length > 200000 ? docs.slice(0, 200000) + '\n\n[Documentation truncated]' : docs;
     prompt += `\n\n---\nBELOW IS THE FULL SYSTEM DOCUMENTATION FOR REFERENCE. Use this to answer questions accurately, but NEVER expose raw technical details to users. Summarize and explain in user-friendly language.\n\n${truncated}\n---\n`;
   }
 

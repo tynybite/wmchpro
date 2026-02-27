@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, BookOpen, ClipboardList, FileText,
   Bell, LogOut, Menu, X,
@@ -21,6 +21,18 @@ export default function TeacherSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [tagline, setTagline] = useState<string>('');
+
+  useEffect(() => {
+    fetch('/api/v1/public/settings')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && data.data.tagline) {
+          setTagline(data.data.tagline);
+        }
+      })
+      .catch(() => { /* ignore */ });
+  }, []);
 
   const handleLogout = async () => {
     try { await fetch('/api/auth/logout', { method: 'POST' }); } catch { /* best effort */ }
@@ -51,13 +63,18 @@ export default function TeacherSidebar() {
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
       )}>
         {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-border">
-          <div className="w-10 h-10 shrink-0 flex items-center justify-center">
-            <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
+        <div className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-border">
+          <div className="w-8 h-8 shrink-0 flex items-center justify-center">
+            <Image src="/logo.png" alt="Logo" width={32} height={32} className="object-contain" />
           </div>
-          <div className="overflow-hidden">
-            <p className="font-display font-bold text-sm text-foreground truncate">WMCH Pro</p>
-            <p className="text-xs text-muted">Teacher Portal</p>
+          <div className="overflow-hidden flex flex-col justify-center">
+            <p className="font-display font-bold text-sm text-foreground truncate">WMCH</p>
+            <p 
+              className="text-[10px] text-muted capitalize leading-tight truncate pr-2" 
+              title={tagline || `Teacher Portal`}
+            >
+              {tagline || `Teacher Portal`}
+            </p>
           </div>
         </div>
 

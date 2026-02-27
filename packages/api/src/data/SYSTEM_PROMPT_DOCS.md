@@ -1,9 +1,12 @@
 # WMCH Pro — Complete System Documentation
+
 > **Wadeh Medical College & Hospital — College Management System**
 > Last Updated: 2026-02-27 | Version: 1.0.0
 
 ## AI-Friendly Documentation Summary (LLMs.txt style)
+
 This document serves as the absolute single source of truth for the **WMCH Pro** codebase. It is designed to provide full context to AI conversational agents.
+
 - **Root**: Monorepo managed by Turborepo (`apps/landing`, `apps/portal`, `packages/api`, `packages/ui`, `packages/types`, `packages/data`).
 - **Landing (Astro 5 + React)**: Public website (`wadeh.in`). Port 4321.
 - **Portal (Next.js 15)**: Role-based dashboard (`portal.wadeh.in`). Port 3001. Roles: ADMIN, MODERATOR, TEACHER, STUDENT.
@@ -1263,6 +1266,7 @@ Internet
 ## 16. Portal Pages & Components
 
 ### Admin Navigation Sidebar (`admin-sidebar.tsx`)
+
 The Admin sidebar is the primary navigation for the `ADMIN` role. It contains the following exact structure mapped directly to source files in `src/app/(admin)/admin`:
 | Menu Item | Sub-Items | Route | Description | Permission | Source File |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1287,6 +1291,7 @@ The Admin sidebar is the primary navigation for the `ADMIN` role. It contains th
 | **Settings** | Branding | `/admin/settings/branding`| App settings (College Name, SMTP configure, open/close admissions) | `settings:read` | `(admin)/admin/settings/page.tsx` |
 
 ### Student Navigation Sidebar (`student-sidebar.tsx`)
+
 Navigation for the `STUDENT` role.
 | Menu Item | Route | Description | Source File |
 | :--- | :--- | :--- | :--- |
@@ -1298,6 +1303,7 @@ Navigation for the `STUDENT` role.
 | **ID Card** | `/student/id-card` | View and download digital ID card as PDF/Image | `(student)/student/id-card/page.tsx` |
 
 ### Teacher Navigation Sidebar (`teacher-sidebar.tsx`)
+
 Navigation for the `TEACHER` role.
 | Menu Item | Route | Description | Source File |
 | :--- | :--- | :--- | :--- |
@@ -1308,6 +1314,7 @@ Navigation for the `TEACHER` role.
 | **Notices** | `/teacher/notices` | Create student notices | `(teacher)/teacher/notices/page.tsx` |
 
 ### Moderator Navigation Sidebar (`moderator-sidebar.tsx`)
+
 Navigation for the `MODERATOR` role.
 | Menu Item | Route | Description |
 | :--- | :--- | :--- |
@@ -1318,11 +1325,11 @@ Navigation for the `MODERATOR` role.
 
 ### Global Portal Components
 
-| Component        | File                                       | Purpose                      |
-| ---------------- | ------------------------------------------ | ---------------------------- |
-| AIChatbot        | `components/AIChatbot.tsx`                 | Floating AI assistant widget that uses Gemini via `/api/chat` |
-| ThemeProvider    | `components/theme-provider.tsx`            | Dark/light mode wrapper      |
-| SidebarContext   | `admin/_components/sidebar-context.tsx`    | Context provider for sidebar toggling |
+| Component      | File                                    | Purpose                                                       |
+| -------------- | --------------------------------------- | ------------------------------------------------------------- |
+| AIChatbot      | `components/AIChatbot.tsx`              | Floating AI assistant widget that uses Gemini via `/api/chat` |
+| ThemeProvider  | `components/theme-provider.tsx`         | Dark/light mode wrapper                                       |
+| SidebarContext | `admin/_components/sidebar-context.tsx` | Context provider for sidebar toggling                         |
 
 ---
 
@@ -1343,26 +1350,26 @@ import Layout from '../layouts/Layout.astro';
 
 ### Complete Landing Page Inventory (`apps/landing/src/pages`)
 
-| File/Path | URL Route | Type | Detailed Description | Interactive Components Used |
-| :--- | :--- | :--- | :--- | :--- |
-| `index.astro`               | `/` | Page | Main homepage, hero section, CTA, feature highlights, and lead capture | `<HomeIsland />`, `<LeadCaptureForm />` |
-| `about.astro`               | `/about` | Page | College mission, vision, history, and leadership | None |
-| `admissions.astro`          | `/admissions` | Page | Overview of admission rules, timelines, and application guidance | None |
-| `apply.astro`               | `/apply` | Page | The core admission application multi-step wizard | `<ApplicationWizard />` |
-| `change-password.astro`     | `/change-password` | Page | Forced password update page for first-time logins or resets | `<ChangePassword />` |
-| `contact.astro`             | `/contact` | Page | Contact details, physical location map, and inquiry form | `<ContactForm />` |
-| `faqs.astro`                | `/faqs` | Page | Frequently Asked Questions expandable accordion list | `<FAQAccordion />` |
-| `forgot-password.astro`     | `/forgot-password` | Page | Request password reset email flow entry | `<ForgotPasswordForm />` |
-| `login.astro`               | `/login` | Page | Public Auth entry point. Redirects based on role post-login | `<LoginForm />` |
-| `placements.astro`          | `/placements` | Page | Placement data, alumni statistics, and recruiter info | None |
-| `reset-password.astro`      | `/reset-password` | Page | Uses token from email to securely set a new password | `<ResetPasswordForm />` |
-| `setup-2fa.astro`           | `/setup-2fa` | Page | Renders TOTP QR code and setup process | `<SetupTwoFactor />` |
-| `stipend.astro`             | `/stipend` | Page | Explanation of the student stipend program | None |
-| `verify-student.astro`      | `/verify-student` | Page | Public student validation via Roll Number and Date of Birth | `<VerifyStudentForm />` |
-| `news/index.astro`          | `/news` | Page | Paginated list of all active news and announcements | None |
-| `news/[slug].astro`         | `/news/:slug` | Dynamic | Single news article view loaded by slug | None |
-| `programs/index.astro`      | `/programs` | Page | List of all available major programs (BEMS, MD, CEMS) | None |
-| `programs/[id].astro`       | `/programs/:id`| Dynamic | Single program details (duration, tuition, syllabus) | None |
+| File/Path               | URL Route          | Type    | Detailed Description                                                   | Interactive Components Used             |
+| :---------------------- | :----------------- | :------ | :--------------------------------------------------------------------- | :-------------------------------------- |
+| `index.astro`           | `/`                | Page    | Main homepage, hero section, CTA, feature highlights, and lead capture | `<HomeIsland />`, `<LeadCaptureForm />` |
+| `about.astro`           | `/about`           | Page    | College mission, vision, history, and leadership                       | None                                    |
+| `admissions.astro`      | `/admissions`      | Page    | Overview of admission rules, timelines, and application guidance       | None                                    |
+| `apply.astro`           | `/apply`           | Page    | The core admission application multi-step wizard                       | `<ApplicationWizard />`                 |
+| `change-password.astro` | `/change-password` | Page    | Forced password update page for first-time logins or resets            | `<ChangePassword />`                    |
+| `contact.astro`         | `/contact`         | Page    | Contact details, physical location map, and inquiry form               | `<ContactForm />`                       |
+| `faqs.astro`            | `/faqs`            | Page    | Frequently Asked Questions expandable accordion list                   | `<FAQAccordion />`                      |
+| `forgot-password.astro` | `/forgot-password` | Page    | Request password reset email flow entry                                | `<ForgotPasswordForm />`                |
+| `login.astro`           | `/login`           | Page    | Public Auth entry point. Redirects based on role post-login            | `<LoginForm />`                         |
+| `placements.astro`      | `/placements`      | Page    | Placement data, alumni statistics, and recruiter info                  | None                                    |
+| `reset-password.astro`  | `/reset-password`  | Page    | Uses token from email to securely set a new password                   | `<ResetPasswordForm />`                 |
+| `setup-2fa.astro`       | `/setup-2fa`       | Page    | Renders TOTP QR code and setup process                                 | `<SetupTwoFactor />`                    |
+| `stipend.astro`         | `/stipend`         | Page    | Explanation of the student stipend program                             | None                                    |
+| `verify-student.astro`  | `/verify-student`  | Page    | Public student validation via Roll Number and Date of Birth            | `<VerifyStudentForm />`                 |
+| `news/index.astro`      | `/news`            | Page    | Paginated list of all active news and announcements                    | None                                    |
+| `news/[slug].astro`     | `/news/:slug`      | Dynamic | Single news article view loaded by slug                                | None                                    |
+| `programs/index.astro`  | `/programs`        | Page    | List of all available major programs (BEMS, MD, CEMS)                  | None                                    |
+| `programs/[id].astro`   | `/programs/:id`    | Dynamic | Single program details (duration, tuition, syllabus)                   | None                                    |
 
 ### Key Landing Features
 
@@ -1382,8 +1389,10 @@ import Layout from '../layouts/Layout.astro';
 3. **Student Verification (`<VerifyStudentForm />`)**
    - Fetches DB via `POST /public/verify-student` matching `rollNumber` AND `profile.dateOfBirth`.
    - Returns public "Student details confirmed" to avoid fraud.
+
 ---
- | :--- | :--- | :--- | :--- |
+
+| :--- | :--- | :--- | :--- |
 | **Dashboard** | - | `/admin/dashboard` | Main analytics dashboard | - |
 | **Users** | - | `/admin/users` | Manage portal users | `users:read` |
 | **Leads** | - | `/admin/leads` | CRM style lead management | `leads:read` |
@@ -1405,6 +1414,7 @@ import Layout from '../layouts/Layout.astro';
 | **Settings** | Branding | `/admin/settings/branding`| App settings | `settings:read` |
 
 ### Student Navigation Sidebar (`student-sidebar.tsx`)
+
 Navigation for the `STUDENT` role.
 | Menu Item | Route | Description |
 | :--- | :--- | :--- |
@@ -1416,6 +1426,7 @@ Navigation for the `STUDENT` role.
 | **ID Card** | `/student/id-card` | View and download digital ID card |
 
 ### Teacher Navigation Sidebar (`teacher-sidebar.tsx`)
+
 Navigation for the `TEACHER` role.
 | Menu Item | Route | Description |
 | :--- | :--- | :--- |
@@ -1426,6 +1437,7 @@ Navigation for the `TEACHER` role.
 | **Notices** | `/teacher/notices` | Create student notices |
 
 ### Moderator Navigation Sidebar (`moderator-sidebar.tsx`)
+
 Navigation for the `MODERATOR` role.
 | Menu Item | Route | Description |
 | :--- | :--- | :--- |
@@ -1436,12 +1448,11 @@ Navigation for the `MODERATOR` role.
 
 ### Global Portal Components
 
-| Component        | File                                       | Purpose                      |
-| ---------------- | ------------------------------------------ | ---------------------------- |
-| AIChatbot        | `components/AIChatbot.tsx`                 | Floating AI assistant widget |
-| ThemeProvider    | `components/theme-provider.tsx`            | Dark/light mode              |
-| SidebarContext   | `admin/_components/sidebar-context.tsx`    | Sidebar state management     |
-
+| Component      | File                                    | Purpose                      |
+| -------------- | --------------------------------------- | ---------------------------- |
+| AIChatbot      | `components/AIChatbot.tsx`              | Floating AI assistant widget |
+| ThemeProvider  | `components/theme-provider.tsx`         | Dark/light mode              |
+| SidebarContext | `admin/_components/sidebar-context.tsx` | Sidebar state management     |
 
 ### Student Pages
 
@@ -1490,26 +1501,26 @@ import Layout from '../layouts/Layout.astro';
 
 ### Complete Landing Page Inventory (`apps/landing/src/pages`)
 
-| File/Path | URL Route | Type | Description |
-| :--- | :--- | :--- | :--- |
-| `index.astro`               | `/` | Page | Main homepage, hero section, CTA |
-| `about.astro`               | `/about` | Page | College mission, vision, history |
-| `admissions.astro`          | `/admissions` | Page | Overview of admission rules, timelines |
-| `apply.astro`               | `/apply` | Page | Mounts the `<ApplicationWizard />` island |
-| `change-password.astro`     | `/change-password` | Page | Mounted for forced password updates |
-| `contact.astro`             | `/contact` | Page | Contact details and inquiry form |
-| `faqs.astro`                | `/faqs` | Page | Frequently Asked Questions list |
-| `forgot-password.astro`     | `/forgot-password` | Page | Request password reset email flow |
-| `login.astro`               | `/login` | Page | Public Auth entry point (`<LoginForm />`) |
-| `placements.astro`          | `/placements` | Page | Placement data and recruiter info |
-| `reset-password.astro`      | `/reset-password` | Page | Uses token to set a new password |
-| `setup-2fa.astro`           | `/setup-2fa` | Page | QR code rendering for TOTP Apps |
-| `stipend.astro`             | `/stipend` | Page | Explanation of the stipend program |
-| `verify-student.astro`      | `/verify-student` | Page | Public student validation via Roll Number and DOB |
-| `news/index.astro`          | `/news` | Page | Paginated list of all active news |
-| `news/[slug].astro`         | `/news/:slug` | Dynamic | Single news article view |
-| `programs/index.astro`      | `/programs` | Page | List of all available programs |
-| `programs/[id].astro`       | `/programs/:id`| Dynamic | Single program details (syllabus, etc) |
+| File/Path               | URL Route          | Type    | Description                                       |
+| :---------------------- | :----------------- | :------ | :------------------------------------------------ |
+| `index.astro`           | `/`                | Page    | Main homepage, hero section, CTA                  |
+| `about.astro`           | `/about`           | Page    | College mission, vision, history                  |
+| `admissions.astro`      | `/admissions`      | Page    | Overview of admission rules, timelines            |
+| `apply.astro`           | `/apply`           | Page    | Mounts the `<ApplicationWizard />` island         |
+| `change-password.astro` | `/change-password` | Page    | Mounted for forced password updates               |
+| `contact.astro`         | `/contact`         | Page    | Contact details and inquiry form                  |
+| `faqs.astro`            | `/faqs`            | Page    | Frequently Asked Questions list                   |
+| `forgot-password.astro` | `/forgot-password` | Page    | Request password reset email flow                 |
+| `login.astro`           | `/login`           | Page    | Public Auth entry point (`<LoginForm />`)         |
+| `placements.astro`      | `/placements`      | Page    | Placement data and recruiter info                 |
+| `reset-password.astro`  | `/reset-password`  | Page    | Uses token to set a new password                  |
+| `setup-2fa.astro`       | `/setup-2fa`       | Page    | QR code rendering for TOTP Apps                   |
+| `stipend.astro`         | `/stipend`         | Page    | Explanation of the stipend program                |
+| `verify-student.astro`  | `/verify-student`  | Page    | Public student validation via Roll Number and DOB |
+| `news/index.astro`      | `/news`            | Page    | Paginated list of all active news                 |
+| `news/[slug].astro`     | `/news/:slug`      | Dynamic | Single news article view                          |
+| `programs/index.astro`  | `/programs`        | Page    | List of all available programs                    |
+| `programs/[id].astro`   | `/programs/:id`    | Dynamic | Single program details (syllabus, etc)            |
 
 ### Key Landing Features
 
@@ -1536,8 +1547,8 @@ import Layout from '../layouts/Layout.astro';
 
 ---
 
-import Layout from '../layouts/Layout.astro';
----
+## import Layout from '../layouts/Layout.astro';
+
 <Layout title="Page Title" description="SEO description">
   <!-- Page content -->
 </Layout>
@@ -2403,3 +2414,91 @@ During application approval:
 > **WMCH Pro — Complete System Documentation**
 > This document contains the exhaustive technical specification of the WMCH Pro college management system.
 > For questions, contact the development team.
+
+---
+
+## Appendix P: College Public Information & Curriculum
+
+_This section contains the exact public information listed on the landing pages. Use this to accurately answer prospective student questions._
+
+### College Identity & History
+
+- **Name:** Wadeh Medical College & Hospital (WMCH)
+- **Short Name:** WMCH
+- **Tagline:** Revive, Restore, Renew.
+- **Founded:** 2023 in Nalhati, Birbhum.
+- **Vision:** To be India's most trusted institution for Electro-Homeopathy education — producing competent practitioners who revive natural healing.
+- **Mission:** To deliver rigorous medical education integrating Electro-Homeopathy with modern research and provide affordable healthcare.
+- **Leadership:** MD. Wahidur Rahaman (Chairman & Founder), Snehashis Mukherjee (Technical Architect), Samiul Hoque (SEO Expert)
+
+### Contact Information
+
+- **Phone:** 9564400943
+- **Email:** admissions@wadeh.in
+- **Website:** www.wadeh.in
+- **Address:** Nazrul Palli, near Jumma Masjid, Nalhati, Birbhum, West Bengal 731243, India.
+- **Working Hours:** Weekdays 9:00 AM - 6:00 PM. Saturday 9:00 AM - 2:00 PM. Sunday Closed.
+- **Hospital Services:** OPD with Medicine, IPD with patient care.
+
+### Academic Programs (Courses)
+
+#### 1. B.E.M.S. (Bachelor of Electro-Homeopathy Medicine & Surgery)
+
+- **Duration:** 4.5 Years (54 months)
+- **Tuition Fee:** 10 Lakhs (₹10,00,000)
+- **Eligibility:** 10+2 with PCB (Physics, Chemistry, Biology), Minimum 50% aggregate marks.
+- **Description:** Comprehensive undergraduate program combining traditional principles with modern medical science.
+- **Syllabus:** Foundation Studies, Core Medical Sciences, Clinical Training, Advanced Practice & Internship.
+- **Outcomes:** Licensed Practitioner, Clinical Expertise, Community Health worker.
+
+#### 2. M.D. (Master of Electro-Homeopathy Medicine)
+
+- **Duration:** 2 Years (24 months)
+- **Tuition Fee:** 9 Lakhs (₹9,00,000)
+- **Eligibility:** B.E.M.S. or equivalent degree, Minimum 55% in undergraduate.
+- **Description:** Advanced postgraduate program focused on research, advanced therapeutics, and clinical leadership.
+- **Syllabus:** Advanced Theory & Research Foundation, Research & Dissertation, Specialization Tracks.
+- **Outcomes:** Specialist Practitioner, Research Leadership, Academic positions.
+
+#### 3. Ph.D. (Doctor of Philosophy in Electro-Homeopathy)
+
+- **Duration:** 3-5 Years
+- **Tuition Fee:** Contact Us
+- **Eligibility:** Master's degree (M.D.) in Electro-Homeopathy, Research Proposal, Interview.
+- **Description:** The pinnacle of academic achievement contributing groundbreaking research to the field.
+
+#### 4. D.E.M.S. (Diploma in Electro-Homeopathy Medicine & Surgery)
+
+- **Duration:** 2 Years (24 months)
+- **Tuition Fee:** 1.8 Lakhs (₹1,80,000)
+- **Eligibility:** 10+2 or equivalent, Science background preferred, Minimum 17 years age.
+- **Description:** Fast-track diploma focused on practical skills and foundational knowledge. Pathway to B.E.M.S.
+- **Syllabus:** Foundation & Basic Sciences, Clinical Practice & Application, Practical Training.
+
+#### 5. C.E.M.S. (Certificate in Electro-Homeopathy Medicine)
+
+- **Duration:** 6 Months
+- **Tuition Fee:** ₹30,000
+- **Eligibility:** 10th pass or equivalent. No prior medical experience required.
+- **Description:** Entry-level foundation course for those wanting to explore holistic healthcare.
+- **Syllabus:** Introduction, Health & Wellness, Practical Application.
+
+### Scholarships & Financial Assistance
+
+- **Stipend Program:** Financial assistance available for eligible merit students to support their education and living expenses during the course duration.
+
+### Frequently Asked Questions (from website)
+
+**Q: Is B.E.M.S. a recognized degree?**
+_A: Yes, B.E.M.S. is a comprehensive degree program designed to train students in Electro-Homeopathy. Graduates are eligible to practice as qualified practitioners._
+
+**Q: Can I pursue M.D. after B.E.M.S.?**
+_A: Absolutely! B.E.M.S. graduates are eligible to pursue M.D. in Electro-Homeopathy or other postgraduate programs in allied health sciences._
+
+### Admissions & Applications Flow
+
+1. **Apply Online:** Prospective students visit `/apply`.
+2. **Email Verification:** An OTP verifies the email address before the application starts.
+3. **Form Filling:** Personal details, educational background, document uploads (ID, Photo, Marksheets).
+4. **Payment:** A nominal application fee is paid securely via Razorpay (discount coupons available).
+5. **Review:** The admin team reviews the application and documents on the portal. Approved applicants are assigned a Roll Number.

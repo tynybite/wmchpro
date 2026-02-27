@@ -13,6 +13,16 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { clientApi } from '@/lib/api-client';
+import Image from 'next/image';
+import Lottie from 'lottie-react';
+import botData from '../../public/bot.json';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+function resolveAvatarUrl(url: string) {
+  if (url.startsWith('/api/') || url.startsWith('http')) return url;
+  return `${API_URL}${url}`;
+}
+
 
 interface ChatMessage {
   id: string;
@@ -23,6 +33,37 @@ interface ChatMessage {
 
 export function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
+  const [userInitials, setUserInitials] = useState<string>('');
+
+  useEffect(() => {
+    fetch('/api/v1/auth/me')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && data.data.profile) {
+          setUserAvatar(data.data.profile.avatarUrl);
+          const initials = (data.data.profile.fullName || 'User')
+            .split(' ')
+            .map((n: string) => n[0])
+            .join('')
+            .substring(0, 2)
+            .toUpperCase();
+          setUserInitials(initials);
+        } else {
+          const token = document.cookie.match(/access_token=([^;]+)/)?.[1];
+          if (token) {
+            try {
+              const payload = JSON.parse(atob(token.split('.')[1]));
+              if (payload.fullName) {
+                setUserInitials(payload.fullName.charAt(0).toUpperCase());
+              }
+            } catch { /* ignore */ }
+          }
+        }
+      })
+      .catch(() => { /* ignore */ });
+  }, []);
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -157,14 +198,26 @@ export function AIChatbot() {
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
             className="ai-chat-fab"
             aria-label="Open AI Assistant"
+            style={{ 
+              background: 'transparent', 
+              boxShadow: 'none', 
+              border: 'none', 
+              padding: 0, 
+              width: 100, 
+              height: 100, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center' 
+            }}
           >
-            <Sparkles className="ai-chat-fab-sparkle" />
-            <MessageCircle size={24} />
+            <div style={{ width: 150, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Lottie animationData={botData} loop={true} style={{ width: '100%', height: '100%', transform: 'scale(1.5)' }} />
+            </div>
           </motion.button>
         )}
       </AnimatePresence>
@@ -182,8 +235,8 @@ export function AIChatbot() {
             {/* Header */}
             <div className="ai-chat-header">
               <div className="ai-chat-header-left">
-                <div className="ai-chat-avatar">
-                  <Bot size={18} />
+                <div className="ai-chat-avatar" style={{ background: 'transparent', padding: 0, boxShadow: 'none' }}>
+                  <Lottie animationData={botData} loop={true} style={{ width: 52, height: 52, transform: 'scale(1.5)' }} />
                 </div>
                 <div>
                   <h3 className="ai-chat-title">WMCH Assistant</h3>
@@ -217,8 +270,8 @@ export function AIChatbot() {
                   className={`ai-chat-bubble-row ${msg.role === 'user' ? 'ai-chat-bubble-row--user' : ''}`}
                 >
                   {msg.role === 'assistant' && (
-                    <div className="ai-chat-bubble-avatar">
-                      <Bot size={14} />
+                    <div className="ai-chat-bubble-avatar flex items-center justify-center p-0 bg-transparent shadow-none" style={{ background: 'transparent' }}>
+                      <Lottie animationData={botData} loop={true} style={{ width: 46, height: 46, transform: 'scale(1.6)' }} />
                     </div>
                   )}
                   <div
@@ -232,8 +285,14 @@ export function AIChatbot() {
                     />
                   </div>
                   {msg.role === 'user' && (
-                    <div className="ai-chat-bubble-avatar ai-chat-bubble-avatar--user">
-                      <User size={14} />
+                    <div className="ai-chat-bubble-avatar ai-chat-bubble-avatar--user overflow-hidden flex items-center justify-center">
+                      {userAvatar ? (
+                        <Image src={resolveAvatarUrl(userAvatar)} alt="User" width={28} height={28} className="w-full h-full object-cover" unoptimized />
+                      ) : userInitials ? (
+                        <span className="text-[10px] font-bold text-white">{userInitials}</span>
+                      ) : (
+                        <User size={14} />
+                      )}
                     </div>
                   )}
                 </motion.div>
