@@ -9,13 +9,20 @@ teacherNotices.use('*', requireAuth, requireRole('TEACHER', 'ADMIN'));
 
 // GET /teacher/notices — notices visible to teachers
 teacherNotices.get('/', async (c) => {
+  const user = getUser(c);
+  // fetch profile to get id
+  const profile = await db.profile.findUnique({ where: { userId: user.userId } });
+  if (!profile) return c.json({ success: false, error: 'Profile not found' }, 404);
+
+  // Teachers fetch notices they created
   const notices = await db.notice.findMany({
-    where: {
-      isActive: true,
-      targetRole: { in: ['all', 'teacher'] },
-    },
+    where: { createdBy: profile.id },
     orderBy: { publishedAt: 'desc' },
-    include: { creator: { select: { fullName: true } } },
+    include: { 
+      creator: { select: { fullName: true } },
+      targets: true,
+      _count: { select: { reads: true } }
+    },
   });
 
   return c.json({ success: true, data: notices });
@@ -25,7 +32,10 @@ teacherNotices.get('/', async (c) => {
 const createNoticeSchema = z.object({
   title: z.string().min(1),
   content: z.string().min(1),
-  targetRole: z.enum(['all', 'student', 'teacher']).default('student'),
+  targets: z.array(z.object({
+    type: z.enum(['ALL', 'ROLE', 'BATCH', 'SPECIFIC']),
+    id: z.string().optional().nullable(),
+  })).min(1, "At least one target is required"),
 });
 
 teacherNotices.post('/', async (c) => {
@@ -39,9 +49,17 @@ teacherNotices.post('/', async (c) => {
 
   const notice = await db.notice.create({
     data: {
-      ...result.data,
+      title: result.data.title,
+      content: result.data.content,
       createdBy: profile.id,
+      targets: {
+        create: result.data.targets.map((t: any) => ({
+          targetType: t.type,
+          targetId: t.id || null
+        }))
+      }
     },
+    include: { targets: true }
   });
 
   return c.json({ success: true, data: notice }, 201);

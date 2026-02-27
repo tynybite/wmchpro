@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   ArrowLeft, 
   MapPin, 
@@ -19,17 +19,28 @@ import {
 import { Badge } from "@wmchpro/ui";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useBreadcrumb } from "@/components/breadcrumb-provider";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 interface Props {
   initialStudent: any;
+  hideFees?: boolean;
 }
 
-export function StudentProfile({ initialStudent }: Props) {
+export function StudentProfile({ initialStudent, hideFees = false }: Props) {
   const router = useRouter();
+  const { setCustomTitle } = useBreadcrumb();
   const [student, setStudent] = useState(initialStudent);
   const [activeTab, setActiveTab] = useState<"overview" | "academics" | "attendance" | "finance" | "library">("overview");
+
+  useEffect(() => {
+    if (student.id && student.rollNumber) {
+      setCustomTitle(student.id, student.rollNumber);
+    } else if (student.id) {
+       setCustomTitle(student.id, "Profile");
+    }
+  }, [student.id, student.rollNumber, setCustomTitle]);
 
   // Utilities
   const getStatusColor = (status: string) => {
@@ -121,13 +132,15 @@ export function StudentProfile({ initialStudent }: Props) {
                   <p className="text-xs font-medium text-muted mb-1">Attendance</p>
                   <p className="text-xl font-bold text-foreground">{attStats.percent}%</p>
                </div>
-               <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
-                  <p className="text-xs font-medium text-emerald-600 mb-1">Fee Balance</p>
-                  <p className="text-xl font-bold text-emerald-900">
-                     <IndianRupee className="w-4 h-4 inline -mt-1 mr-0.5" />
-                     {(student.feeLedger || []).reduce((acc: number, f: any) => acc + (f.amountDue - f.amountPaid), 0).toLocaleString()}
-                  </p>
-               </div>
+               {!hideFees && (
+                 <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+                    <p className="text-xs font-medium text-emerald-600 mb-1">Fee Balance</p>
+                    <p className="text-xl font-bold text-emerald-900">
+                       <IndianRupee className="w-4 h-4 inline -mt-1 mr-0.5" />
+                       {(student.feeLedger || []).reduce((acc: number, f: any) => acc + (f.amountDue - f.amountPaid), 0).toLocaleString()}
+                    </p>
+                 </div>
+               )}
                <div className="bg-surface-2 rounded-xl p-4 border border-border">
                   <p className="text-xs font-medium text-foreground mb-1">Exams Cleared</p>
                   <p className="text-xl font-bold text-foreground">
@@ -151,7 +164,7 @@ export function StudentProfile({ initialStudent }: Props) {
                { id: "overview", label: "Overview", icon: FileText },
                { id: "academics", label: "Exams & Results", icon: GraduationCap },
                { id: "attendance", label: "Attendance Log", icon: Clock },
-               { id: "finance", label: "Fee Ledgers", icon: IndianRupee },
+               ...(hideFees ? [] : [{ id: "finance", label: "Fee Ledgers", icon: IndianRupee }]),
                { id: "library", label: "Library", icon: BookOpen },
             ].map(tab => (
                <button

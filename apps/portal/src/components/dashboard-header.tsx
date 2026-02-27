@@ -2,11 +2,13 @@
 
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { Sun, Moon, User, ChevronRight } from 'lucide-react';
+import { Sun, Moon, User, ChevronRight, Bell } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { cn } from '@wmchpro/ui';
+import { NotificationsDropdown } from './notifications-dropdown';
+import { useBreadcrumb } from './breadcrumb-provider';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -21,6 +23,7 @@ function resolveAvatarUrl(url: string) {
 export function DashboardHeader() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
+  const { customTitles } = useBreadcrumb();
   const [mounted, setMounted] = useState(false);
   const [userName, setUserName] = useState<string>('Profile');
   const [userInitials, setUserInitials] = useState<string>('');
@@ -70,8 +73,17 @@ export function DashboardHeader() {
         <nav className="flex items-center text-sm font-medium text-muted">
           {segments.map((segment, index) => {
             const isLast = index === segments.length - 1;
-            const title = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
             const href = '/' + segments.slice(0, index + 1).join('/');
+            
+            // Check if segment is a UUID (v4)
+            const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment);
+            
+            // Resolve Title: 1. Custom string from context, 2. "Details" if UUID, 3. Capitalized path Segment
+            const title = customTitles[segment] 
+              ? customTitles[segment] 
+              : isUUID 
+                ? "Details" 
+                : (segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' '));
 
             return (
               <div key={href} className="flex items-center">
@@ -104,6 +116,10 @@ export function DashboardHeader() {
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+        )}
+
+        {mounted && (
+          <NotificationsDropdown rolePath={rolePath} />
         )}
 
         <Link

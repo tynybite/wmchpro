@@ -82,6 +82,7 @@ model Profile {
   student  Student?
   faculty  Faculty?
   notices  Notice[]  @relation("CreatedBy")
+  noticeReads NoticeRead[]
 
   @@map("profiles")
 }
@@ -561,20 +562,58 @@ model BookIssue {
 // COMMUNICATION
 // ============================================================
 
+enum NoticeTargetType {
+  ALL
+  ROLE
+  BATCH
+  SPECIFIC
+}
+
 model Notice {
   id          String   @id @default(cuid())
   title       String
   content     String   @db.Text
-  targetRole  String   @default("all") // all, student, teacher, admin
   isActive    Boolean  @default(true)
   publishedAt DateTime @default(now())
   createdBy   String
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   creator Profile @relation("CreatedBy", fields: [createdBy], references: [id])
+  targets NoticeTarget[]
+  reads   NoticeRead[]
 
   @@index([createdBy])
   @@map("notices")
+}
+
+model NoticeTarget {
+  id         String           @id @default(cuid())
+  noticeId   String
+  targetType NoticeTargetType
+  targetId   String?          // e.g., role name, batch ID, or profile ID. null if ALL.
+  createdAt  DateTime         @default(now())
+
+  notice Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@index([noticeId])
+  @@index([targetType, targetId])
+  @@map("notice_targets")
+}
+
+model NoticeRead {
+  id        String   @id @default(cuid())
+  noticeId  String
+  profileId String
+  readAt    DateTime @default(now())
+
+  notice  Notice  @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([noticeId, profileId])
+  @@index([noticeId])
+  @@index([profileId])
+  @@map("notice_reads")
 }
 
 model News {

@@ -27,6 +27,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 interface Props {
   initialStudents: Student[];
   initialTotalCount: number;
+  isReadOnly?: boolean;
+  apiPrefix?: string;
 }
 
 // ── Edit Modal ──────────────────────────────────────────────────
@@ -217,7 +219,12 @@ function DeleteConfirmModal({ student, onClose, onDeleted }: DeleteModalProps) {
 }
 
 // ── Main Manager ────────────────────────────────────────────────
-export function StudentManager({ initialStudents, initialTotalCount }: Props) {
+export function StudentManager({ 
+  initialStudents, 
+  initialTotalCount, 
+  isReadOnly = false, 
+  apiPrefix = "/admin/students" 
+}: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [students, setStudents] = useState<Student[]>(initialStudents || []);
@@ -253,7 +260,7 @@ export function StudentManager({ initialStudents, initialTotalCount }: Props) {
 
     router.replace(`?${params.toString()}`, { scroll: false });
 
-    const result = await clientApi.getPaginated<Student>(`/admin/students?${params}`);
+    const result = await clientApi.getPaginated<Student>(`${apiPrefix}?${params}`);
 
     if (result.success && result.data) {
       setStudents(result.data);
@@ -367,26 +374,30 @@ export function StudentManager({ initialStudents, initialTotalCount }: Props) {
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-1">
                            <Link 
-                             href={`/admin/students/${student.id}`}
+                             href={`${apiPrefix}/${student.id}`}
                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-primary-600 hover:bg-primary-50 transition-colors"
                              title="View Profile"
                            >
                               <Eye className="w-4 h-4" />
                            </Link>
-                           <button
-                             onClick={() => setEditingStudent(student)}
-                             className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-amber-600 hover:bg-amber-50 transition-colors"
-                             title="Edit Student"
-                           >
-                              <Pencil className="w-4 h-4" />
-                           </button>
-                           <button
-                             onClick={() => setDeletingStudent(student)}
-                             className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
-                             title="Delete Student"
-                           >
-                              <Trash2 className="w-4 h-4" />
-                           </button>
+                           {!isReadOnly && (
+                             <>
+                               <button
+                                 onClick={() => setEditingStudent(student)}
+                                 className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                                 title="Edit Student"
+                               >
+                                  <Pencil className="w-4 h-4" />
+                               </button>
+                               <button
+                                 onClick={() => setDeletingStudent(student)}
+                                 className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
+                                 title="Delete Student"
+                               >
+                                  <Trash2 className="w-4 h-4" />
+                               </button>
+                             </>
+                           )}
                         </div>
                       </td>
                     </tr>

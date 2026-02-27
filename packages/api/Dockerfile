@@ -47,6 +47,7 @@ COPY --from=base /app/node_modules/ node_modules/
 COPY --from=base /app/packages/api/package.json packages/api/
 COPY --from=base /app/packages/api/dist/ packages/api/dist/
 COPY --from=base /app/packages/api/prisma/ packages/api/prisma/
+COPY --from=base /app/packages/api/src/data/ packages/api/src/data/
 COPY --from=base /app/packages/types/package.json packages/types/
 COPY --from=base /app/packages/types/dist/ packages/types/dist/
 COPY --from=base /app/packages/data/package.json packages/data/

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, BookOpen, ClipboardList, FileText,
-  Bell, LogOut, Menu, X,
+  Bell, LogOut, Menu, X, Users,
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -12,6 +12,7 @@ import { cn } from '@wmchpro/ui';
 const navItems = [
   { label: 'Dashboard', href: '/teacher', icon: <LayoutDashboard className="h-5 w-5" /> },
   { label: 'My Subjects', href: '/teacher/subjects', icon: <BookOpen className="h-5 w-5" /> },
+  { label: 'Students', href: '/teacher/students', icon: <Users className="h-5 w-5" /> },
   { label: 'Attendance', href: '/teacher/attendance', icon: <ClipboardList className="h-5 w-5" /> },
   { label: 'Exams & Results', href: '/teacher/exams', icon: <FileText className="h-5 w-5" /> },
   { label: 'Notices', href: '/teacher/notices', icon: <Bell className="h-5 w-5" /> },

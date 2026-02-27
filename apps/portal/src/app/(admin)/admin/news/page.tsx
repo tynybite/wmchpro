@@ -6,7 +6,7 @@ import {
   Plus, Pencil, Trash2, X, Loader2, ArrowLeft,
   Newspaper, Eye, Calendar, Tag,
 } from "lucide-react";
-import { Editor } from "@tinymce/tinymce-react";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 interface NewsItem {
   id: string;
@@ -38,8 +38,6 @@ export default function NewsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [previewItem, setPreviewItem] = useState<NewsItem | null>(null);
-
-  const editorRef = useRef<any>(null);
 
   const fetchNews = async () => {
     setLoading(true);
@@ -213,30 +211,7 @@ export default function NewsPage() {
             {/* TinyMCE Content */}
             <div>
               <label className="block text-sm font-medium text-foreground mb-1.5">Content *</label>
-              <div className="rounded-xl overflow-hidden border border-border">
-                <Editor
-                  apiKey={process.env.NEXT_PUBLIC_TINYMCE_API_KEY || "no-api-key"}
-                  onInit={(_evt, editor) => { editorRef.current = editor; }}
-                  value={content}
-                  onEditorChange={(newValue) => setContent(newValue)}
-                  init={{
-                    height: 500,
-                    menubar: true,
-                    plugins: [
-                      "advlist", "autolink", "lists", "link", "image", "charmap", "preview",
-                      "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
-                      "insertdatetime", "media", "table", "code", "help", "wordcount",
-                    ],
-                    toolbar:
-                      "undo redo | blocks | " +
-                      "bold italic forecolor | alignleft aligncenter " +
-                      "alignright alignjustify | bullist numlist outdent indent | " +
-                      "removeformat | image link | code | help",
-                    content_style:
-                      "body { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; }",
-                  }}
-                />
-              </div>
+              <RichTextEditor value={content} onChange={setContent} />
             </div>
 
             {/* Actions */}

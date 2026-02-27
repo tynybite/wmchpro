@@ -8,6 +8,7 @@ import authRoutes from './routes/auth';
 import leadRoutes from './routes/leads';
 import applicationRoutes from './routes/applications';
 import publicRoutes from './routes/public';
+import noticesRoutes from './routes/notices';
 import adminStudentRoutes from './routes/admin/students';
 import profileSecurityRoutes from './routes/profile/security';
 import adminFacultyRoutes from './routes/admin/faculty';
@@ -34,6 +35,8 @@ import teacherSubjectsRoutes from './routes/teacher/subjects';
 import teacherAttendanceRoutes from './routes/teacher/attendance';
 import teacherExamsRoutes from './routes/teacher/exams';
 import teacherNoticesRoutes from './routes/teacher/notices';
+import teacherStudentsRoutes from './routes/teacher/students';
+import teacherBatchesRoutes from './routes/teacher/batches';
 import { rateLimit } from './middleware/rate-limit';
 
 const app = new Hono();
@@ -131,6 +134,7 @@ app.use('/applications/submit', rateLimit(60_000, 10));
 app.use('/applications/validate-coupon', rateLimit(60_000, 20));
 app.route('/applications', applicationRoutes);
 app.route('/public', publicRoutes);
+app.route('/notices', noticesRoutes);
 app.route('/profile/security', profileSecurityRoutes);
 app.route('/admin/students', adminStudentRoutes);
 app.route('/admin/faculty', adminFacultyRoutes);
@@ -158,6 +162,8 @@ app.route('/teacher/subjects', teacherSubjectsRoutes);
 app.route('/teacher/attendance', teacherAttendanceRoutes);
 app.route('/teacher/exams', teacherExamsRoutes);
 app.route('/teacher/notices', teacherNoticesRoutes);
+app.route('/teacher/students', teacherStudentsRoutes);
+app.route('/teacher/batches', teacherBatchesRoutes);
 
 // AI Chat
 app.route('/chat', chatRoutes);

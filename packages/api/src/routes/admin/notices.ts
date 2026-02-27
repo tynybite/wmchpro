@@ -11,7 +11,11 @@ adminNotices.use('*', requireAuth);
 adminNotices.get('/', requirePermission('notices:read'), async (c) => {
   const data = await db.notice.findMany({
     orderBy: { createdAt: 'desc' },
-    include: { creator: { select: { fullName: true } } },
+    include: { 
+      creator: { select: { fullName: true } },
+      targets: true,
+      _count: { select: { reads: true } }
+    },
   });
   return c.json({ success: true, data });
 });
@@ -20,7 +24,10 @@ adminNotices.get('/', requirePermission('notices:read'), async (c) => {
 const createNoticeSchema = z.object({
   title: z.string().min(1),
   content: z.string().min(1),
-  targetRole: z.enum(['all', 'student', 'teacher', 'admin']).default('all'),
+  targets: z.array(z.object({
+    type: z.enum(['ALL', 'ROLE', 'BATCH', 'SPECIFIC']),
+    id: z.string().optional().nullable(),
+  })).min(1, "At least one target is required"),
 });
 
 adminNotices.post('/', requirePermission('notices:write'), async (c) => {
@@ -35,7 +42,18 @@ adminNotices.post('/', requirePermission('notices:write'), async (c) => {
   if (!profile) return c.json({ success: false, error: 'Profile not found' }, 404);
 
   const notice = await db.notice.create({
-    data: { ...result.data, createdBy: profile.id },
+    data: { 
+      title: result.data.title,
+      content: result.data.content,
+      createdBy: profile.id,
+      targets: {
+        create: result.data.targets.map(t => ({
+          targetType: t.type,
+          targetId: t.id || null
+        }))
+      }
+    },
+    include: { targets: true }
   });
 
   return c.json({ success: true, data: notice }, 201);
@@ -45,7 +63,6 @@ adminNotices.post('/', requirePermission('notices:write'), async (c) => {
 const updateNoticeSchema = z.object({
   title: z.string().min(1).optional(),
   content: z.string().min(1).optional(),
-  targetRole: z.enum(['all', 'student', 'teacher', 'admin']).optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -60,6 +77,18 @@ adminNotices.patch('/:id', requirePermission('notices:write'), async (c) => {
   });
 
   return c.json({ success: true, data: notice });
+});
+
+// ---- GET /admin/notices/:id/receipts ----
+adminNotices.get('/:id/receipts', requirePermission('notices:read'), async (c) => {
+  const receipts = await db.noticeRead.findMany({
+    where: { noticeId: c.req.param('id') },
+    include: {
+      profile: { select: { fullName: true, id: true, user: { select: { role: true, email: true } } } }
+    },
+    orderBy: { readAt: 'desc' }
+  });
+  return c.json({ success: true, data: receipts });
 });
 
 // ---- DELETE /admin/notices/:id ----
