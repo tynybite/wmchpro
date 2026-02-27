@@ -32,10 +32,15 @@ adminStudents.get('/', async (c) => {
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
-      include: {
+      select: {
+        id: true,
+        enrollmentNumber: true,
+        rollNumber: true,
+        admissionDate: true,
+        status: true,
         profile: { select: { fullName: true, phone: true, avatarUrl: true } },
         batch: { select: { name: true, program: { select: { shortName: true } } } },
-      },
+      }
     }),
     db.student.count({ where }),
   ]);

@@ -8,6 +8,7 @@ interface Batch {
   id: string;
   name: string;
   programId: string;
+  currentSemester: number;
   startDate: string;
   endDate: string;
   program: { name: string; shortName: string };
@@ -32,7 +33,7 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
   const [batches, setBatches] = useState<Batch[]>(initialBatches);
   const [showModal, setShowModal] = useState(false);
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
-  const [form, setForm] = useState({ name: '', programId: '', startDate: '', endDate: '' });
+  const [form, setForm] = useState({ name: '', programId: '', startDate: '', endDate: '', currentSemester: 1 });
   const [loading, setLoading] = useState(false);
 
   const selectedProgram = programs.find(p => p.id === form.programId);
@@ -56,7 +57,7 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
   };
 
   const resetForm = () => {
-    setForm({ name: '', programId: '', startDate: '', endDate: '' });
+    setForm({ name: '', programId: '', startDate: '', endDate: '', currentSemester: 1 });
     setEditingBatch(null);
     setShowModal(false);
   };
@@ -73,6 +74,7 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
       programId: batch.programId,
       startDate: batch.startDate.split('T')[0],
       endDate: batch.endDate.split('T')[0],
+      currentSemester: batch.currentSemester,
     });
     setShowModal(true);
   };
@@ -87,6 +89,7 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
           name: form.name,
           startDate: form.startDate,
           endDate: form.endDate,
+          currentSemester: form.currentSemester,
         });
         if (res.success && res.data) {
           setBatches(prev => prev.map(b => b.id === editingBatch.id ? { ...b, ...res.data!, name: form.name } : b));
@@ -133,6 +136,7 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
             <tr className="border-b border-border bg-surface-2">
               <th className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Name</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Program</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-muted uppercase tracking-wider">Semester</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Duration</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-muted uppercase tracking-wider">Students</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-muted uppercase tracking-wider">Actions</th>
@@ -148,6 +152,9 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-50 text-primary-700">
                     {batch.program?.shortName}
                   </span>
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <span className="font-semibold text-foreground text-sm">Sem {batch.currentSemester}</span>
                 </td>
                 <td className="px-4 py-3 text-sm text-muted">
                   <div className="flex items-center gap-1">
@@ -207,6 +214,18 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
                   onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
                   required
                   placeholder="e.g. 26BEMS"
+                  className="w-full px-3 py-2 bg-surface-2 border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">Current Semester</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="20"
+                  value={form.currentSemester}
+                  onChange={e => setForm(prev => ({ ...prev, currentSemester: Number(e.target.value) }))}
+                  required
                   className="w-full px-3 py-2 bg-surface-2 border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>

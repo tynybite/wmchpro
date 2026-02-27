@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: 'Manage student batches across programs.',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function BatchesPage() {
   const token = await getServerToken();
   const res = await api.getPaginated<any>('/admin/batches?limit=100', { token });

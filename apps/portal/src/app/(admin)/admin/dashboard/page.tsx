@@ -45,6 +45,8 @@ function StatCard({ title, value, change, icon, trend }: StatCardProps) {
   );
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard() {
   const headersList = await headers();
   const userRole = headersList.get('x-user-role') ?? 'ADMIN';

@@ -6,6 +6,7 @@ import Layout from "../layouts/Layout.astro";
 import LoginForm from "../components/islands/LoginForm";
 import { GraduationCap } from "lucide-react";
 import { branding } from "@wmchpro/data";
+import { Toaster } from "sonner";
 ---
 
 <Layout
@@ -15,6 +16,7 @@ import { branding } from "@wmchpro/data";
   hideFooter={true}
   hideNavbar={true}
 >
+  <Toaster client:load richColors position="top-right" />
   <div class="h-screen overflow-hidden grid lg:grid-cols-2">
     {/* Left: Branding */}
     <div

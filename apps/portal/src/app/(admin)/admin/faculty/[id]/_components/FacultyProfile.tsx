@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   ArrowLeft,
   Phone,
@@ -16,10 +16,17 @@ import {
   Download,
   Droplets,
   User,
+  Plus,
+  Trash2,
+  Loader2,
+  X,
 } from "lucide-react";
 import { Badge } from "@wmchpro/ui";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { clientApi } from "@/lib/api-client";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 interface Props {
   initialFaculty: any;
@@ -29,9 +36,81 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 
 export function FacultyProfile({ initialFaculty }: Props) {
   const router = useRouter();
-  const [faculty] = useState(initialFaculty);
+  const [faculty, setFaculty] = useState(initialFaculty);
   const [activeTab, setActiveTab] = useState<"overview" | "subjects" | "timetable" | "attendance">("overview");
   const idCardRef = useRef<HTMLDivElement>(null);
+
+  // ── Subject assignment state ──
+  const [showAssignForm, setShowAssignForm] = useState(false);
+  const [batches, setBatches] = useState<any[]>([]);
+  const [subjects, setSubjects] = useState<any[]>([]);
+  const [selectedBatchId, setSelectedBatchId] = useState("");
+  const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>([]);
+  const [assigning, setAssigning] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [assignError, setAssignError] = useState("");
+
+  const refetchFaculty = useCallback(async () => {
+    const res = await clientApi.get<any>(`/admin/faculty/${faculty.id}`);
+    if (res.success && res.data) setFaculty(res.data);
+  }, [faculty.id]);
+
+  // Fetch batches when assign form opens
+  useEffect(() => {
+    if (!showAssignForm) return;
+    clientApi.get<any[]>('/admin/batches?limit=100').then((res) => {
+      if (res.success && res.data) setBatches(res.data);
+    });
+  }, [showAssignForm]);
+
+  // Fetch subjects when batch changes
+  useEffect(() => {
+    if (!selectedBatchId) { setSubjects([]); return; }
+    const batch = batches.find((b: any) => b.id === selectedBatchId);
+    const programId = batch?.programId || batch?.program?.id;
+    if (!programId) return;
+    clientApi.get<any[]>(`/admin/subjects?programId=${programId}&limit=200`).then((res) => {
+      if (res.success && res.data) setSubjects(res.data);
+    });
+  }, [selectedBatchId, batches]);
+
+  const handleAssignSubjects = async () => {
+    if (!selectedBatchId || selectedSubjectIds.length === 0) return;
+    setAssigning(true);
+    setAssignError("");
+    const res = await clientApi.post('/admin/faculty-subjects/bulk', {
+      facultyId: faculty.id,
+      batchId: selectedBatchId,
+      subjectIds: selectedSubjectIds,
+    });
+    setAssigning(false);
+    if (res.success) {
+      setSelectedSubjectIds([]);
+      setSelectedBatchId("");
+      setShowAssignForm(false);
+      await refetchFaculty();
+    } else {
+      setAssignError((res as any).error || 'Failed to assign subjects');
+    }
+  };
+
+  const handleRemoveSubject = async (subjectId: string, batchId: string) => {
+    const key = `${subjectId}-${batchId}`;
+    setRemoving(key);
+    await fetch('/api/v1/admin/faculty-subjects', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ facultyId: faculty.id, subjectId, batchId }),
+    });
+    setRemoving(null);
+    await refetchFaculty();
+  };
+
+  const toggleSubjectId = (id: string) => {
+    setSelectedSubjectIds((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
+    );
+  };
 
   // Flatten timetable entries from all subjects
   const allTimetableEntries = (faculty.facultySubjects || []).flatMap((fs: any) =>
@@ -46,8 +125,9 @@ export function FacultyProfile({ initialFaculty }: Props) {
   // Group timetable by day
   const timetableByDay: Record<number, any[]> = {};
   allTimetableEntries.forEach((entry: any) => {
-    if (!timetableByDay[entry.dayOfWeek]) timetableByDay[entry.dayOfWeek] = [];
-    timetableByDay[entry.dayOfWeek].push(entry);
+    const dayIndex = new Date(entry.date).getDay();
+    if (!timetableByDay[dayIndex]) timetableByDay[dayIndex] = [];
+    timetableByDay[dayIndex].push(entry);
   });
   Object.values(timetableByDay).forEach((entries) =>
     entries.sort((a: any, b: any) => a.startTime.localeCompare(b.startTime))
@@ -106,7 +186,7 @@ export function FacultyProfile({ initialFaculty }: Props) {
         <div className="flex flex-col items-center text-center shrink-0 w-full md:w-56">
           <div className="w-32 h-32 rounded-full bg-primary-50 flex items-center justify-center text-5xl font-bold text-primary-700 overflow-hidden relative mb-4 shadow-inner">
             {faculty.profile?.avatarUrl ? (
-              <Image src={faculty.profile.avatarUrl} alt={faculty.profile.fullName} fill className="object-cover" />
+              <Image src={`${API_URL}${faculty.profile.avatarUrl}`} alt={faculty.profile.fullName} fill className="object-cover" />
             ) : (
               faculty.profile?.fullName?.charAt(0)
             )}
@@ -407,12 +487,110 @@ export function FacultyProfile({ initialFaculty }: Props) {
           {/* ── Subjects ── */}
           {activeTab === "subjects" && (
             <div className="space-y-4">
-              {subjectsCount === 0 ? (
+              {/* Assign Subject Button / Form */}
+              {!showAssignForm ? (
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => setShowAssignForm(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Assign Subjects
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-surface rounded-xl border border-border p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-bold text-foreground">Assign Subjects</h4>
+                    <button onClick={() => { setShowAssignForm(false); setAssignError(''); setSelectedBatchId(''); setSelectedSubjectIds([]); }} className="p-1 rounded-lg hover:bg-surface-2 text-muted cursor-pointer">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {assignError && (
+                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{assignError}</div>
+                  )}
+
+                  {/* Batch Selection */}
+                  <div>
+                    <label className="block text-xs font-medium text-muted mb-1.5">Select Batch</label>
+                    <select
+                      value={selectedBatchId}
+                      onChange={(e) => { setSelectedBatchId(e.target.value); setSelectedSubjectIds([]); }}
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:ring-2 focus:ring-primary-500 text-foreground"
+                    >
+                      <option value="">Choose a batch...</option>
+                      {batches.map((b: any) => (
+                        <option key={b.id} value={b.id}>{b.name} ({b.program?.shortName || b.program?.name})</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Subject Multi-Select */}
+                  {selectedBatchId && (
+                    <div>
+                      <label className="block text-xs font-medium text-muted mb-1.5">Select Subjects ({selectedSubjectIds.length} selected)</label>
+                      {subjects.length === 0 ? (
+                        <p className="text-xs text-muted py-2">No subjects found for this batch&apos;s program.</p>
+                      ) : (
+                        <div className="max-h-56 overflow-y-auto border border-border rounded-lg divide-y divide-border">
+                          {subjects.map((s: any) => {
+                            // Check if already assigned in this batch
+                            const alreadyAssigned = (faculty.facultySubjects || []).some(
+                              (fs: any) => fs.subjectId === s.id && fs.batchId === selectedBatchId
+                            );
+                            const checked = selectedSubjectIds.includes(s.id);
+                            return (
+                              <label
+                                key={s.id}
+                                className={`flex items-center gap-3 px-3 py-2.5 text-sm cursor-pointer transition-colors ${
+                                  alreadyAssigned ? 'bg-surface-2/50 opacity-60' : checked ? 'bg-primary-50' : 'hover:bg-surface-2'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={alreadyAssigned}
+                                  onChange={() => toggleSubjectId(s.id)}
+                                  className="rounded border-border text-primary-600 focus:ring-primary-500"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <span className="font-medium text-foreground">{s.name}</span>
+                                  <span className="text-xs text-muted ml-2">({s.code} • Sem {s.semester})</span>
+                                </div>
+                                {alreadyAssigned && (
+                                  <span className="text-[10px] text-emerald-600 font-semibold">Already Assigned</span>
+                                )}
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Assign Button */}
+                  <div className="flex justify-end">
+                    <button
+                      onClick={handleAssignSubjects}
+                      disabled={assigning || selectedSubjectIds.length === 0}
+                      className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      {assigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                      {assigning ? 'Assigning...' : `Assign ${selectedSubjectIds.length} Subject${selectedSubjectIds.length !== 1 ? 's' : ''}`}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Existing Subjects Table */}
+              {subjectsCount === 0 && !showAssignForm ? (
                 <div className="flex flex-col items-center justify-center py-12 text-muted">
                   <BookOpen className="w-12 h-12 mb-3" />
                   <p>No subjects assigned to this faculty.</p>
+                  <p className="text-xs mt-1">Click &ldquo;Assign Subjects&rdquo; above to get started.</p>
                 </div>
-              ) : (
+              ) : subjectsCount > 0 ? (
                 <div className="bg-surface rounded-lg border border-border overflow-hidden">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
@@ -422,22 +600,36 @@ export function FacultyProfile({ initialFaculty }: Props) {
                         <th className="px-4 py-3 font-semibold text-muted">Program</th>
                         <th className="px-4 py-3 font-semibold text-muted">Batch</th>
                         <th className="px-4 py-3 font-semibold text-muted">Semester</th>
+                        <th className="px-4 py-3 font-semibold text-muted text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {(faculty.facultySubjects || []).map((fs: any, i: number) => (
-                        <tr key={i}>
-                          <td className="px-4 py-3 font-medium text-foreground">{fs.subject?.name}</td>
-                          <td className="px-4 py-3 font-mono text-xs text-muted">{fs.subject?.code}</td>
-                          <td className="px-4 py-3 text-foreground">{fs.subject?.program?.shortName || '—'}</td>
-                          <td className="px-4 py-3 text-muted">{fs.batch?.name || '—'}</td>
-                          <td className="px-4 py-3 text-muted">Sem {fs.subject?.semester}</td>
-                        </tr>
-                      ))}
+                      {(faculty.facultySubjects || []).map((fs: any, i: number) => {
+                        const removeKey = `${fs.subjectId}-${fs.batchId}`;
+                        return (
+                          <tr key={i} className="group hover:bg-surface-2/50 transition-colors">
+                            <td className="px-4 py-3 font-medium text-foreground">{fs.subject?.name}</td>
+                            <td className="px-4 py-3 font-mono text-xs text-muted">{fs.subject?.code}</td>
+                            <td className="px-4 py-3 text-foreground">{fs.subject?.program?.shortName || '—'}</td>
+                            <td className="px-4 py-3 text-muted">{fs.batch?.name || '—'}</td>
+                            <td className="px-4 py-3 text-muted">Sem {fs.subject?.semester}</td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                onClick={() => handleRemoveSubject(fs.subjectId, fs.batchId)}
+                                disabled={removing === removeKey}
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-50"
+                                title="Remove assignment"
+                              >
+                                {removing === removeKey ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
-              )}
+              ) : null}
             </div>
           )}
 

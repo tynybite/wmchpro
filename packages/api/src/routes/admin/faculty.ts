@@ -71,7 +71,7 @@ adminFaculty.get('/:id', async (c) => {
             include: {
               program: { select: { name: true, shortName: true } },
               timetableEntries: {
-                select: { id: true, dayOfWeek: true, startTime: true, endTime: true, room: true, batchId: true, batch: { select: { name: true } } },
+                select: { id: true, date: true, startTime: true, endTime: true, room: true, batchId: true, batch: { select: { name: true } } },
               },
             },
           },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { clientApi } from "@/lib/api-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -21,13 +21,15 @@ import { Badge } from "@wmchpro/ui";
 import Link from "next/link";
 import Image from "next/image";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
+
 interface Props {
   initialFaculty: any[];
   initialTotalCount: number;
 }
 
 // ── Add Faculty Wizard (4 Steps) ────────────────────────────────
-const WIZARD_STEPS = ["Basic Info", "Academic", "Documents", "Review"];
+const WIZARD_STEPS = ["Basic Info", "Academic", "Documents", "Subjects", "Review"];
 
 interface DocFile { fieldName: string; file?: File; preview?: string; uploadedUrl?: string; uploading?: boolean; }
 
@@ -61,6 +63,61 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
 
   // Step 3: Documents
   const [docs, setDocs] = useState<DocFile[]>([]);
+
+  // Step 4: Subjects
+  const [wizBatches, setWizBatches] = useState<any[]>([]);
+  const [wizSubjects, setWizSubjects] = useState<any[]>([]);
+  const [wizSelectedBatchId, setWizSelectedBatchId] = useState("");
+  const [wizSelectedSubjectIds, setWizSelectedSubjectIds] = useState<string[]>([]);
+  const [wizAssignments, setWizAssignments] = useState<{ batchId: string; batchName: string; subjectIds: string[]; subjectNames: string[] }[]>([]);
+
+  // Fetch batches when reaching subjects step
+  useEffect(() => {
+    if (step === 3 && wizBatches.length === 0) {
+      clientApi.get<any[]>('/admin/batches?limit=100').then((res) => {
+        if (res.success && res.data) setWizBatches(res.data);
+      });
+    }
+  }, [step, wizBatches.length]);
+
+  // Fetch subjects when batch changes in wizard
+  useEffect(() => {
+    if (!wizSelectedBatchId) { setWizSubjects([]); return; }
+    const batch = wizBatches.find((b: any) => b.id === wizSelectedBatchId);
+    const programId = batch?.programId || batch?.program?.id;
+    if (!programId) return;
+    clientApi.get<any[]>(`/admin/subjects?programId=${programId}&limit=200`).then((res) => {
+      if (res.success && res.data) setWizSubjects(res.data);
+    });
+  }, [wizSelectedBatchId, wizBatches]);
+
+  const handleAddBatchAssignment = () => {
+    if (!wizSelectedBatchId || wizSelectedSubjectIds.length === 0) return;
+    const batch = wizBatches.find((b: any) => b.id === wizSelectedBatchId);
+    const subjectNames = wizSubjects.filter((s: any) => wizSelectedSubjectIds.includes(s.id)).map((s: any) => `${s.name} (${s.code})`);
+    // Replace existing assignment for same batch, or add new
+    setWizAssignments((prev) => {
+      const filtered = prev.filter((a) => a.batchId !== wizSelectedBatchId);
+      return [...filtered, {
+        batchId: wizSelectedBatchId,
+        batchName: batch?.name || wizSelectedBatchId,
+        subjectIds: wizSelectedSubjectIds,
+        subjectNames,
+      }];
+    });
+    setWizSelectedBatchId("");
+    setWizSelectedSubjectIds([]);
+  };
+
+  const handleRemoveWizAssignment = (batchId: string) => {
+    setWizAssignments((prev) => prev.filter((a) => a.batchId !== batchId));
+  };
+
+  const toggleWizSubjectId = (id: string) => {
+    setWizSelectedSubjectIds((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
+    );
+  };
 
   const slug = fullName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') || 'temp';
 
@@ -135,7 +192,7 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
       fileName: d.file?.name,
     }));
 
-    const res = await clientApi.post("/admin/faculty", {
+    const res = await clientApi.post<any>("/admin/faculty", {
       fullName: fullName.trim(),
       email: email.trim(),
       phone: phone.trim() || undefined,
@@ -150,11 +207,21 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
       experience: experience.trim() || undefined,
       documents,
     });
-    setSaving(false);
 
-    if (res.success) {
+    if (res.success && res.data) {
+      // Assign subjects if any were selected
+      const facultyId = res.data.id;
+      for (const assignment of wizAssignments) {
+        await clientApi.post('/admin/faculty-subjects/bulk', {
+          facultyId,
+          batchId: assignment.batchId,
+          subjectIds: assignment.subjectIds,
+        });
+      }
+      setSaving(false);
       onCreated();
     } else {
+      setSaving(false);
       setError((res as any).error || "Failed to create faculty member");
     }
   };
@@ -290,7 +357,7 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
                     {doc?.preview ? (
                       <div className="relative w-full h-24 rounded-lg overflow-hidden mb-2 bg-white border border-border">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={doc.preview} alt={label} className="w-full h-full object-contain" />
+                        <img src={doc.preview.startsWith('blob:') ? doc.preview : `${API_URL}${doc.preview}`} alt={label} className="w-full h-full object-contain" />
                         {doc.uploading && (
                           <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                             <Loader2 className="w-5 h-5 animate-spin text-white" />
@@ -332,8 +399,91 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
           </div>
         )}
 
-        {/* ── Step 4: Review ── */}
+        {/* ── Step 4: Subjects (Optional) ── */}
         {step === 3 && (
+          <div className="space-y-4">
+            <p className="text-xs text-muted">Optionally assign subjects to this faculty member. You can also do this later from their profile.</p>
+
+            {/* Batch Selector + Subject Picker */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">Select Batch</label>
+                <select
+                  value={wizSelectedBatchId}
+                  onChange={(e) => { setWizSelectedBatchId(e.target.value); setWizSelectedSubjectIds([]); }}
+                  className={inputClass}
+                >
+                  <option value="">Choose a batch...</option>
+                  {wizBatches.map((b: any) => (
+                    <option key={b.id} value={b.id}>{b.name} ({b.program?.shortName || b.program?.name})</option>
+                  ))}
+                </select>
+              </div>
+
+              {wizSelectedBatchId && (
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">Select Subjects ({wizSelectedSubjectIds.length} selected)</label>
+                  {wizSubjects.length === 0 ? (
+                    <p className="text-xs text-muted py-2">No subjects found for this batch&apos;s program.</p>
+                  ) : (
+                    <div className="max-h-48 overflow-y-auto border border-border rounded-lg divide-y divide-border">
+                      {wizSubjects.map((s: any) => {
+                        const checked = wizSelectedSubjectIds.includes(s.id);
+                        return (
+                          <label
+                            key={s.id}
+                            className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer transition-colors ${checked ? 'bg-primary-50' : 'hover:bg-surface-2'}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleWizSubjectId(s.id)}
+                              className="rounded border-border text-primary-600 focus:ring-primary-500"
+                            />
+                            <span className="font-medium text-foreground">{s.name}</span>
+                            <span className="text-xs text-muted">({s.code} • Sem {s.semester})</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {wizSelectedSubjectIds.length > 0 && (
+                    <button
+                      onClick={handleAddBatchAssignment}
+                      className="mt-2 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add {wizSelectedSubjectIds.length} Subject{wizSelectedSubjectIds.length !== 1 ? 's' : ''}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Added Assignments Summary */}
+            {wizAssignments.length > 0 && (
+              <div className="space-y-2 mt-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted">Assigned ({wizAssignments.reduce((sum, a) => sum + a.subjectIds.length, 0)} subjects)</h4>
+                {wizAssignments.map((a) => (
+                  <div key={a.batchId} className="bg-surface-2 rounded-lg p-3 border border-border">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-semibold text-foreground">{a.batchName}</span>
+                      <button onClick={() => handleRemoveWizAssignment(a.batchId)} className="text-xs text-red-500 hover:text-red-600 font-medium cursor-pointer">Remove</button>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {a.subjectNames.map((name, i) => (
+                        <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200 font-medium">{name}</span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Step 5: Review ── */}
+        {step === 4 && (
           <div className="space-y-4">
             <div className="bg-surface-2 rounded-xl p-4 border border-border">
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-3">Basic Information</h4>
@@ -371,6 +521,19 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 })}
               </div>
             </div>
+            {wizAssignments.length > 0 && (
+              <div className="bg-surface-2 rounded-xl p-4 border border-border">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-3">Subjects ({wizAssignments.reduce((sum, a) => sum + a.subjectIds.length, 0)})</h4>
+                <div className="space-y-2">
+                  {wizAssignments.map((a) => (
+                    <div key={a.batchId}>
+                      <span className="text-xs font-semibold text-foreground">{a.batchName}:</span>
+                      <span className="text-xs text-muted ml-1">{a.subjectNames.join(', ')}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -386,7 +549,7 @@ function AddFacultyModal({ onClose, onCreated }: { onClose: () => void; onCreate
             </button>
           )}
           <div className="flex-1" />
-          {step < 3 ? (
+          {step < 4 ? (
             <button
               onClick={handleNext}
               className="px-6 py-2.5 text-sm font-medium rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors flex items-center gap-2 cursor-pointer"
@@ -751,7 +914,7 @@ export function FacultyManager({ initialFaculty, initialTotalCount }: Props) {
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full bg-primary-50 flex flex-shrink-0 items-center justify-center text-primary-700 font-bold overflow-hidden relative">
                             {f.profile?.avatarUrl ? (
-                              <Image src={f.profile.avatarUrl} alt={f.profile.fullName} fill className="object-cover" />
+                              <Image src={`${API_URL}${f.profile.avatarUrl}`} alt={f.profile.fullName} fill className="object-cover" />
                             ) : (
                               f.profile?.fullName?.charAt(0) || <UserCheck className="w-4 h-4" />
                             )}

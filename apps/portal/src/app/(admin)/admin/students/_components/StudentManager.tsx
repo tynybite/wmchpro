@@ -17,10 +17,12 @@ import {
   Check,
   AlertTriangle,
 } from "lucide-react";
-import { Badge } from "@wmchpro/ui";
 import Link from "next/link";
+import { Badge } from "@wmchpro/ui";
 import Image from "next/image";
 import type { Student } from "@wmchpro/types";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 interface Props {
   initialStudents: Student[];
@@ -304,7 +306,7 @@ export function StudentManager({ initialStudents, initialTotalCount }: Props) {
               <thead>
                 <tr className="bg-surface-2/50 border-b border-border">
                   <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap">Student</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap">Enrollment No.</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap">Roll No.</th>
                   <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap">Program / Batch</th>
                   <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap">Status</th>
                   <th className="px-6 py-4 text-xs font-semibold text-muted uppercase tracking-wider whitespace-nowrap text-right">Actions</th>
@@ -351,7 +353,7 @@ export function StudentManager({ initialStudents, initialTotalCount }: Props) {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm font-medium text-foreground">{student.enrollmentNumber}</span>
+                        <span className="text-sm font-medium text-foreground">{student.rollNumber || 'Not Assigned'}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <p className="text-sm text-foreground">{student.batch?.program?.shortName || "No Program"}</p>

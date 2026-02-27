@@ -7,17 +7,34 @@ import { requirePermission } from '../../middleware/rbac';
 const adminTimetable = new Hono();
 adminTimetable.use('*', requireAuth, requirePermission('timetable:read'));
 
-// GET /admin/timetable?batchId=xxx
+// GET /admin/timetable
 adminTimetable.get('/', async (c) => {
   const batchId = c.req.query('batchId');
-  if (!batchId) return c.json({ success: false, error: 'batchId is required' }, 400);
+  const startDateStr = c.req.query('startDate');
+  const endDateStr = c.req.query('endDate');
+
+  const where: any = {};
+  if (batchId) where.batchId = batchId;
+  
+  if (startDateStr && endDateStr) {
+    where.date = {
+      gte: new Date(startDateStr),
+      lte: new Date(endDateStr),
+    };
+  }
 
   const entries = await db.timetableEntry.findMany({
-    where: { batchId },
-    orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
+    where,
+    orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     include: {
-      subject: { select: { name: true, code: true } },
-      batch: { select: { name: true } },
+      subject: { select: { name: true, code: true, semester: true } },
+      batch: { 
+        select: { 
+          name: true, 
+          currentSemester: true,
+          program: { select: { name: true, shortName: true } }
+        } 
+      },
     },
   });
 
@@ -28,7 +45,7 @@ adminTimetable.get('/', async (c) => {
 const createEntrySchema = z.object({
   batchId: z.string().min(1),
   subjectId: z.string().min(1),
-  dayOfWeek: z.number().int().min(0).max(6),
+  date: z.string(), // YYYY-MM-DD
   startTime: z.string().regex(/^\d{2}:\d{2}$/),
   endTime: z.string().regex(/^\d{2}:\d{2}$/),
   room: z.string().optional(),
@@ -40,20 +57,70 @@ adminTimetable.post('/', requirePermission('timetable:write'), async (c) => {
   if (!result.success) return c.json({ success: false, errors: result.error.flatten() }, 400);
 
   const entry = await db.timetableEntry.create({
-    data: result.data,
+    data: {
+      ...result.data,
+      date: new Date(result.data.date),
+    },
     include: {
-      subject: { select: { name: true, code: true } },
-      batch: { select: { name: true } },
+      subject: { select: { name: true, code: true, semester: true } },
+      batch: { select: { name: true, currentSemester: true } },
     },
   });
 
   return c.json({ success: true, data: entry }, 201);
 });
 
+// POST /admin/timetable/copy
+const copyEntrySchema = z.object({
+  batchId: z.string().min(1),
+  sourceDate: z.string(),
+  targetDates: z.array(z.string()).min(1),
+});
+
+adminTimetable.post('/copy', requirePermission('timetable:write'), async (c) => {
+  const body = await c.req.json();
+  const result = copyEntrySchema.safeParse(body);
+  if (!result.success) return c.json({ success: false, errors: result.error.flatten() }, 400);
+
+  const { batchId, sourceDate, targetDates } = result.data;
+  
+  const sourceEntries = await db.timetableEntry.findMany({
+    where: { batchId, date: new Date(sourceDate) }
+  });
+
+  if (sourceEntries.length === 0) {
+    return c.json({ success: false, error: 'No entries found on source date' }, 404);
+  }
+
+  const newEntries = [];
+  for (const targetDateStr of targetDates) {
+    const tDate = new Date(targetDateStr);
+    for (const entry of sourceEntries) {
+      newEntries.push({
+        batchId: entry.batchId,
+        subjectId: entry.subjectId,
+        date: tDate,
+        startTime: entry.startTime,
+        endTime: entry.endTime,
+        room: entry.room,
+      });
+    }
+  }
+
+  // Use createMany to insert them, ignoring duplicates if needed
+  // Using Prisma's createMany with skipDuplicates
+  const created = await db.timetableEntry.createMany({
+    data: newEntries,
+    skipDuplicates: true,
+  });
+
+  return c.json({ success: true, message: `Copied ${created.count} entries.` }, 201);
+});
+
 // PATCH /admin/timetable/:id
 const updateEntrySchema = z.object({
   subjectId: z.string().min(1).optional(),
-  dayOfWeek: z.number().int().min(0).max(6).optional(),
+  date: z.string().optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   room: z.string().nullable().optional(),
@@ -64,12 +131,17 @@ adminTimetable.patch('/:id', requirePermission('timetable:write'), async (c) => 
   const result = updateEntrySchema.safeParse(body);
   if (!result.success) return c.json({ success: false, errors: result.error.flatten() }, 400);
 
+  const { date, ...rest } = result.data;
+
   const entry = await db.timetableEntry.update({
     where: { id: c.req.param('id') },
-    data: result.data,
+    data: {
+      ...rest,
+      ...(date && { date: new Date(date) }),
+    },
     include: {
-      subject: { select: { name: true, code: true } },
-      batch: { select: { name: true } },
+      subject: { select: { name: true, code: true, semester: true } },
+      batch: { select: { name: true, currentSemester: true } },
     },
   });
 

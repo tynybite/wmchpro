@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Checkbox } from "../ui/checkbox";
+import { toast } from "sonner";
 
 const API_URL = (import.meta as any).env?.PUBLIC_API_URL ?? '';
 const PORTAL_URL = (import.meta as any).env?.PUBLIC_PORTAL_URL ?? '';
@@ -49,10 +50,12 @@ export default function LoginForm() {
       const result = await response.json();
 
       if (!response.ok) {
-        setError(result.error || "Login failed");
+        toast.error(result.error || "Login failed. Please check your credentials.");
         setLoading(false);
         return;
       }
+
+      toast.success("Login successful!");
 
       const { 
         authCode, 
@@ -116,7 +119,7 @@ export default function LoginForm() {
 
       window.location.href = callbackUrl.toString();
     } catch {
-      setError("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.");
       setLoading(false);
     }
   };
@@ -136,10 +139,12 @@ export default function LoginForm() {
       const result = await response.json();
 
       if (!response.ok) {
-        setError(result.error || "Verification failed");
+        toast.error(result.error || "Verification code is invalid or expired.");
         setLoading(false);
         return;
       }
+
+      toast.success("2FA Verification successful!");
 
       const { authCode } = result.data;
 
@@ -153,7 +158,7 @@ export default function LoginForm() {
       if (rememberMe) callbackUrl.searchParams.set('remember', '1');
       window.location.href = callbackUrl.toString();
     } catch {
-      setError("Something went wrong verifying your code.");
+      toast.error("Something went wrong verifying your code.");
       setLoading(false);
     }
   };
@@ -209,13 +214,6 @@ export default function LoginForm() {
     // OTP Form for the selected method
     return (
       <form onSubmit={handleVerify2FA} className="space-y-6 mt-8">
-        {error && (
-          <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
         <div className="space-y-3 text-center mb-8">
           <h3 className="text-[1.75rem] font-bold text-slate-900 font-serif tracking-tight leading-tight">Verification Code</h3>
           <p className="text-[15px] text-slate-500 font-medium">
@@ -281,13 +279,6 @@ export default function LoginForm() {
       </div>
 
       <form onSubmit={handleLogin} className="space-y-6 mt-2">
-      {error && (
-        <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          <span>{error}</span>
-        </div>
-      )}
-
       <div className="space-y-2">
         <Label htmlFor="email" className="text-slate-700 font-semibold">Email Address</Label>
         <Input

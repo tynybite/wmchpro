@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: "View details, upload results, and publish exam marks.",
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function ExamDetailsPage(props: { params: Promise<{ id: string }> }) {
   const token = await getServerToken();
   const params = await props.params;

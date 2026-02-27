@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { SecurityManager } from './SecurityManager';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
+
 interface ProfileData {
   id: string;
   email: string;
@@ -189,7 +191,7 @@ export default function ProfilePage() {
                    Wadeh Medical College <span className="font-light opacity-80">&amp;</span> Hospital
                  </h2>
                  <p className="text-primary-100/80 text-xs tracking-[0.2em] uppercase font-semibold mt-1.5">
-                   Administration Portal
+                   {user.role === 'TEACHER' ? 'Faculty Portal' : user.role === 'STUDENT' ? 'Student Portal' : 'Administration Portal'}
                  </p>
               </div>
             </div>
@@ -203,7 +205,7 @@ export default function ProfilePage() {
                     {uploadingAvatar ? (
                        <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
                     ) : user.profile?.avatarUrl ? (
-                      <img src={user.profile.avatarUrl} alt={user.profile.fullName} className="w-full h-full object-cover" />
+                      <img src={user.profile.avatarUrl.startsWith('/api/') ? user.profile.avatarUrl : `${API_URL}${user.profile.avatarUrl}`} alt={user.profile.fullName} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-3xl font-bold text-primary-600 font-display">{initials}</span>
                     )}

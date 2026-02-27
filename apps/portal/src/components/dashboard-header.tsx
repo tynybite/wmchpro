@@ -8,6 +8,16 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { cn } from '@wmchpro/ui';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+
+// Avatar URLs have two patterns:
+// - Admin: /api/v1/auth/avatar/... (portal-relative, use as-is)
+// - Faculty/Student: /uploads/... (API-relative, needs API_URL prefix)
+function resolveAvatarUrl(url: string) {
+  if (url.startsWith('/api/') || url.startsWith('http')) return url;
+  return `${API_URL}${url}`;
+}
+
 export function DashboardHeader() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
@@ -86,7 +96,7 @@ export function DashboardHeader() {
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-100 dark:bg-primary-900/30 overflow-hidden">
             {userAvatar ? (
-              <Image src={userAvatar} alt={userName} width={32} height={32} className="w-full h-full object-cover" unoptimized />
+              <Image src={resolveAvatarUrl(userAvatar)} alt={userName} width={32} height={32} className="w-full h-full object-cover" unoptimized />
             ) : userInitials ? (
               <span className="text-xs font-bold text-primary-600 dark:text-primary-400">{userInitials}</span>
             ) : (

@@ -6,18 +6,25 @@ import {
   LayoutDashboard, Users, FileText, GraduationCap,
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
-  ChevronDown, Calendar, BookOpen, Award, Inbox
+  ChevronDown, Calendar, BookOpen, Award, Inbox,
+  Library, Wallet, ClipboardCheck, Trophy
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
 import { useSidebar } from './sidebar-context';
+
+interface SubItem {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+}
 
 interface NavItem {
   label: string;
   href?: string;
   icon: React.ReactNode;
   permission?: string;
-  subItems?: { label: string; href: string }[];
+  subItems?: SubItem[];
 }
 
 const navItems: NavItem[] = [
@@ -25,22 +32,40 @@ const navItems: NavItem[] = [
   { label: 'Users', href: '/admin/users', icon: <Users className="h-5 w-5" />, permission: 'users:read' },
   { label: 'Leads', href: '/admin/leads', icon: <Inbox className="h-5 w-5" />, permission: 'leads:read' },
   { label: 'Applications', href: '/admin/applications', icon: <FileText className="h-5 w-5" />, permission: 'applications:read' },
-  { label: 'Students', href: '/admin/students', icon: <GraduationCap className="h-5 w-5" />, permission: 'students:read' },
+  { label: 'Programs', href: '/admin/programs', icon: <Library className="h-5 w-5" />, permission: 'programs:read' },
+  {
+    label: 'Academics',
+    icon: <GraduationCap className="h-5 w-5" />,
+    permission: 'students:read',
+    subItems: [
+      { label: 'Students', href: '/admin/students', icon: <Users className="h-4 w-4" /> },
+      { label: 'Batches', href: '/admin/batches', icon: <Target className="h-4 w-4" /> },
+      { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-4 w-4" /> },
+      { label: 'Exams', href: '/admin/exams', icon: <Award className="h-4 w-4" /> },
+      { label: 'Results', href: '/admin/results', icon: <Trophy className="h-4 w-4" /> },
+    ]
+  },
   { label: 'Faculty', href: '/admin/faculty', icon: <BookUser className="h-5 w-5" />, permission: 'faculty:read' },
-  { label: 'News', href: '/admin/news', icon: <Newspaper className="h-5 w-5" />, permission: 'news:write' },
-  { label: 'Notices', href: '/admin/notices', icon: <Bell className="h-5 w-5" />, permission: 'notices:write' },
+  { label: 'Attendance', href: '/admin/attendance', icon: <ClipboardCheck className="h-5 w-5" />, permission: 'attendance:read' },
   { label: 'Timetable', href: '/admin/timetable', icon: <Calendar className="h-5 w-5" />, permission: 'timetable:read' },
-  { label: 'Batches', href: '/admin/batches', icon: <Users className="h-5 w-5" />, permission: 'batches:read' },
-  { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-5 w-5" />, permission: 'subjects:read' },
-  { label: 'Exams', href: '/admin/exams', icon: <Award className="h-5 w-5" />, permission: 'exams:read' },
+  { label: 'Finance', href: '/admin/finance', icon: <Wallet className="h-5 w-5" />, permission: 'fees:read' },
   { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
   { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
-  { 
-    label: 'Settings', 
-    icon: <Settings className="h-5 w-5" />, 
+  {
+    label: 'Communication',
+    icon: <Bell className="h-5 w-5" />,
+    permission: 'notices:write',
+    subItems: [
+      { label: 'News', href: '/admin/news', icon: <Newspaper className="h-4 w-4" /> },
+      { label: 'Notices', href: '/admin/notices', icon: <Bell className="h-4 w-4" /> },
+    ]
+  },
+  {
+    label: 'Settings',
+    icon: <Settings className="h-5 w-5" />,
     permission: 'settings:read',
     subItems: [
-      { label: 'Branding', href: '/admin/settings/branding' },
+      { label: 'Branding', href: '/admin/settings/branding', icon: <Target className="h-4 w-4" /> },
     ]
   },
 ];
@@ -54,7 +79,10 @@ export default function AdminSidebar() {
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
 
   const toggleSubmenu = (label: string) => {
-    setExpandedMenus((prev) => ({ ...prev, [label]: !prev[label] }));
+    setExpandedMenus((prev) => {
+      const isCurrentlyOpen = prev[label] ?? false;
+      return { ...prev, [label]: !isCurrentlyOpen };
+    });
   };
 
   useEffect(() => {
@@ -109,7 +137,11 @@ export default function AdminSidebar() {
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto custom-scrollbar">
         {visibleItems.map((item) => {
           const hasActiveSubItem = item.subItems?.some(sub => isActive(sub.href));
-          const isExpanded = expandedMenus[item.label] || hasActiveSubItem;
+          // If user has explicitly toggled this menu, use that state.
+          // Otherwise, auto-expand if a child is active.
+          const isExpanded = expandedMenus[item.label] !== undefined
+            ? expandedMenus[item.label]
+            : !!hasActiveSubItem;
           
           return (
             <div key={item.label} className="space-y-1">
@@ -142,7 +174,7 @@ export default function AdminSidebar() {
                 )}
               </a>
               {!collapsed && item.subItems && isExpanded && (
-                <div className="pl-11 pr-3 space-y-1 mt-1">
+                <div className="pl-5 pr-3 space-y-0.5 mt-1">
                   {item.subItems.map((sub) => (
                     <a
                       key={sub.href}
@@ -153,12 +185,13 @@ export default function AdminSidebar() {
                         setMobileOpen(false);
                       }}
                       className={cn(
-                        'block px-3 py-2 rounded-md text-sm transition-colors',
+                        'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors',
                         isActive(sub.href)
                           ? 'text-primary-600 font-medium bg-primary-50'
                           : 'text-muted hover:text-foreground hover:bg-surface-2'
                       )}
                     >
+                      {sub.icon}
                       {sub.label}
                     </a>
                   ))}

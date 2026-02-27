@@ -1,46 +1,35 @@
-# Wadeh SEO and Knowledge Panel Optimization Plan
+# Plan: TimetableManager UI/UX Redesign
 
-## Objective
+**Goal:** Redesign the Timetable Manager interface to provide a significantly better user experience, following modern, elegant design principles (inspired by B2B SaaS calendars, e.g., Linear, Cron, or Google Calendar).
 
-To achieve a rich Google Search result for "wadeh" comparable to the Knowledge Panel and detailed sitelinks seen for "Sun Web Service," we need to implement best-in-class `<head>` meta properties, JSON-LD Schema.org structured data, and semantic HTML structure.
+## Orchestrated Execution Plan
 
-> [!IMPORTANT]
-> The large panel on the right side of the search result is a **Google Knowledge Panel**, specifically derived from a **Google Business Profile (formerly Google My Business)**.
-> **Manual User Action Required:** The business owner must register "Wadeh Medical College & Hospital" on Google Business Profile, verify the address, and fill in complete details (phone, logo, website, opening hours, products/programs). This cannot be done via code. The code changes below will feed structured data to corroborate this profile.
+This task will require the coordination of the following specialized agents to ensure a high-quality UI/UX implementation:
 
-## Proposed Changes
+### Phase 1: Planning (Current)
 
-### 1. Comprehensive Structured Data (Schema.org)
+- Analyzed the current UI: The current CSS grid works but lacks visual hierarchy, feels clunky, and the interaction for adding/copying slots could be more intuitive.
+- **Proposed Changes:**
+  - **Layout:** Switch to a more standard timeline/calendar view. A clean horizontal week navigator with smooth transitions.
+  - **Visuals:** Use soft borders, subtle shadows, glassmorphism hints on the header (from `ui-ux-pro-max` guidelines), and refined typography. Give batch color tags a more premium look.
+  - **Interactions:** Ensure clear hover states, better empty states with custom SVGs/icons, and a more polished sliding modal or sheet for adding slots instead of a basic center modal.
 
-- **LocalBusiness / CollegeOrUniversity Schema:** Expand the existing `EducationalOrganization` schema in `apps/landing/src/pages/index.astro` to include exact details matching the Google Business Profile (logo, address, geo-coordinates, telephone).
-- **WebSite Schema:** Add `WebSite` schema with a `potentialAction` (SearchAction) to encourage Google Sitelinx search boxes.
-- **Site Navigation Element Schema:** Ensure navigation menus are semantically structured so Google knows exactly which subpages to promote as sitelinks.
+### Phase 2: Implementation (Pending Approval)
 
-### 2. OpenGraph and Meta Tags
+1. **`frontend-specialist`**:
+   - Refactor `TimetableManager.tsx`.
+   - Implement the new modern calendar grid layout.
+   - Refine the modal into a sleek slide-out panel (if applicable) or a highly polished center dialogue.
+   - Ensure color contrast and spacing adhere to `ui-ux-pro-max` standards.
 
-- Refine `<title>` and `<meta name="description">` to perfectly encapsulate the college brand, ensuring keywords appear naturally (E-E-A-T principles).
-- Explicitly set `og:image` and `og:logo` tags to ensure Google associates the visual assets with the brand search.
+2. **`ui-ux-pro-max` (Principles Application)**:
+   - Ensure the UI is consistent with the app's overall design system.
+   - Validate button sizes, padding, and semantic element usage.
+   - Improve the UX of the "Copy to Next Week" action (e.g., adding a confirmation toast with an undo option or just a cleaner inline confirmation).
 
-### 3. Sitelinks Optimization
+3. **`test-engineer`**:
+   - Verify the React component builds correctly without errors.
+   - Run UI linting (if configured) or standard build checks to ensure no regressions.
 
-- Sitelinks are generated automatically by Google based on site structure and user behavior. We will ensure the main programs (B.E.M.S, M.D., etc.) are in a highly crawlable format on the homepage with clear `<nav>`, deep linked anchored headers, and clean URLs so Google promotes them below the main search result.
-
-## Orchestration Plan (Phase 2 - Execution)
-
-Once this plan is approved, we will orchestrate the following agents in parallel:
-
-- **`seo-specialist`**: Injects advanced structured data into `BaseHead.astro` and `index.astro`. Updates all meta labels.
-- **`frontend-specialist`**: Audits and adjusts `Navbar.astro` and inner `<nav>` structures for clearer sitelink generation by Google crawlers mapping `H1`, `H2` hierarchy.
-- **`test-engineer`**: Validates the `sitemap.xml` and `robots.txt` output to ensure complete indexing.
-
-## Verification Plan
-
-### Automated Tests
-
-- Run `npm run typecheck` to ensure the new schema structures do not break existing TypeScript interfaces.
-- Run `npm run lint` to ensure code quality is maintained.
-
-### Manual Verification
-
-- Review the generated output in the `/apps/landing/dist` folder (or via dev server) and test the homepage markup using the [Google Rich Results Test](https://search.google.com/test/rich-results) tool to confirm that `CollegeOrUniversity` and `WebSite` schemas are valid.
-- The user will verify that the site structure is clean and matches the meta tag requirements.
+4. **`orchestrator`**:
+   - Synthesize the final report.

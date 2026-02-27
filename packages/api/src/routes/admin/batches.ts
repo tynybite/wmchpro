@@ -59,6 +59,7 @@ adminBatches.get('/:id', async (c) => {
 const createBatchSchema = z.object({
   programId: z.string().min(1),
   name: z.string().min(1),
+  currentSemester: z.number().int().min(1).optional().default(1),
   startDate: z.string(),
   endDate: z.string(),
 });
@@ -83,6 +84,7 @@ adminBatches.post('/', requirePermission('batches:write'), async (c) => {
 // PATCH /admin/batches/:id
 const updateBatchSchema = z.object({
   name: z.string().min(1).optional(),
+  currentSemester: z.number().int().min(1).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
 });

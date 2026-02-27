@@ -248,12 +248,13 @@ model Application {
 // ============================================================
 
 model Batch {
-  id        String   @id @default(cuid())
-  programId String
-  name      String
-  startDate DateTime @db.Date
-  endDate   DateTime @db.Date
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  programId       String
+  name            String
+  currentSemester Int      @default(1)
+  startDate       DateTime @db.Date
+  endDate         DateTime @db.Date
+  createdAt       DateTime @default(now())
 
   program           Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
   students          Student[]
@@ -627,7 +628,7 @@ model TimetableEntry {
   id        String   @id @default(cuid())
   batchId   String
   subjectId String
-  dayOfWeek Int      // 0=Sunday .. 6=Saturday
+  date      DateTime @db.Date
   startTime String   // e.g. "09:00"
   endTime   String   // e.g. "10:30"
   room      String?
@@ -636,7 +637,7 @@ model TimetableEntry {
   batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
-  @@unique([batchId, dayOfWeek, startTime])
+  @@unique([batchId, date, startTime])
   @@index([batchId])
   @@index([subjectId])
   @@map("timetable_entries")

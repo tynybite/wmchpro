@@ -72,6 +72,10 @@ export const PERMISSIONS = {
   'timetable:read': 'View timetable',
   'timetable:write': 'Create and manage timetable',
 
+  // Programs & Admission Cycles
+  'programs:read': 'View programs and admission cycles',
+  'programs:write': 'Create and manage programs and cycles',
+
   // Settings
   'settings:read': 'View app settings',
   'settings:write': 'Update app settings',

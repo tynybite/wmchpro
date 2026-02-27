@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default async function TimetablePage() {
   const token = await getServerToken();
-  const batchesRes = await api.getPaginated<any>('/admin/batches?limit=100', { token });
-  const subjectsRes = await api.getPaginated<any>('/admin/subjects?limit=200', { token });
+  const batchesRes = await api.getPaginated<any>('/admin/batches?limit=1000', { token });
+  const subjectsRes = await api.getPaginated<any>('/admin/subjects?limit=1000', { token });
 
   const batches = batchesRes.success && batchesRes.data ? batchesRes.data : [];
   const subjects = subjectsRes.success && subjectsRes.data ? subjectsRes.data : [];
