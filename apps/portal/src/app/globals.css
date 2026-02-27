@@ -1,4 +1,5 @@
 @import "@wmchpro/ui/src/styles/theme.css";
+@import "../components/ai-chatbot.css";
 
 /* Portal-specific overrides */
 @layer base {

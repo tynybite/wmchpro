@@ -26,6 +26,7 @@ import adminProgramsRoutes from './routes/admin/programs';
 import adminFinanceRoutes from './routes/admin/finance';
 import adminFacultySubjectsRoutes from './routes/admin/faculty-subjects';
 import adminAttendanceRoutes from './routes/admin/attendance';
+import chatRoutes from './routes/chat';
 import studentFeesRoutes from './routes/student/fees';
 import studentExamsRoutes from './routes/student/exams';
 import teacherDashboardRoutes from './routes/teacher/dashboard';
@@ -157,6 +158,9 @@ app.route('/teacher/subjects', teacherSubjectsRoutes);
 app.route('/teacher/attendance', teacherAttendanceRoutes);
 app.route('/teacher/exams', teacherExamsRoutes);
 app.route('/teacher/notices', teacherNoticesRoutes);
+
+// AI Chat
+app.route('/chat', chatRoutes);
 
 
 // ---- 404 Handler ----

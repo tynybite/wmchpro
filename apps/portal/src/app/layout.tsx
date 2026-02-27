@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
+import { AIChatbot } from '@/components/AIChatbot';
 
 export const metadata: Metadata = {
   title: 'WMCH Portal',
@@ -26,8 +27,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange
         >
           {children}
+          <AIChatbot />
         </ThemeProvider>
       </body>
     </html>
   );
 }
+

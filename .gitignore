@@ -35,3 +35,6 @@ uploads/
 # Email preview generated files
 packages/api/scripts/email-previews/
 *.md
+
+# Exclude our system documentation from being ignored
+!packages/api/src/data/SYSTEM_PROMPT_DOCS.md
