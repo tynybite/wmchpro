@@ -491,7 +491,7 @@ applications.get('/:id', requireAuth, requirePermission('applications:read'), as
 
 // ---- Admin: Preview approval info (roll number & batch) ----
 const PREVIEW_PROGRAM_CODES: Record<string, string> = {
-  'cems': '1', 'dems': '2', 'bems': '3', 'md': '4', 'phd': '5'
+  'bems': '1', 'cems': '2', 'dems': '3', 'md': '4', 'phd': '5'
 };
 
 applications.get('/:id/preview-approval', requireAuth, requirePermission('applications:approve'), async (c) => {
@@ -608,9 +608,10 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
 
       // 4. Create Profile — use passport photo as avatar
       const docs = Array.isArray(application.documents) ? (application.documents as any[]) : [];
-      const passportDoc = docs.find((d: any) => 
-        d.fieldName === 'passport_size_photo' || d.fieldName === 'photo'
-      );
+      const passportDoc = docs.find((d: any) => {
+        const fn = (d.fieldName || '').toLowerCase();
+        return fn === 'passport size photo' || fn === 'passport_size_photo' || fn === 'photo';
+      });
       const avatarUrl = passportDoc?.url || null;
 
       const profile = await tx.profile.create({
@@ -619,6 +620,15 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
           fullName,
           phone,
           avatarUrl,
+          dateOfBirth: personal.dob ? new Date(personal.dob) : null,
+          gender: personal.gender || null,
+          bloodGroup: personal.bloodGroup || null,
+          religion: personal.religion || null,
+          fatherName: personal.fatherName || null,
+          address: personal.address || null,
+          city: personal.city || null,
+          state: personal.state || null,
+          pincode: personal.pincode || null,
         },
       });
 

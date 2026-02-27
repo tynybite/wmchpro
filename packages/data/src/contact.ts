@@ -35,7 +35,7 @@ export const branding = {
   shortName: "WMCH",
   tagline: "Revive, Restore, Renew.",
   logo: "/logo.webp",
-  accreditations: ["UGC-entitled", "NAAC A+", "AICTE"],
+  accreditations: [] as string[],
   admissionOpen: true,
   admissionYear: 2026,
   admissionDeadline: "06/05/2026",

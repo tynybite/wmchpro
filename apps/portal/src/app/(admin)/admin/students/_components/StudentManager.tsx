@@ -341,7 +341,7 @@ export function StudentManager({ initialStudents, initialTotalCount }: Props) {
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full bg-primary-50 flex flex-shrink-0 items-center justify-center text-primary-700 font-bold overflow-hidden relative">
                              {student.profile?.avatarUrl ? (
-                                <Image src={student.profile.avatarUrl} alt={student.profile.fullName} fill className="object-cover" />
+                                <Image src={`${API_URL}${student.profile.avatarUrl}`} alt={student.profile.fullName} fill className="object-cover" />
                              ) : (
                                 student.profile?.fullName.charAt(0) || <UserCheck className="w-4 h-4"/>
                              )}

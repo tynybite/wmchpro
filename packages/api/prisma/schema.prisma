@@ -65,7 +65,16 @@ model Profile {
   userId    String   @unique
   fullName  String
   avatarUrl String?
-  phone     String?
+  phone      String?
+  dateOfBirth DateTime? @db.Date
+  gender      String?
+  bloodGroup  String?
+  religion    String?
+  fatherName  String?
+  address     String?   @db.Text
+  city        String?
+  state       String?
+  pincode     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

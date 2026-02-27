@@ -241,7 +241,7 @@ export function admissionApprovalEmail(name: string, rollNumber: string, loginEm
     </p>`;
 
   return {
-    subject: '&#127881; Admission Approved — Welcome to WMCH!',
+    subject: 'Admission Approved — Welcome to WMCH!',
     html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
   };
 }

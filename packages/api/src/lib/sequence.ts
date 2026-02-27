@@ -1,9 +1,9 @@
 import { db } from './db';
 
 const PROGRAM_CODES: Record<string, string> = {
-  'cems': '1', 
-  'dems': '2',
-  'bems': '3',
+  'bems': '1', 
+  'cems': '2',
+  'dems': '3',
   'md': '4',
   'phd': '5'
 };

@@ -85,5 +85,98 @@ publicApi.get('/notices', async (c) => {
   });
   return c.json({ success: true, data: notices });
 });
+// ---- POST /public/verify-student ----
+publicApi.post('/verify-student', async (c) => {
+  try {
+    const body = await c.req.json();
+    const rollNumber = typeof body.rollNumber === 'string' ? body.rollNumber.trim() : '';
+    const dob = typeof body.dob === 'string' ? body.dob.trim() : '';
+
+    if (!rollNumber || !dob) {
+      return c.json({ success: false, error: 'Roll number and Date of Birth are required' }, 400);
+    }
+
+    const student = await db.student.findFirst({
+      where: { rollNumber },
+      include: {
+        profile: true,
+        batch: { include: { program: true } },
+        application: { select: { stepData: true, documents: true } },
+      }
+    });
+
+    if (!student) {
+      return c.json({ success: false, error: 'Student not found with the provided roll number' }, 404);
+    }
+
+    // Verify DOB — check profile first, fall back to application stepData
+    let profileDob = student.profile.dateOfBirth;
+    const backfillData: Record<string, any> = {};
+
+    if (!profileDob && student.application?.stepData) {
+      const appStepData = student.application.stepData as Record<string, any>;
+      const personalDob = appStepData.personalInfo?.dob;
+      if (personalDob) {
+        profileDob = new Date(personalDob);
+        backfillData.dateOfBirth = profileDob;
+      }
+    }
+
+    // Backfill avatarUrl from application documents if missing
+    let avatarUrl = student.profile.avatarUrl;
+    if (!avatarUrl && student.application?.documents) {
+      const docs = Array.isArray(student.application.documents) ? (student.application.documents as any[]) : [];
+      const photoDoc = docs.find((d: any) => {
+        const fn = (d.fieldName || '').toLowerCase();
+        return fn === 'passport size photo' || fn === 'passport_size_photo' || fn === 'photo';
+      });
+      if (photoDoc?.url) {
+        avatarUrl = photoDoc.url;
+        backfillData.avatarUrl = avatarUrl;
+      }
+    }
+
+    // Persist any backfilled data
+    if (Object.keys(backfillData).length > 0) {
+      try {
+        await db.profile.update({
+          where: { id: student.profile.id },
+          data: backfillData,
+        });
+      } catch (e) {
+        console.warn('[verify-student] Failed to backfill profile:', e);
+      }
+    }
+
+    if (!profileDob) {
+      return c.json({ success: false, error: 'Student date of birth is not recorded' }, 400);
+    }
+
+    const profileDobString = profileDob.toISOString().split('T')[0];
+    const requestedDobString = new Date(dob).toISOString().split('T')[0];
+
+    if (profileDobString !== requestedDobString) {
+      return c.json({ success: false, error: 'Verification failed. Incorrect details.' }, 400);
+    }
+
+    // Verification successful, return public details
+    return c.json({
+      success: true,
+      data: {
+        name: student.profile.fullName,
+        avatarUrl,
+        rollNumber: student.rollNumber,
+        enrollmentNumber: student.enrollmentNumber,
+        program: student.batch?.program?.name,
+        batch: student.batch?.name,
+        status: student.status,
+        admissionDate: student.admissionDate,
+      }
+    });
+  } catch (error) {
+    console.error('[verify-student] Error:', error);
+    return c.json({ success: false, error: 'Internal server error while verifying student' }, 500);
+  }
+});
 
 export default publicApi;

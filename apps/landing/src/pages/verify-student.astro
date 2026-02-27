@@ -1,0 +1,156 @@
+---
+import Layout from "../layouts/Layout.astro";
+import VerifyStudentForm from "../components/islands/VerifyStudentForm";
+import { branding } from "@wmchpro/data";
+---
+
+<Layout
+  title="Verify Student | WMCH Pro"
+  description="Verify a student's enrollment at WMCH Medical College by roll number and date of birth."
+>
+  <!-- Full-page split layout -->
+  <div class="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
+    <!-- Left: Info Panel -->
+    <div
+      class="lg:w-[45%] bg-gradient-to-br from-[var(--color-primary-600)] via-[var(--color-primary-500)] to-[var(--color-primary-700)] text-white relative overflow-hidden flex items-center"
+    >
+      <!-- Decorative pattern -->
+      <div
+        class="absolute inset-0 opacity-[0.06]"
+        style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"
+      >
+      </div>
+      <div
+        class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-sm"
+      >
+      </div>
+      <div
+        class="absolute bottom-0 left-0 w-72 h-72 bg-white/5 rounded-full translate-y-1/3 -translate-x-1/3 blur-sm"
+      >
+      </div>
+
+      <div
+        class="relative z-10 px-8 sm:px-12 lg:px-16 py-16 lg:py-24 w-full max-w-xl mx-auto lg:mx-0 lg:ml-auto"
+      >
+        <!-- Badge -->
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs font-semibold tracking-wide uppercase mb-8"
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            ><path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+            ></path></svg
+          >
+          Official Verification
+        </div>
+
+        <h1
+          class="font-[var(--font-display)] text-4xl sm:text-5xl font-bold leading-[1.1] mb-6"
+        >
+          Student<br />Enrollment<br />Verification
+        </h1>
+        <p
+          class="text-white/75 text-base sm:text-lg leading-relaxed mb-10 max-w-md"
+        >
+          Instantly confirm a student's enrollment status at {
+            branding.shortName
+          }. Enter their Roll Number and Date of Birth to access verified
+          records.
+        </p>
+
+        <!-- Trust indicators -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                ></path></svg
+              >
+            </div>
+            <div>
+              <p class="text-sm font-medium">Secure & Private</p>
+              <p class="text-xs text-white/50">Data encrypted end-to-end</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg
+              >
+            </div>
+            <div>
+              <p class="text-sm font-medium">Instant Results</p>
+              <p class="text-xs text-white/50">Real-time database lookup</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg
+              >
+            </div>
+            <div>
+              <p class="text-sm font-medium">Official Records</p>
+              <p class="text-xs text-white/50">
+                Verified by {branding.shortName} administration
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Form Panel -->
+    <div
+      class="lg:w-[55%] bg-[var(--color-surface-2)] flex items-center justify-center relative"
+    >
+      <!-- Subtle texture -->
+      <div
+        class="absolute inset-0 opacity-[0.02]"
+        style="background-image: radial-gradient(circle at 1px 1px, var(--color-foreground) 0.5px, transparent 0); background-size: 24px 24px;"
+      >
+      </div>
+
+      <div class="relative z-10 w-full max-w-lg px-6 sm:px-10 py-12 lg:py-0">
+        <VerifyStudentForm client:load />
+      </div>
+    </div>
+  </div>
+</Layout>

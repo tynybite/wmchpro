@@ -149,7 +149,15 @@ adminFaculty.post('/', requirePermission('faculty:write'), async (c) => {
     const avatarUrl = photoDoc?.url || null;
 
     const profile = await tx.profile.create({
-      data: { userId: user.id, fullName: data.fullName, phone: data.phone, avatarUrl },
+      data: {
+        userId: user.id,
+        fullName: data.fullName,
+        phone: data.phone,
+        avatarUrl,
+        dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
+        gender: data.gender || null,
+        bloodGroup: data.bloodGroup || null,
+      },
     });
     return tx.faculty.create({
       data: {
@@ -266,12 +274,15 @@ adminFaculty.patch('/:id', requirePermission('faculty:write'), async (c) => {
   const { fullName, phone, department, designation, bio, qualifications, isActive, dateOfBirth, gender, bloodGroup, joiningDate, specialization, experience } = result.data;
 
   const updated = await db.$transaction(async (tx) => {
-    if (fullName !== undefined || phone !== undefined) {
+    if (fullName !== undefined || phone !== undefined || dateOfBirth !== undefined || gender !== undefined || bloodGroup !== undefined) {
       await tx.profile.update({
         where: { id: existing.profileId },
         data: {
           ...(fullName !== undefined && { fullName }),
           ...(phone !== undefined && { phone }),
+          ...(dateOfBirth !== undefined && { dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null }),
+          ...(gender !== undefined && { gender }),
+          ...(bloodGroup !== undefined && { bloodGroup }),
         },
       });
     }

@@ -70,6 +70,31 @@ adminStudents.get('/:id', async (c) => {
     return c.json({ success: false, error: 'Student not found' }, 404);
   }
 
+  // Self-healing: backfill profile data from application if missing
+  const backfillData: Record<string, any> = {};
+  if (!student.profile.avatarUrl && student.application?.documents) {
+    const docs = Array.isArray(student.application.documents) ? (student.application.documents as any[]) : [];
+    const photoDoc = docs.find((d: any) => {
+      const fn = (d.fieldName || '').toLowerCase();
+      return fn === 'passport size photo' || fn === 'passport_size_photo' || fn === 'photo';
+    });
+    if (photoDoc?.url) backfillData.avatarUrl = photoDoc.url;
+  }
+  if (!student.profile.dateOfBirth && student.application?.stepData) {
+    const appStepData = student.application.stepData as Record<string, any>;
+    const dob = appStepData.personalInfo?.dob;
+    if (dob) backfillData.dateOfBirth = new Date(dob);
+  }
+  if (Object.keys(backfillData).length > 0) {
+    try {
+      await db.profile.update({ where: { id: student.profile.id }, data: backfillData });
+      // Merge into response
+      Object.assign(student.profile, backfillData);
+    } catch (e) {
+      console.warn('[admin/students] backfill failed:', e);
+    }
+  }
+
   return c.json({ success: true, data: student });
 });
 
@@ -79,6 +104,10 @@ const createStudentSchema = z.object({
   password: z.string().min(8),
   fullName: z.string().min(1),
   phone: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  gender: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  religion: z.string().optional(),
   batchId: z.string(),
   enrollmentNumber: z.string(),
   rollNumber: z.string().optional(),
@@ -115,6 +144,10 @@ adminStudents.post('/', requirePermission('students:write'), async (c) => {
         userId: user.id,
         fullName: data.fullName,
         phone: data.phone,
+        dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
+        gender: data.gender || null,
+        bloodGroup: data.bloodGroup || null,
+        religion: data.religion || null,
       },
     });
 
@@ -159,6 +192,10 @@ const updateStudentSchema = z.object({
   rollNumber: z.string().optional(),
   fullName: z.string().optional(),
   phone: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  gender: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  religion: z.string().optional(),
   generate_roll: z.boolean().optional(),
 });
 
@@ -170,7 +207,7 @@ adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
     return c.json({ success: false, errors: result.error.flatten() }, 400);
   }
 
-  const { status, rollNumber, fullName, phone, generate_roll } = result.data;
+  const { status, rollNumber, fullName, phone, dateOfBirth, gender, bloodGroup, religion, generate_roll } = result.data;
   const studentId = c.req.param('id');
 
   const existingStudent = await db.student.findUnique({
@@ -191,12 +228,16 @@ adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
   }
 
   const updatedStudent = await db.$transaction(async (tx) => {
-    if (fullName !== undefined || phone !== undefined) {
+    if (fullName !== undefined || phone !== undefined || dateOfBirth !== undefined || gender !== undefined || bloodGroup !== undefined || religion !== undefined) {
        await tx.profile.update({
          where: { id: existingStudent.profileId },
          data: {
            ...(fullName !== undefined && { fullName }),
            ...(phone !== undefined && { phone }),
+           ...(dateOfBirth !== undefined && { dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null }),
+           ...(gender !== undefined && { gender }),
+           ...(bloodGroup !== undefined && { bloodGroup }),
+           ...(religion !== undefined && { religion }),
          }
        });
     }

@@ -20,6 +20,8 @@ import { Badge } from "@wmchpro/ui";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
+
 interface Props {
   initialStudent: any;
 }
@@ -72,7 +74,7 @@ export function StudentProfile({ initialStudent }: Props) {
          <div className="flex flex-col items-center text-center shrink-0 w-full md:w-56">
             <div className="w-32 h-32 rounded-full bg-primary-50 flex items-center justify-center text-5xl font-bold text-primary-700 overflow-hidden relative mb-4 shadow-inner">
                {student.profile.avatarUrl ? (
-                  <Image src={student.profile.avatarUrl} alt={student.profile.fullName} fill className="object-cover" />
+                  <Image src={`${API_URL}${student.profile.avatarUrl}`} alt={student.profile.fullName} fill className="object-cover" />
                ) : (
                   student.profile.fullName.charAt(0)
                )}

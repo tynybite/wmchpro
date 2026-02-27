@@ -4,29 +4,27 @@ import SectionHeader from '../components/SectionHeader.astro';
 import { branding, contactInfo } from '@wmchpro/data';
 
 const leadership = [
-  { name: 'Dr. Mohammed Wadeh', role: 'Chairman & Founder', description: 'Visionary leader with 20+ years in Electro-Homeopathy education and practice.' },
-  { name: 'Dr. Anjum Wadeh', role: 'Principal', description: 'Academic head overseeing curriculum development and faculty excellence.' },
-  { name: 'Dr. Syed Imtiaz', role: 'Dean of Admissions', description: 'Manages the complete admission pipeline and student outreach programs.' },
+  { name: 'MD. Wahidur Rahaman', role: 'Chairman & Founder', description: 'Visionary leader driving Electro-Homeopathy education forward in West Bengal.', avatar: '/team/wahid.jpg' },
+  { name: 'Snehashis Mukherjee', role: 'Technical Architect', description: 'Architecting the digital infrastructure powering WMCH\'s academic and administrative systems.', avatar: '/team/snehashis.webp' },
+  { name: 'Samiul Islam', role: 'SEO Expert', description: 'Driving WMCH\'s digital presence and visibility across search engines and platforms.', avatar: '/team/samiul.webp' },
 ];
 
 const milestones = [
-  { year: '2010', title: 'Foundation', desc: 'Wadeh Medical College founded in Nalhati, Birbhum.' },
-  { year: '2012', title: 'First Batch', desc: 'Inaugural BEMS batch of 60 students enrolled.' },
-  { year: '2015', title: 'Hospital Wing', desc: 'Attached hospital opened for clinical training and OPD services.' },
-
-  { year: '2020', title: 'PG Programs', desc: 'Launched MD and PhD programs for advanced specialization.' },
-  { year: '2024', title: '1,200+ Alumni', desc: 'Growing alumni network across India with 100% placement support.' },
+  { year: '2023', title: 'Foundation', desc: 'Wadeh Medical College founded in Nalhati, Birbhum with a vision for quality Electro-Homeopathy education.' },
+  { year: '2024', title: 'Licensed', desc: 'Obtained official college license, marking a major milestone in institutional growth.' },
+  { year: '2025', title: 'First Batch', desc: 'Inaugural BEMS batch enrolled, beginning a new chapter in medical education.' },
+  { year: '2026', title: 'Digital Campus', desc: 'Launched fully digital campus management, student portal, and online admissions.' },
 ];
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "AboutPage",
   "name": `About ${branding.name}`,
-  "description": "Learn about WMCH — West Bengal's premier Electro-Homeopathy medical college. Our mission, history, leadership, and accreditations.",
+  "description": "Learn about WMCH — West Bengal's premier Electro-Homeopathy medical college. Our mission, history, leadership.",
   "mainEntity": {
     "@type": "EducationalOrganization",
     "name": branding.name,
-    "foundingDate": "2010",
+    "foundingDate": "2023",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": contactInfo.address.city,
@@ -39,7 +37,7 @@ const schema = {
 
 <Layout
   title="About Us"
-  description="Learn about Wadeh Medical College & Hospital — West Bengal's premier Electro-Homeopathy education. Our mission, history, leadership, accreditations, and 15+ years of excellence."
+  description="Learn about Wadeh Medical College & Hospital — West Bengal's premier Electro-Homeopathy education. Our mission, history, leadership, and excellence."
   schema={schema}
 >
 
@@ -53,7 +51,7 @@ const schema = {
           Healing Through<br />Knowledge & Care
         </h1>
         <p class="text-lg text-[var(--color-muted)] leading-relaxed">
-          Founded in 2010, Wadeh Medical College & Hospital has grown from a single classroom to West Bengal's leading institution for Electro-Homeopathy education — training over 1,200 students who now serve communities across India.
+          Founded in 2023, Wadeh Medical College & Hospital is West Bengal's growing institution for Electro-Homeopathy education — committed to training the next generation of practitioners who serve communities across India.
         </p>
       </div>
     </div>
@@ -88,7 +86,7 @@ const schema = {
   <!-- Timeline -->
   <section class="section-padding bg-[var(--color-surface-2)]">
     <div class="container-narrow">
-      <SectionHeader eyebrow="Our Journey" title="15 Years of Excellence" description="From a single classroom in Nalhati to a multi-program institution with an attached hospital." />
+      <SectionHeader eyebrow="Our Journey" title="Building Excellence" description="From foundation to a fully digital campus — our journey so far." />
       <div class="relative">
         <!-- Vertical line -->
         <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-[var(--color-border)]"></div>
@@ -114,12 +112,18 @@ const schema = {
   <!-- Leadership -->
   <section class="section-padding">
     <div class="container-wide">
-      <SectionHeader eyebrow="Leadership" title="Meet Our Team" description="The faculty and administrators driving WMCH's mission forward." />
+      <SectionHeader eyebrow="Leadership" title="Meet Our Team" description="The people driving WMCH's mission forward." />
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {leadership.map((person) => (
           <div class="bg-white border border-[var(--color-border)] rounded-2xl p-6 shadow-sm text-center">
-            <div class="w-20 h-20 rounded-full bg-[var(--color-primary-100)] flex items-center justify-center mx-auto mb-4 text-[var(--color-primary-600)] font-bold text-2xl font-[var(--font-display)]">
-              {person.name.split(' ').map(n => n[0]).join('')}
+            <div class="w-24 h-24 rounded-full bg-[var(--color-primary-100)] flex items-center justify-center mx-auto mb-4 overflow-hidden shadow-md border-2 border-white">
+              {person.avatar ? (
+                <img src={person.avatar} alt={person.name} class="w-full h-full object-cover" loading="lazy" />
+              ) : (
+                <span class="text-[var(--color-primary-600)] font-bold text-2xl font-[var(--font-display)]">
+                  {person.name.split(' ').map(n => n[0]).join('')}
+                </span>
+              )}
             </div>
             <h3 class="font-semibold text-[var(--color-foreground)] text-lg">{person.name}</h3>
             <p class="text-sm font-medium text-[var(--color-primary-500)] mb-3">{person.role}</p>
@@ -130,20 +134,4 @@ const schema = {
     </div>
   </section>
 
-  <!-- Accreditations -->
-  <section class="section-padding bg-[var(--color-surface-2)] border-t border-[var(--color-border)]">
-    <div class="container-wide">
-      <SectionHeader eyebrow="Accreditations" title="Recognized & Trusted" description="WMCH is accredited by leading educational bodies, ensuring the highest standards of education." />
-      <div class="flex flex-wrap justify-center gap-6">
-        {branding.accreditations.map((acc) => (
-          <div class="bg-white border border-[var(--color-border)] rounded-xl px-8 py-5 shadow-sm text-center min-w-[180px]">
-            <div class="w-12 h-12 rounded-full bg-[var(--color-primary-50)] flex items-center justify-center mx-auto mb-3">
-              <svg class="w-6 h-6 text-[var(--color-primary-500)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
-            </div>
-            <p class="font-semibold text-[var(--color-foreground)]">{acc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 </Layout>

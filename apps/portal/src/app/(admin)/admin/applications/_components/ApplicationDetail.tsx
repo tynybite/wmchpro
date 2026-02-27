@@ -116,7 +116,7 @@ export default function ApplicationDetail({ application }: { application: Applic
       approved: { bg: 'bg-green-100', text: 'text-green-800', label: 'Approved' },
       rejected: { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' },
     };
-    const s = map[status] || map.draft;
+    const s = map[status.toLowerCase()] || map.draft;
     return <span className={`px-3 py-1 rounded-full text-xs font-semibold ${s.bg} ${s.text}`}>{s.label}</span>;
   };
 
