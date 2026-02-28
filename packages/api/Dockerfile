@@ -18,8 +18,9 @@ RUN npm ci
 
 COPY --from=pruner /app/out/full/ .
 
-# turbo prune doesn't include root config files — types/tsconfig extends this
+# turbo prune doesn't include root configs or non-source dirs — copy explicitly
 COPY --from=pruner /app/tsconfig.base.json ./
+COPY --from=pruner /app/packages/api/resources/ ./packages/api/resources/
 
 RUN npx prisma generate --schema=packages/api/prisma/schema.prisma
 RUN npx turbo build --filter=@wmchpro/api
