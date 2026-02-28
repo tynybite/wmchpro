@@ -1,7 +1,20 @@
 "use client";
 
 import { useRef } from "react";
-import { Editor } from "@tinymce/tinymce-react";
+import dynamic from "next/dynamic";
+
+const Editor = dynamic(
+  () => import("@tinymce/tinymce-react").then((m) => m.Editor),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[500px] rounded-xl border border-border bg-surface-2 animate-pulse flex items-center justify-center text-sm text-muted">
+        Loading editor…
+      </div>
+    ),
+  },
+);
+
 
 interface RichTextEditorProps {
   value: string;

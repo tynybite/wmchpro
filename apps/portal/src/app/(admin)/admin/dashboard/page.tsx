@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import dynamic from 'next/dynamic';
 import { api, getServerToken } from '@/lib/api-client';
 import Link from 'next/link';
 import {
@@ -6,14 +7,18 @@ import {
   TrendingUp, CreditCard, ArrowUpRight,
 } from 'lucide-react';
 
-import { RevenueChart } from './_components/RevenueChart';
-import { ApplicationsChart } from './_components/ApplicationsChart';
-import { LeadsPieChart } from './_components/LeadsPieChart';
-import { StudentsChart } from './_components/StudentsChart';
-import { AttendanceRadarChart } from './_components/AttendanceRadarChart';
-import { FeeCollectionChart } from './_components/FeeCollectionChart';
-import { EnrollmentTrendChart } from './_components/EnrollmentTrendChart';
-import { ExamPerformanceChart } from './_components/ExamPerformanceChart';
+const ChartSkeleton = () => (
+  <div className="bg-surface rounded-xl border border-border p-5 h-[300px] animate-pulse" />
+);
+
+const RevenueChart = dynamic(() => import('./_components/RevenueChart').then(m => m.RevenueChart), { loading: ChartSkeleton });
+const ApplicationsChart = dynamic(() => import('./_components/ApplicationsChart').then(m => m.ApplicationsChart), { loading: ChartSkeleton });
+const LeadsPieChart = dynamic(() => import('./_components/LeadsPieChart').then(m => m.LeadsPieChart), { loading: ChartSkeleton });
+const StudentsChart = dynamic(() => import('./_components/StudentsChart').then(m => m.StudentsChart), { loading: ChartSkeleton });
+const AttendanceRadarChart = dynamic(() => import('./_components/AttendanceRadarChart').then(m => m.AttendanceRadarChart), { loading: ChartSkeleton });
+const FeeCollectionChart = dynamic(() => import('./_components/FeeCollectionChart').then(m => m.FeeCollectionChart), { loading: ChartSkeleton });
+const EnrollmentTrendChart = dynamic(() => import('./_components/EnrollmentTrendChart').then(m => m.EnrollmentTrendChart), { loading: ChartSkeleton });
+const ExamPerformanceChart = dynamic(() => import('./_components/ExamPerformanceChart').then(m => m.ExamPerformanceChart), { loading: ChartSkeleton });
 
 interface StatCardProps {
   title: string;
@@ -45,7 +50,6 @@ function StatCard({ title, value, change, icon, trend }: StatCardProps) {
   );
 }
 
-export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
   const headersList = await headers();

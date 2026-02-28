@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { db } from '../../lib/db';
+import { cacheInvalidate } from '../../lib/cache';
 import { requireAuth, getUser } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 
@@ -56,6 +57,7 @@ adminNotices.post('/', requirePermission('notices:write'), async (c) => {
     include: { targets: true }
   });
 
+  await cacheInvalidate('public:notices');
   return c.json({ success: true, data: notice }, 201);
 });
 
@@ -76,6 +78,7 @@ adminNotices.patch('/:id', requirePermission('notices:write'), async (c) => {
     data: result.data,
   });
 
+  await cacheInvalidate('public:notices');
   return c.json({ success: true, data: notice });
 });
 
@@ -94,6 +97,7 @@ adminNotices.get('/:id/receipts', requirePermission('notices:read'), async (c) =
 // ---- DELETE /admin/notices/:id ----
 adminNotices.delete('/:id', requirePermission('notices:write'), async (c) => {
   await db.notice.delete({ where: { id: c.req.param('id') } });
+  await cacheInvalidate('public:notices');
   return c.json({ success: true });
 });
 

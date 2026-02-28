@@ -1,14 +1,19 @@
 import { Hono } from 'hono';
 import { db } from '../lib/db';
+import { cacheGet, cacheSet } from '../lib/cache';
 
 const publicApi = new Hono();
 
 // ---- GET /public/programs ----
 publicApi.get('/programs', async (c) => {
+  const cached = await cacheGet('public:programs');
+  if (cached) return c.json({ success: true, data: cached });
+
   const programs = await db.program.findMany({
     where: { isActive: true },
     orderBy: { name: 'asc' },
   });
+  await cacheSet('public:programs', programs, 600);
   return c.json({ success: true, data: programs });
 });
 
@@ -22,11 +27,16 @@ publicApi.get('/programs/:id', async (c) => {
 // ---- GET /public/news ----
 publicApi.get('/news', async (c) => {
   const limit = Number(c.req.query('limit') ?? 10);
+  const cacheKey = `public:news:${limit}`;
+  const cached = await cacheGet(cacheKey);
+  if (cached) return c.json({ success: true, data: cached });
+
   const news = await db.news.findMany({
     where: { isActive: true },
     orderBy: { publishedAt: 'desc' },
     take: limit,
   });
+  await cacheSet(cacheKey, news, 300);
   return c.json({ success: true, data: news });
 });
 
@@ -39,20 +49,28 @@ publicApi.get('/news/:slug', async (c) => {
 
 // ---- GET /public/events ----
 publicApi.get('/events', async (c) => {
+  const cached = await cacheGet('public:events');
+  if (cached) return c.json({ success: true, data: cached });
+
   const events = await db.event.findMany({
     where: { isActive: true, date: { gte: new Date() } },
     orderBy: { date: 'asc' },
   });
+  await cacheSet('public:events', events, 600);
   return c.json({ success: true, data: events });
 });
 
 // ---- GET /public/faculty ----
 publicApi.get('/faculty', async (c) => {
+  const cached = await cacheGet('public:faculty');
+  if (cached) return c.json({ success: true, data: cached });
+
   const faculty = await db.faculty.findMany({
     where: { isActive: true },
     include: { profile: { select: { fullName: true, avatarUrl: true } } },
     orderBy: { createdAt: 'asc' },
   });
+  await cacheSet('public:faculty', faculty, 600);
   return c.json({ success: true, data: faculty });
 });
 
@@ -68,23 +86,32 @@ publicApi.get('/faculty/:slug', async (c) => {
 
 // ---- GET /public/settings ----
 publicApi.get('/settings', async (c) => {
+  const cached = await cacheGet('public:settings');
+  if (cached) return c.json({ success: true, data: cached });
+
   const keys = ['college_name', 'college_short_name', 'tagline', 'admission_open', 'admission_year', 'admission_deadline', 'phone', 'email', 'address', 'enable_chatbot'];
   const settings = await db.appSetting.findMany({
     where: { key: { in: keys } },
   });
   const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+  await cacheSet('public:settings', map, 300);
   return c.json({ success: true, data: map });
 });
 
 // ---- GET /public/notices ----
 publicApi.get('/notices', async (c) => {
+  const cached = await cacheGet('public:notices');
+  if (cached) return c.json({ success: true, data: cached });
+
   const notices = await db.notice.findMany({
     where: { isActive: true },
     orderBy: { publishedAt: 'desc' },
     take: 10,
   });
+  await cacheSet('public:notices', notices, 300);
   return c.json({ success: true, data: notices });
 });
+
 // ---- POST /public/verify-student ----
 publicApi.post('/verify-student', async (c) => {
   try {

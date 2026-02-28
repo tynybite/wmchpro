@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { db } from '../../lib/db';
+import { cacheInvalidate } from '../../lib/cache';
 import { requireAuth } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 
@@ -28,6 +29,7 @@ adminSettings.put('/:key', requirePermission('settings:write'), async (c) => {
     update: { value },
     create: { key: c.req.param('key'), value },
   });
+  await cacheInvalidate('public:settings');
   return c.json({ success: true, data: setting });
 });
 

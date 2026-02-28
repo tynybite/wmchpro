@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { db } from '../../lib/db';
+import { cacheInvalidate } from '../../lib/cache';
 import { requireAuth } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 
@@ -87,6 +88,7 @@ adminPrograms.post('/', requirePermission('programs:write'), async (c) => {
     },
   });
 
+  await cacheInvalidate('public:programs');
   return c.json({ success: true, data: program }, 201);
 });
 
@@ -122,12 +124,14 @@ adminPrograms.patch('/:id', requirePermission('programs:write'), async (c) => {
     },
   });
 
+  await cacheInvalidate('public:programs');
   return c.json({ success: true, data: program });
 });
 
 // ---- DELETE /admin/programs/:id ----
 adminPrograms.delete('/:id', requirePermission('programs:write'), async (c) => {
   await db.program.delete({ where: { id: c.req.param('id') } });
+  await cacheInvalidate('public:programs');
   return c.json({ success: true });
 });
 

@@ -133,6 +133,10 @@ app.use('/applications/upload', rateLimit(60_000, 30));
 app.use('/applications/submit', rateLimit(60_000, 10));
 app.use('/applications/validate-coupon', rateLimit(60_000, 20));
 app.route('/applications', applicationRoutes);
+
+// Public routes: rate-limited to mitigate abuse
+app.use('/public/verify-student', rateLimit(60_000, 5));   // Brute-force protection
+app.use('/public/*', rateLimit(60_000, 60));                // General DDoS mitigation
 app.route('/public', publicRoutes);
 app.route('/notices', noticesRoutes);
 app.route('/profile/security', profileSecurityRoutes);
@@ -165,7 +169,8 @@ app.route('/teacher/notices', teacherNoticesRoutes);
 app.route('/teacher/students', teacherStudentsRoutes);
 app.route('/teacher/batches', teacherBatchesRoutes);
 
-// AI Chat
+// AI Chat: rate-limited to prevent cost abuse (10 req/min)
+app.use('/chat', rateLimit(60_000, 10));
 app.route('/chat', chatRoutes);
 
 

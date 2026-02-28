@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  reactStrictMode: true,
+  poweredByHeader: false,
   transpilePackages: ['@wmchpro/ui', '@wmchpro/types'],
   images: {
     remotePatterns: [
@@ -16,6 +18,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts', 'framer-motion'],
     serverActions: {
       bodySizeLimit: '4mb',
       allowedOrigins: process.env.NEXT_PUBLIC_LANDING_URL
@@ -26,3 +29,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
