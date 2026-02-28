@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { requireAuth, getUser } from '../middleware/auth';
 import { rateLimit } from '../middleware/rate-limit';
 import { chatCompletion, hasProviders, AIRouterError } from '../lib/ai-router';
-import { getSystemDocumentation } from '../lib/load-docs';
+import { loadSystemPrompt } from '../lib/load-docs';
 
 const chat = new Hono();
 
@@ -64,7 +64,7 @@ Rules:
 `;
 
 function buildSystemPrompt(userName: string, userRole: string): string {
-  const docs = getSystemDocumentation();
+  const docs = loadSystemPrompt();
 
   let prompt = BASE_PROMPT;
 

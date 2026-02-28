@@ -1,32 +1,44 @@
 /**
- * Documentation Loader
+ * System Prompt Documentation Loader
  *
- * Reads the comprehensive system documentation at server startup
+ * Reads the system documentation from `resources/system_prompt_docs.md`
  * and provides it as context to the AI chatbot's system prompt.
+ *
+ * Resolution order:
+ *   1. process.env.SYSTEM_DOC_PATH  (explicit override)
+ *   2. <cwd>/resources/system_prompt_docs.md  (API package root — local dev)
+ *   3. <cwd>/packages/api/resources/system_prompt_docs.md  (monorepo root)
  */
 
 import { readFileSync, existsSync } from 'fs';
-import { resolve, join } from 'path';
+import { join } from 'path';
 
-let cachedDocs: string | null = null;
+let cached: string | null = null;
 
 /**
- * Load the system documentation from disk.
- * Called once at startup, cached in memory.
+ * Load and return the system prompt documentation.
+ * Result is cached after the first successful read.
  */
-function loadDocumentation(): string | null {
-  // Try multiple paths (relative to API package and CWD)
-  const candidates = [
-    resolve(process.cwd(), 'src/data/SYSTEM_PROMPT_DOCS.md'), // API package root
-    resolve(process.cwd(), 'packages/api/src/data/SYSTEM_PROMPT_DOCS.md'), // Monorepo root
-    resolve(process.cwd(), 'data/SYSTEM_PROMPT_DOCS.md'), // Fallback for compiled dist if run relative
-  ];
+export function loadSystemPrompt(): string | null {
+  if (cached !== null) return cached || null;
+
+  const envPath = process.env.SYSTEM_DOC_PATH;
+
+  const candidates: string[] = envPath
+    ? [envPath]
+    : [
+        join(process.cwd(), 'resources', 'system_prompt_docs.md'),
+        join(process.cwd(), 'packages', 'api', 'resources', 'system_prompt_docs.md'),
+      ];
 
   for (const filepath of candidates) {
     if (existsSync(filepath)) {
       try {
         const content = readFileSync(filepath, 'utf-8');
-        console.log(`[Docs] Loaded system documentation (${(content.length / 1024).toFixed(1)} KB) from ${filepath}`);
+        console.log(
+          `[Docs] Loaded system documentation (${(content.length / 1024).toFixed(1)} KB) from ${filepath}`,
+        );
+        cached = content;
         return content;
       } catch (err: any) {
         console.warn(`[Docs] Failed to read ${filepath}:`, err.message);
@@ -35,18 +47,8 @@ function loadDocumentation(): string | null {
   }
 
   console.warn('[Docs] System documentation not found — chatbot will use basic prompt only.');
+  cached = '';
   return null;
-}
-
-/**
- * Get the system documentation content.
- * Lazy-loaded and cached on first call.
- */
-export function getSystemDocumentation(): string | null {
-  if (cachedDocs === null) {
-    cachedDocs = loadDocumentation() ?? '';
-  }
-  return cachedDocs || null;
 }
 
 /**
@@ -54,5 +56,5 @@ export function getSystemDocumentation(): string | null {
  * Useful for development hot-reloading.
  */
 export function reloadDocumentation(): void {
-  cachedDocs = null;
+  cached = null;
 }
