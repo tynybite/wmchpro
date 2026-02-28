@@ -37,4 +37,4 @@ packages/api/scripts/email-previews/
 *.md
 
 # Exclude our system documentation from being ignored
-!packages/api/src/data/SYSTEM_PROMPT_DOCS.md
+!packages/api/resources/system_prompt_docs.md
