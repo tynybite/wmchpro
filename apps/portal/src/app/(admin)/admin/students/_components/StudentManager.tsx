@@ -42,7 +42,6 @@ function EditStudentModal({ student, onClose, onSaved }: EditModalProps) {
   const [fullName, setFullName] = useState(student.profile?.fullName || "");
   const [phone, setPhone] = useState(student.profile?.phone || "");
   const [status, setStatus] = useState(student.status || "ACTIVE");
-  const [rollNumber, setRollNumber] = useState(student.rollNumber || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,7 +52,6 @@ function EditStudentModal({ student, onClose, onSaved }: EditModalProps) {
       fullName: fullName.trim(),
       phone: phone.trim() || undefined,
       status,
-      rollNumber: rollNumber.trim() || undefined,
     });
     setSaving(false);
 
@@ -103,16 +101,15 @@ function EditStudentModal({ student, onClose, onSaved }: EditModalProps) {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">Roll Number</label>
-            <input
-              type="text"
-              value={rollNumber}
-              onChange={(e) => setRollNumber(e.target.value)}
-              placeholder="Optional"
-              className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            />
-          </div>
+          {student.rollNumber && (
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1.5">Roll Number</label>
+              <div className="px-3 py-2 text-sm border border-border rounded-lg bg-surface-2/50 text-muted font-mono cursor-not-allowed">
+                {student.rollNumber}
+              </div>
+              <p className="text-[10px] text-muted mt-1">Auto-generated. Cannot be changed.</p>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">Status</label>

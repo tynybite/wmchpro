@@ -9,11 +9,15 @@ export const metadata: Metadata = {
 
 export default async function TimetablePage() {
   const token = await getServerToken();
-  const batchesRes = await api.getPaginated<any>('/admin/batches?limit=1000', { token });
-  const subjectsRes = await api.getPaginated<any>('/admin/subjects?limit=1000', { token });
+  const [batchesRes, subjectsRes, facultyRes] = await Promise.all([
+    api.getPaginated<any>('/admin/batches?limit=1000', { token }),
+    api.getPaginated<any>('/admin/subjects?limit=1000', { token }),
+    api.getPaginated<any>('/admin/faculty?limit=1000', { token }),
+  ]);
 
   const batches = batchesRes.success && batchesRes.data ? batchesRes.data : [];
   const subjects = subjectsRes.success && subjectsRes.data ? subjectsRes.data : [];
+  const faculty = facultyRes.success && facultyRes.data ? facultyRes.data : [];
 
   return (
     <div className="flex-1 w-full space-y-4">
@@ -22,7 +26,8 @@ export default async function TimetablePage() {
         <p className="text-muted text-sm mt-2">Manage weekly class schedules for each batch.</p>
       </div>
 
-      <TimetableManager batches={batches} subjects={subjects} />
+      <TimetableManager batches={batches} subjects={subjects} faculty={faculty} />
     </div>
   );
 }
+

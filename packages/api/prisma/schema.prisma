@@ -336,6 +336,7 @@ model Faculty {
 
   profile         Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
   facultySubjects FacultySubject[]
+  timetableEntries TimetableEntry[]
 
   @@map("faculty")
 }
@@ -676,6 +677,7 @@ model TimetableEntry {
   id        String   @id @default(cuid())
   batchId   String
   subjectId String
+  facultyId String?
   date      DateTime @db.Date
   startTime String   // e.g. "09:00"
   endTime   String   // e.g. "10:30"
@@ -684,9 +686,11 @@ model TimetableEntry {
 
   batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  faculty Faculty? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
 
   @@unique([batchId, date, startTime])
   @@index([batchId])
   @@index([subjectId])
+  @@index([facultyId])
   @@map("timetable_entries")
 }

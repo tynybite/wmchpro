@@ -12,6 +12,7 @@ import {
   Check,
   AlertCircle,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import { clientApi } from "@/lib/api-client";
 
@@ -97,6 +98,16 @@ const SECTIONS: SectionDef[] = [
       { key: "facebook_url", label: "Facebook", type: "text", placeholder: "https://facebook.com/wadehmedical" },
       { key: "instagram_url", label: "Instagram", type: "text", placeholder: "https://instagram.com/wadehmedical" },
       { key: "youtube_url", label: "YouTube", type: "text", placeholder: "https://youtube.com/@wadehmedical" },
+    ],
+  },
+  {
+    id: "features",
+    title: "Features",
+    description: "Enable or disable platform features",
+    icon: Sparkles,
+    iconColor: "text-blue-600 bg-blue-50",
+    fields: [
+      { key: "enable_chatbot", label: "Enable Chatbot", type: "boolean", description: "Toggle the AI chatbot assistant across the platform" },
     ],
   },
 ];

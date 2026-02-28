@@ -110,7 +110,6 @@ const createStudentSchema = z.object({
   religion: z.string().optional(),
   batchId: z.string(),
   enrollmentNumber: z.string(),
-  rollNumber: z.string().optional(),
   admissionDate: z.string(),
   applicationId: z.string().optional(),
 });
@@ -151,21 +150,17 @@ adminStudents.post('/', requirePermission('students:write'), async (c) => {
       },
     });
 
-    // Check for explicit roll number, otherwise generated via utility
-    let finalRollNumber = data.rollNumber;
-    
-    // In order to auto-generate, we need the Batch & Program info
-    if (!finalRollNumber) {
-      const batch = await tx.batch.findUnique({
-        where: { id: data.batchId },
-        include: { program: true }
-      });
-      if (batch?.program) {
-        finalRollNumber = await generateRollNumber(
-          batch.program.shortName, 
-          new Date(data.admissionDate)
-        );
-      }
+    // Always auto-generate roll number
+    let finalRollNumber: string | undefined;
+    const batch = await tx.batch.findUnique({
+      where: { id: data.batchId },
+      include: { program: true }
+    });
+    if (batch?.program) {
+      finalRollNumber = await generateRollNumber(
+        batch.program.shortName, 
+        new Date(data.admissionDate)
+      );
     }
 
     // Create student record
@@ -189,14 +184,12 @@ adminStudents.post('/', requirePermission('students:write'), async (c) => {
 // ---- PATCH /admin/students/:id ----
 const updateStudentSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE', 'GRADUATED', 'DROPPED']).optional(),
-  rollNumber: z.string().optional(),
   fullName: z.string().optional(),
   phone: z.string().optional(),
   dateOfBirth: z.string().optional(),
   gender: z.string().optional(),
   bloodGroup: z.string().optional(),
   religion: z.string().optional(),
-  generate_roll: z.boolean().optional(),
 });
 
 adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
@@ -207,26 +200,18 @@ adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
     return c.json({ success: false, errors: result.error.flatten() }, 400);
   }
 
-  const { status, rollNumber, fullName, phone, dateOfBirth, gender, bloodGroup, religion, generate_roll } = result.data;
+  const { status, fullName, phone, dateOfBirth, gender, bloodGroup, religion } = result.data;
   const studentId = c.req.param('id');
 
   const existingStudent = await db.student.findUnique({
     where: { id: studentId },
-    select: { profileId: true, admissionDate: true, batch: { include: { program: true } } },
+    select: { profileId: true },
   });
 
   if (!existingStudent) {
     return c.json({ success: false, error: 'Student not found' }, 404);
   }
   
-  let finalRollNumber = rollNumber;
-  if (generate_roll && existingStudent.batch?.program) {
-    finalRollNumber = await generateRollNumber(
-       existingStudent.batch.program.shortName,
-       new Date(existingStudent.admissionDate)
-    );
-  }
-
   const updatedStudent = await db.$transaction(async (tx) => {
     if (fullName !== undefined || phone !== undefined || dateOfBirth !== undefined || gender !== undefined || bloodGroup !== undefined || religion !== undefined) {
        await tx.profile.update({
@@ -245,8 +230,7 @@ adminStudents.patch('/:id', requirePermission('students:write'), async (c) => {
     return await tx.student.update({
       where: { id: studentId },
       data: {
-        ...(status !== undefined && { status }),
-        ...(finalRollNumber !== undefined && { rollNumber: finalRollNumber }),
+      ...(status !== undefined && { status }),
       },
       include: {
         profile: true,

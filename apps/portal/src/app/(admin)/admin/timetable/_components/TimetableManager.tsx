@@ -2,19 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { clientApi } from '@/lib/api-client';
-import { Plus, Trash2, Clock, MapPin, ChevronLeft, ChevronRight, Copy, Calendar as CalendarIcon, Loader2, X, GraduationCap, GripVertical, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Clock, MapPin, ChevronLeft, ChevronRight, Copy, Calendar as CalendarIcon, Loader2, X, GraduationCap, GripVertical, ChevronDown, User } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface TimetableEntry {
   id: string;
   batchId: string;
   subjectId: string;
+  facultyId: string | null;
   date: string; // ISO date string
   startTime: string;
   endTime: string;
   room: string | null;
   subject: { name: string; code: string; semester: number };
   batch?: { name: string; program: { shortName: string } };
+  faculty?: { id: string; profile: { fullName: string } } | null;
 }
 
 interface Batch {
@@ -32,6 +34,14 @@ interface Subject {
   programId: string;
   semester: number;
   program: { shortName: string };
+}
+
+interface FacultyItem {
+  id: string;
+  isActive: boolean;
+  profile: { fullName: string; avatarUrl?: string };
+  department: string;
+  designation: string;
 }
 
 // Helpers
@@ -64,7 +74,7 @@ const BATCH_COLORS = [
   'bg-rose-50/70 text-rose-900 border-rose-200 dark:bg-rose-900/20 dark:text-rose-100 dark:border-rose-800/40',
 ];
 
-export function TimetableManager({ batches, subjects }: { batches: Batch[]; subjects: Subject[] }) {
+export function TimetableManager({ batches, subjects, faculty }: { batches: Batch[]; subjects: Subject[]; faculty: FacultyItem[] }) {
   const [selectedBatch, setSelectedBatch] = useState('');
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(getStartOfWeek(new Date()));
   const [entries, setEntries] = useState<TimetableEntry[]>([]);
@@ -73,7 +83,7 @@ export function TimetableManager({ batches, subjects }: { batches: Batch[]; subj
   
   // Create / Edit Form now includes batchId explicitly
   const [form, setForm] = useState({ 
-    batchId: '', subjectId: '', date: formatISODate(new Date()), startTime: '09:00', endTime: '10:00', room: '' 
+    batchId: '', subjectId: '', facultyId: '', date: formatISODate(new Date()), startTime: '09:00', endTime: '10:00', room: '' 
   });
   const [formLoading, setFormLoading] = useState(false);
   const [copyingLoading, setCopyingLoading] = useState(false);
@@ -137,6 +147,7 @@ export function TimetableManager({ batches, subjects }: { batches: Batch[]; subj
       const res = await clientApi.post<TimetableEntry>('/admin/timetable', {
         batchId: form.batchId,
         subjectId: form.subjectId,
+        facultyId: form.facultyId || undefined,
         date: form.date,
         startTime: form.startTime,
         endTime: form.endTime,
@@ -392,6 +403,13 @@ export function TimetableManager({ batches, subjects }: { batches: Batch[]; subj
                                 {entry.batch.name}
                               </span>
                             )}
+
+                            {entry.faculty && (
+                              <span className="font-medium flex items-center gap-1 text-[11px] truncate max-w-[120px]">
+                                <User className="w-3 h-3" />
+                                {entry.faculty.profile.fullName}
+                              </span>
+                            )}
                             
                             {entry.room && (
                               <span className="flex items-center gap-1 mt-1 w-full text-[11px] font-medium opacity-90">
@@ -444,6 +462,26 @@ export function TimetableManager({ batches, subjects }: { batches: Batch[]; subj
                   >
                     <option value="" disabled>Select the target batch...</option>
                     {batches.map(b => <option key={b.id} value={b.id}>{b.name} ({b.program?.shortName}) - Sem {b.currentSemester}</option>)}
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-muted-foreground">
+                    <ChevronDown className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Teacher / Faculty Selector */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Assigned Teacher <span className="opacity-60 normal-case font-normal">(Optional)</span></label>
+                <div className="relative">
+                  <select
+                    value={form.facultyId}
+                    onChange={e => setForm(prev => ({ ...prev, facultyId: e.target.value }))}
+                    className="w-full pl-4 pr-10 py-3 bg-surface hover:bg-surface-2 border border-border rounded-xl text-foreground text-sm font-medium focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground transition-all appearance-none"
+                  >
+                    <option value="">No teacher assigned</option>
+                    {faculty.filter(f => f.isActive).map(f => (
+                      <option key={f.id} value={f.id}>{f.profile.fullName} — {f.designation}</option>
+                    ))}
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-muted-foreground">
                     <ChevronDown className="w-4 h-4" />

@@ -35,6 +35,41 @@ export function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [userInitials, setUserInitials] = useState<string>('');
+  const [isChatbotEnabled, setIsChatbotEnabled] = useState(true);
+
+  useEffect(() => {
+    const checkChatbotSetting = () => {
+      fetch('/api/v1/public/settings')
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.data) {
+            const raw = data.data.enable_chatbot;
+            // Handle all falsy representations from JSON column
+            const enabled = raw === false || raw === 'false' || raw === 0 || raw === '0' ? false : true;
+            setIsChatbotEnabled(enabled);
+          }
+        })
+        .catch(() => { /* keep current state */ });
+    };
+
+    checkChatbotSetting();
+
+    // Re-check when user comes back to this tab (e.g., after saving in admin settings)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkChatbotSetting();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Also poll every 30s to catch changes
+    const interval = setInterval(checkChatbotSetting, 30_000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     fetch('/api/v1/auth/me')
@@ -188,6 +223,10 @@ export function AIChatbot() {
     ta.style.height = 'auto';
     ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
   };
+
+  if (!isChatbotEnabled) {
+    return null;
+  }
 
   return (
     <>

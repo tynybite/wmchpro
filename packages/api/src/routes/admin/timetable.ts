@@ -35,6 +35,12 @@ adminTimetable.get('/', async (c) => {
           program: { select: { name: true, shortName: true } }
         } 
       },
+      faculty: {
+        select: {
+          id: true,
+          profile: { select: { fullName: true } },
+        },
+      },
     },
   });
 
@@ -45,6 +51,7 @@ adminTimetable.get('/', async (c) => {
 const createEntrySchema = z.object({
   batchId: z.string().min(1),
   subjectId: z.string().min(1),
+  facultyId: z.string().optional(),
   date: z.string(), // YYYY-MM-DD
   startTime: z.string().regex(/^\d{2}:\d{2}$/),
   endTime: z.string().regex(/^\d{2}:\d{2}$/),
@@ -64,6 +71,7 @@ adminTimetable.post('/', requirePermission('timetable:write'), async (c) => {
     include: {
       subject: { select: { name: true, code: true, semester: true } },
       batch: { select: { name: true, currentSemester: true } },
+      faculty: { select: { id: true, profile: { select: { fullName: true } } } },
     },
   });
 
@@ -120,6 +128,7 @@ adminTimetable.post('/copy', requirePermission('timetable:write'), async (c) => 
 // PATCH /admin/timetable/:id
 const updateEntrySchema = z.object({
   subjectId: z.string().min(1).optional(),
+  facultyId: z.string().nullable().optional(),
   date: z.string().optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
@@ -142,6 +151,7 @@ adminTimetable.patch('/:id', requirePermission('timetable:write'), async (c) => 
     include: {
       subject: { select: { name: true, code: true, semester: true } },
       batch: { select: { name: true, currentSemester: true } },
+      faculty: { select: { id: true, profile: { select: { fullName: true } } } },
     },
   });
 

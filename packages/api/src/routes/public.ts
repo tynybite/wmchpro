@@ -68,7 +68,7 @@ publicApi.get('/faculty/:slug', async (c) => {
 
 // ---- GET /public/settings ----
 publicApi.get('/settings', async (c) => {
-  const keys = ['college_name', 'college_short_name', 'tagline', 'admission_open', 'admission_year', 'admission_deadline', 'phone', 'email', 'address'];
+  const keys = ['college_name', 'college_short_name', 'tagline', 'admission_open', 'admission_year', 'admission_deadline', 'phone', 'email', 'address', 'enable_chatbot'];
   const settings = await db.appSetting.findMany({
     where: { key: { in: keys } },
   });
