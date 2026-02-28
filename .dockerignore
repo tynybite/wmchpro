@@ -1,9 +1,11 @@
 node_modules
 .git
 .gitignore
-*.md
 .env*
 .turbo
-dist
 .next
 .DS_Store
+
+# Ignore markdown docs except the system prompt resource
+*.md
+!packages/api/resources/system_prompt_docs.md
