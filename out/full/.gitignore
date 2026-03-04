@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+.next/
+.astro/
+
+# Turbo
+.turbo/
+
+# Env
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Prisma
+packages/api/prisma/*.db
+packages/api/prisma/generated/
+
+# Logs
+*.log
+
+# Uploads (user-uploaded files stored on server)
+uploads/
+
+# Email preview generated files
+packages/api/scripts/email-previews/
+*.md
+
+# Exclude our system documentation from being ignored
+!packages/api/resources/system_prompt_docs.md

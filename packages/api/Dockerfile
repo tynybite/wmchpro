@@ -14,7 +14,7 @@ WORKDIR /app
 RUN apk add --no-cache openssl libc6-compat
 
 COPY --from=pruner /app/out/json/ .
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 
 COPY --from=pruner /app/out/full/ .
 

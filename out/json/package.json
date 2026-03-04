@@ -1,0 +1,39 @@
+{
+  "name": "wmchpro",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "dev:landing": "turbo dev --filter=@wmchpro/landing",
+    "dev:portal": "turbo dev --filter=@wmchpro/portal",
+    "dev:api": "turbo dev --filter=@wmchpro/api",
+    "build:landing": "turbo build --filter=@wmchpro/landing",
+    "build:portal": "turbo build --filter=@wmchpro/portal",
+    "build:api": "turbo build --filter=@wmchpro/api"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "npm@10.9.2",
+  "dependencies": {
+    "@prisma/client": "^7.4.2"
+  },
+  "overrides": {
+    "magicast": "^0.5.2",
+    "@prisma/client": "^7.4.2",
+    "@lucia-auth/adapter-prisma": {
+      "@prisma/client": "$@prisma/client"
+    }
+  }
+}

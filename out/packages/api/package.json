@@ -1,0 +1,49 @@
+{
+  "name": "@wmchpro/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "npm run db:generate && tsc && tsc-alias --resolve-full-paths && npm run postbuild",
+    "postbuild": "cp -r src/lib/generated-prisma dist/src/lib/",
+    "start": "node dist/src/index.js",
+    "db:generate": "npx prisma generate",
+    "db:push": "npx prisma db push",
+    "db:migrate": "npx prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "preview:emails": "tsx --env-file .env scripts/preview-emails.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@hono/zod-validator": "^0.7.6",
+    "@lucia-auth/adapter-prisma": "^4.0.1",
+    "@prisma/adapter-mariadb": "^7.4.2",
+    "@prisma/client": "^7.4.2",
+    "@wmchpro/types": "*",
+    "bcryptjs": "^2.4.3",
+    "hono": "^4.7.4",
+    "ioredis": "^5.9.3",
+    "jsonwebtoken": "^9.0.2",
+    "lucia": "^3.2.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.16",
+    "otplib": "^13.3.0",
+    "qrcode": "^1.5.4",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.13.4",
+    "@types/nodemailer": "^6.4.17",
+    "@types/qrcode": "^1.5.6",
+    "dotenv": "^17.3.1",
+    "prisma": "^7.4.2",
+    "tsc-alias": "^1.8.16",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

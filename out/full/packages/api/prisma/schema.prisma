@@ -1,0 +1,833 @@
+// ============================================================
+// WMCH Pro — Prisma Schema (MySQL)
+// Translated from the Supabase Postgres schema
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/lib/generated-prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ============================================================
+// AUTH (replaces Supabase auth.users)
+// ============================================================
+
+enum Role {
+  ADMIN
+  MODERATOR
+  TEACHER
+  STUDENT
+}
+
+// Removed TwoFactorType enum
+
+model User {
+  id                    String         @id @default(cuid())
+  email                 String         @unique
+  hashedPassword        String
+  role                  Role           @default(STUDENT)
+  emailVerified         Boolean        @default(false)
+  mustChangePassword    Boolean        @default(false)
+  twoFactorAppEnabled   Boolean        @default(false)
+  twoFactorEmailEnabled Boolean        @default(false)
+  twoFactorSecret       String?
+  customPermissions     Json?          // Per-user permission overrides (for MODERATOR role)
+  isActive              Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  sessions Session[]
+  profile  Profile?
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ============================================================
+// PROFILES
+// ============================================================
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  fullName  String
+  avatarUrl String?
+  phone      String?
+  dateOfBirth DateTime? @db.Date
+  gender      String?
+  bloodGroup  String?
+  religion    String?
+  fatherName  String?
+  address     String?   @db.Text
+  city        String?
+  state       String?
+  pincode     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student  Student?
+  faculty  Faculty?
+  notices  Notice[]  @relation("CreatedBy")
+  noticeReads NoticeRead[]
+
+  @@map("profiles")
+}
+
+// ============================================================
+// PROGRAMS
+// ============================================================
+
+enum DegreeType {
+  BEMS
+  MD
+  PHD
+  DEMS
+  CEMS
+}
+
+model Program {
+  id              String     @id @default(cuid())
+  name            String
+  shortName       String
+  degreeType      DegreeType
+  durationMonths  Int
+  durationDisplay String
+  tuitionInr      Float      @default(0)
+  tuitionDisplay  String
+  description     String     @db.Text
+  eligibility     Json       @default("[]")
+  outcomes        Json       @default("[]")
+  tags            Json       @default("[]")
+  isActive        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+
+  admissionCycles AdmissionCycle[]
+  batches         Batch[]
+  subjects        Subject[]
+
+  feeTemplates    FeeTemplate[]
+
+  @@map("programs")
+}
+
+// ============================================================
+// ADMISSION CYCLES
+// ============================================================
+
+model AdmissionCycle {
+  id        String   @id @default(cuid())
+  programId String
+  year      Int
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isOpen    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  program      Program       @relation(fields: [programId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([programId])
+  @@map("admission_cycles")
+}
+
+// ============================================================
+// LEADS
+// ============================================================
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  ADMITTED
+  REJECTED
+}
+
+model Lead {
+  id         String     @id @default(cuid())
+  readableId String?    @unique
+  name       String
+  email      String
+  phone      String
+  program    String
+  degreeType String?
+  status     LeadStatus @default(NEW)
+  notes      String?    @db.Text
+  score      Int        @default(0)
+  assignedTo String?
+  source     String?
+  createdAt  DateTime   @default(now())
+
+  activities   LeadActivity[]
+  applications Application[]
+
+  @@map("leads")
+}
+
+model LeadActivity {
+  id           String   @id @default(cuid())
+  leadId       String
+  activityType String   // note, email, call, system, status_change
+  content      String   @db.Text
+  createdBy    String?
+  createdAt    DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@map("lead_activities")
+}
+
+// ============================================================
+// COUPONS
+// ============================================================
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+model Coupon {
+  code          String       @id
+  discountType  DiscountType
+  discountValue Float
+  active        Boolean      @default(true)
+  maxUses       Int?
+  usedCount     Int          @default(0)
+  expiresAt     DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@map("coupons")
+}
+
+// ============================================================
+// APPLICATIONS
+// ============================================================
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  programId      String?
+  cycleId        String?
+  leadId         String?
+  status         ApplicationStatus @default(DRAFT)
+  currentStep    Int               @default(1)
+  stepData       Json              @default("{}")
+  documents      Json              @default("[]")
+  feeAmount      Float             @default(0)
+  couponCode     String?
+  paymentId      String?
+  applicantName  String?
+  applicantEmail String?
+  applicantPhone String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  cycle    AdmissionCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  lead     Lead?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  student  Student?
+  payments Payment[]
+
+  @@index([cycleId])
+  @@index([leadId])
+  @@index([status])
+  @@index([applicantEmail])
+  @@map("applications")
+}
+
+// ============================================================
+// BATCHES
+// ============================================================
+
+model Batch {
+  id              String   @id @default(cuid())
+  programId       String
+  name            String
+  currentSemester Int      @default(1)
+  startDate       DateTime @db.Date
+  endDate         DateTime @db.Date
+  createdAt       DateTime @default(now())
+
+  program           Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  students          Student[]
+  exams             Exam[]
+  facultySubjects   FacultySubject[]
+  timetableEntries  TimetableEntry[]
+
+  @@index([programId])
+  @@map("batches")
+}
+
+// ============================================================
+// STUDENTS
+// ============================================================
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  DROPPED
+}
+
+model Student {
+  id               String        @id @default(cuid())
+  profileId        String        @unique
+  batchId          String?       
+  applicationId    String?       @unique
+  enrollmentNumber String        @unique
+  rollNumber       String?
+  admissionDate    DateTime      @db.Date
+  status           StudentStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now())
+
+  profile      Profile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  batch        Batch?        @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  application  Application?  @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  attendance   Attendance[]
+  examResults  ExamResult[]
+  payments     Payment[]
+  bookIssues   BookIssue[]
+  feeAccounts  StudentFeeAccount[]
+  concessions  StudentConcession[]
+
+
+  @@index([batchId])
+  @@map("students")
+}
+
+// ============================================================
+// FACULTY
+// ============================================================
+
+model Faculty {
+  id             String    @id @default(cuid())
+  facultyId      String?   @unique
+  profileId      String    @unique
+  department     String
+  designation    String
+  qualifications Json      @default("[]")
+  bio            String?   @db.Text
+  slug           String    @unique
+  isActive       Boolean   @default(true)
+  dateOfBirth    DateTime? @db.Date
+  gender         String?
+  bloodGroup     String?
+  joiningDate    DateTime? @db.Date
+  specialization String?
+  experience     String?
+  documents      Json      @default("[]")
+  createdAt      DateTime  @default(now())
+
+  profile         Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  facultySubjects FacultySubject[]
+  timetableEntries TimetableEntry[]
+
+  @@map("faculty")
+}
+
+// ============================================================
+// SUBJECTS
+// ============================================================
+
+model Subject {
+  id        String   @id @default(cuid())
+  programId String
+  name      String
+  code      String   @unique
+  semester  Int
+  credits   Int      @default(3)
+  createdAt DateTime @default(now())
+
+  program           Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  attendance        Attendance[]
+  exams             Exam[]
+  facultySubjects   FacultySubject[]
+  timetableEntries  TimetableEntry[]
+
+  @@index([programId])
+  @@map("subjects")
+}
+
+model FacultySubject {
+  facultyId String
+  subjectId String
+  batchId   String
+
+  faculty Faculty @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@id([facultyId, subjectId, batchId])
+  @@map("faculty_subjects")
+}
+
+// ============================================================
+// ATTENDANCE
+// ============================================================
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  studentId String
+  subjectId String
+  date      DateTime         @db.Date
+  status    AttendanceStatus
+  markedBy  String
+  createdAt DateTime         @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, subjectId, date])
+  @@index([studentId])
+  @@index([subjectId])
+  @@map("attendance")
+}
+
+// ============================================================
+// EXAMS & RESULTS
+// ============================================================
+
+enum ExamType {
+  INTERNAL
+  EXTERNAL
+  PRACTICAL
+}
+
+model Exam {
+  id          String   @id @default(cuid())
+  subjectId   String
+  batchId     String
+  examType    ExamType
+  date        DateTime @db.Date
+  maxMarks    Float
+  isPublished Boolean  @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  subject Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  batch   Batch        @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  results ExamResult[]
+
+  @@index([subjectId])
+  @@index([batchId])
+  @@map("exams")
+}
+
+model ExamResult {
+  id            String   @id @default(cuid())
+  examId        String
+  studentId     String
+  marksObtained Float
+  grade         String?
+  remarks       String?
+  createdAt     DateTime @default(now())
+
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, studentId])
+  @@index([examId])
+  @@index([studentId])
+  @@map("exam_results")
+}
+
+// ============================================================
+// FINANCE (Phase 1 + 2 + 3 Models)
+// ============================================================
+
+enum PaymentMode {
+  ONLINE
+  CASH
+  CHEQUE
+  BANK_TRANSFER
+  UPI
+}
+
+
+enum FeeCategory {
+  ACADEMIC
+  HOSTEL
+  EXAM
+  OTHER
+}
+
+model FeeHead {
+  id           String      @id @default(cuid())
+  name         String      @unique
+  category     FeeCategory @default(ACADEMIC)
+  isRefundable Boolean     @default(false)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+
+  templateItems    FeeTemplateItem[]
+  accountItems     StudentFeeAccountItem[]
+
+  @@map("fee_heads")
+}
+
+model FeeTemplate {
+  id               String    @id @default(cuid())
+  programId        String
+  academicYear     Int
+  name             String    // e.g., "BEMS Fee Structure 2026"
+  totalAmount      Float     // Cached sum of ALL items across all semesters
+  installmentCount Int       @default(6) // Number of installments per semester when assigned
+  createdAt        DateTime  @default(now())
+
+  program      Program            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  items        FeeTemplateItem[]
+  feeAccounts  StudentFeeAccount[]
+
+  @@map("fee_templates")
+}
+
+model FeeTemplateItem {
+  id           String    @id @default(cuid())
+  templateId   String
+  feeHeadId    String
+  amount       Float
+  semester     Int       @default(1)
+
+  template FeeTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  feeHead  FeeHead     @relation(fields: [feeHeadId], references: [id], onDelete: Restrict)
+
+  @@unique([templateId, feeHeadId, semester])
+  @@map("fee_template_items")
+}
+
+// ── Student Fee Accounts ──
+enum AccountStatus {
+  DRAFT       // Assigning incomplete
+  ACTIVE      // Ready for payments
+  SETTLED     // Fully paid
+  CANCELLED   // Invalidated
+}
+
+model StudentFeeAccount {
+  id               String        @id @default(cuid())
+  studentId        String
+  templateId       String        // The blueprint used
+  academicYear     Int
+  semester         Int?
+  totalAmount      Float         // Snapshot of total charges
+  concessionAmount Float         @default(0) // Sum of applied concessions
+  dueAmount        Float         // Computed remaining due (totalAmount - concessionAmount - paid)
+  status           AccountStatus @default(ACTIVE)
+  remarks          String?       // Notes regarding assignment
+  createdAt        DateTime      @default(now())
+
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  template     FeeTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  items        StudentFeeAccountItem[]
+  installments Installment[]
+  payments     Payment[]            @relation(name: "FeeAccountPayments")
+  concessions  StudentConcession[]
+
+  @@unique([studentId, templateId, semester])
+  @@map("student_fee_accounts")
+}
+
+model StudentFeeAccountItem {
+  id           String  @id @default(cuid())
+  accountId    String
+  feeHeadId    String
+  amount       Float   // The exact charge for this specific head
+
+  account      StudentFeeAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  feeHead      FeeHead           @relation(fields: [feeHeadId], references: [id], onDelete: Restrict)
+
+  @@unique([accountId, feeHeadId])
+  @@map("student_fee_account_items")
+}
+
+// ── Installments ──
+enum InstallmentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+model Installment {
+  id           String            @id @default(cuid())
+  accountId    String
+  name         String            // e.g., "Installment 1", "Downpayment"
+  dueDate      DateTime
+  amount       Float             // How much is mandated this chunk
+  paidAmount   Float             @default(0)
+  status       InstallmentStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+
+  account      StudentFeeAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  payments     Payment[]         @relation(name: "InstallmentPayments")
+
+  @@map("installments")
+}
+
+// ── Concessions & Scholarships (Phase 3) ──
+model Concession {
+  id        String       @id @default(cuid())
+  name      String       @unique  // "Merit Scholarship", "Staff Ward", "EBC"
+  type      DiscountType          // PERCENTAGE or FIXED
+  value     Float                 // 50 for 50% off, or 5000 for flat ₹5000
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+
+  assignments StudentConcession[]
+
+  @@map("concessions")
+}
+
+model StudentConcession {
+  id            String    @id @default(cuid())
+  studentId     String
+  concessionId  String
+  accountId     String    // Applies to this specific semester account
+  appliedAmount Float     // Calculated rupee value
+  remarks       String?
+  createdAt     DateTime  @default(now())
+
+  student    Student           @relation(fields: [studentId],    references: [id], onDelete: Cascade)
+  concession Concession        @relation(fields: [concessionId], references: [id], onDelete: Restrict)
+  account    StudentFeeAccount @relation(fields: [accountId],    references: [id], onDelete: Cascade)
+
+  @@unique([studentId, concessionId, accountId])
+  @@map("student_concessions")
+}
+
+
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  studentId         String?
+  applicationId     String?
+  razorpayOrderId   String        @default("")
+  razorpayPaymentId String?
+  amount            Float
+  status            PaymentStatus @default(PENDING)
+  paymentMethod     String?
+  createdAt         DateTime      @default(now())
+
+  // Fee account mappings
+  studentFeeAccountId String?
+  installmentId       String?
+
+  // Offline payment fields
+  paymentMode   PaymentMode @default(ONLINE)
+  receiptNumber String?     @unique  // e.g. "WMCH-2026-00001"
+  offlineRef    String?              // Cheque/DD number, bank Ref
+  recordedBy    String?              // Admin userId who recorded offline payment
+
+  student           Student?           @relation(fields: [studentId],           references: [id], onDelete: SetNull)
+  application       Application?       @relation(fields: [applicationId],       references: [id], onDelete: SetNull)
+  studentFeeAccount StudentFeeAccount? @relation(name: "FeeAccountPayments",    fields: [studentFeeAccountId], references: [id])
+  installment       Installment?       @relation(name: "InstallmentPayments",   fields: [installmentId],       references: [id])
+
+  @@index([studentId])
+  @@index([applicationId])
+  @@index([receiptNumber])
+  @@map("payments")
+}
+
+// ============================================================
+// LIBRARY
+// ============================================================
+
+model Book {
+  id              String   @id @default(cuid())
+  title           String
+  author          String
+  isbn            String?
+  copiesTotal     Int      @default(1)
+  copiesAvailable Int      @default(1)
+  createdAt       DateTime @default(now())
+
+  issues BookIssue[]
+
+  @@map("books")
+}
+
+model BookIssue {
+  id           String    @id @default(cuid())
+  bookId       String
+  studentId    String
+  issuedDate   DateTime  @db.Date
+  dueDate      DateTime  @db.Date
+  returnedDate DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+
+  book    Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@index([studentId])
+  @@map("book_issues")
+}
+
+// ============================================================
+// COMMUNICATION
+// ============================================================
+
+enum NoticeTargetType {
+  ALL
+  ROLE
+  BATCH
+  SPECIFIC
+}
+
+model Notice {
+  id          String   @id @default(cuid())
+  title       String
+  content     String   @db.Text
+  isActive    Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator Profile @relation("CreatedBy", fields: [createdBy], references: [id])
+  targets NoticeTarget[]
+  reads   NoticeRead[]
+
+  @@index([createdBy])
+  @@map("notices")
+}
+
+model NoticeTarget {
+  id         String           @id @default(cuid())
+  noticeId   String
+  targetType NoticeTargetType
+  targetId   String?          // e.g., role name, batch ID, or profile ID. null if ALL.
+  createdAt  DateTime         @default(now())
+
+  notice Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@index([noticeId])
+  @@index([targetType, targetId])
+  @@map("notice_targets")
+}
+
+model NoticeRead {
+  id        String   @id @default(cuid())
+  noticeId  String
+  profileId String
+  readAt    DateTime @default(now())
+
+  notice  Notice  @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([noticeId, profileId])
+  @@index([noticeId])
+  @@index([profileId])
+  @@map("notice_reads")
+}
+
+model News {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  content     String   @db.Text
+  excerpt     String?  @db.Text
+  imageUrl    String?
+  authorId    String?
+  tags        Json     @default("[]")
+  isActive    Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@map("news")
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  date        DateTime
+  location    String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("events")
+}
+
+// ============================================================
+// APP SETTINGS
+// ============================================================
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}
+
+// ============================================================
+// ROLL NUMBER SEQUENCE
+// ============================================================
+
+model Sequence {
+  name  String @id // e.g., ROLL_2026_CEMS
+  value Int    @default(0)
+
+  @@map("sequences")
+}
+
+// ============================================================
+// TIMETABLE
+// ============================================================
+
+model TimetableEntry {
+  id        String   @id @default(cuid())
+  batchId   String
+  subjectId String
+  facultyId String?
+  date      DateTime @db.Date
+  startTime String   // e.g. "09:00"
+  endTime   String   // e.g. "10:30"
+  room      String?
+  createdAt DateTime @default(now())
+
+  batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  faculty Faculty? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, date, startTime])
+  @@index([batchId])
+  @@index([subjectId])
+  @@index([facultyId])
+  @@map("timetable_entries")
+}

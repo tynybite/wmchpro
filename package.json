@@ -30,6 +30,10 @@
     "@prisma/client": "^7.4.2"
   },
   "overrides": {
-    "magicast": "^0.5.2"
+    "magicast": "^0.5.2",
+    "@prisma/client": "^7.4.2",
+    "@lucia-auth/adapter-prisma": {
+      "@prisma/client": "$@prisma/client"
+    }
   }
 }
