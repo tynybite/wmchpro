@@ -2,6 +2,7 @@ import { api, getServerToken } from "@/lib/api-client";
 import { StudentManager } from "./_components/StudentManager";
 import { Metadata } from "next";
 import type { Student } from "@wmchpro/types";
+import { ModuleHelpClient } from "../_components/ModuleHelpClient";
 
 export const metadata: Metadata = {
   title: "Students | WMCH Pro Admin",
@@ -21,9 +22,12 @@ export default async function StudentsPage(props: { searchParams: Promise<{ page
 
   return (
     <div className="flex-1 w-full space-y-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-foreground">Students</h1>
-        <p className="text-muted text-sm mt-2">Manage enrolled students across all batches and functional modules.</p>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-foreground">Students</h1>
+          <p className="text-muted text-sm mt-2">Manage enrolled students across all batches and functional modules.</p>
+        </div>
+        <ModuleHelpClient moduleId="students" />
       </div>
 
       <StudentManager 

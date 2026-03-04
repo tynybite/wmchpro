@@ -121,7 +121,7 @@ export function NotificationsDropdown({ rolePath }: NotificationsDropdownProps) 
               <div className="py-8 text-center px-4">
                 <Bell className="w-8 h-8 text-muted mx-auto mb-2 opacity-20" />
                 <p className="text-sm text-foreground font-medium">No notifications yet</p>
-                <p className="text-xs text-muted mt-1">When you get updates, they'll appear here.</p>
+                <p className="text-xs text-muted mt-1">When you get updates, they&apos;ll appear here.</p>
               </div>
             ) : (
               <div className="flex flex-col divide-y divide-border">

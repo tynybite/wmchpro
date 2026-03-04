@@ -1,6 +1,7 @@
 import { api, getServerToken } from '@/lib/api-client';
 import { Metadata } from 'next';
 import { TimetableManager } from './_components/TimetableManager';
+import { ModuleHelpClient } from '../_components/ModuleHelpClient';
 
 export const metadata: Metadata = {
   title: 'Timetable | WMCH Pro Admin',
@@ -21,9 +22,12 @@ export default async function TimetablePage() {
 
   return (
     <div className="flex-1 w-full space-y-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-foreground">Timetable</h1>
-        <p className="text-muted text-sm mt-2">Manage weekly class schedules for each batch.</p>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-foreground">Timetable</h1>
+          <p className="text-muted text-sm mt-2">Manage weekly class schedules for each batch.</p>
+        </div>
+        <ModuleHelpClient moduleId="timetable" />
       </div>
 
       <TimetableManager batches={batches} subjects={subjects} faculty={faculty} />

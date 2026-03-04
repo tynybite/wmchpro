@@ -31,15 +31,56 @@ adminPrograms.get('/', async (c) => {
       skip: (page - 1) * limit,
       take: limit,
       include: {
-        _count: { select: { admissionCycles: true, batches: true, subjects: true, feeStructures: true } },
+        _count: { select: { admissionCycles: true, batches: true, subjects: true, feeTemplates: true } },
+        admissionCycles: { select: { _count: { select: { applications: true } } } },
       },
     }),
     db.program.count({ where }),
   ]);
 
+  const programIds = data.map(p => p.id);
+  const programShortNames = data.map(p => p.shortName.toLowerCase().replace(/[^a-z]/g, ''));
+
+  // Get applications count group by programId
+  const exactApps = await db.application.groupBy({
+    by: ['programId'],
+    where: { programId: { in: programIds } },
+    _count: { id: true }
+  });
+  const exactCountMap = Object.fromEntries(exactApps.map(a => [a.programId, a._count.id]));
+
+  // Get fallback string applications (those without exactly mapped programId but containing shortName in JSON)
+  // To avoid complex JSON querying, just get all orphaned ones and filter
+  const orphanApps = await db.application.findMany({
+    where: { programId: null },
+    select: { stepData: true }
+  });
+
+  const fallbackCountMap: Record<string, number> = {};
+  for (const app of orphanApps) {
+    const sData = (app.stepData as any) || {};
+    const fallback = sData.education?.program || sData.programChoice?.program;
+    if (fallback) {
+      const normalized = fallback.toLowerCase().replace(/[^a-z]/g, '');
+      const matchedProg = data.find(p => p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized || p.id === fallback);
+      if (matchedProg) {
+        fallbackCountMap[matchedProg.id] = (fallbackCountMap[matchedProg.id] || 0) + 1;
+      }
+    }
+  }
+
+  const enrichedData = data.map(prog => {
+    const appsCount = (exactCountMap[prog.id] || 0) + (fallbackCountMap[prog.id] || 0);
+    const { admissionCycles, _count, ...rest } = prog;
+    return {
+      ...rest,
+      _count: { ..._count, applications: appsCount }
+    };
+  });
+
   return c.json({
     success: true,
-    data,
+    data: enrichedData,
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
 });
@@ -49,13 +90,45 @@ adminPrograms.get('/:id', async (c) => {
   const program = await db.program.findUnique({
     where: { id: c.req.param('id') },
     include: {
-      admissionCycles: { orderBy: { year: 'desc' } },
-      _count: { select: { batches: true, subjects: true, feeStructures: true } },
+      admissionCycles: { 
+        orderBy: { year: 'desc' },
+        include: { _count: { select: { applications: true } } }
+      },
+      _count: { select: { batches: true, subjects: true, feeTemplates: true } },
     },
   });
 
   if (!program) return c.json({ success: false, error: 'Program not found' }, 404);
-  return c.json({ success: true, data: program });
+
+  const exactAppsCount = await db.application.count({
+    where: { programId: program.id }
+  });
+
+  const orphanApps = await db.application.findMany({
+    where: { programId: null },
+    select: { stepData: true }
+  });
+
+  let fallbackCount = 0;
+  for (const app of orphanApps) {
+    const sData = (app.stepData as any) || {};
+    const fallback = sData.education?.program || sData.programChoice?.program;
+    if (fallback) {
+      const normalized = fallback.toLowerCase().replace(/[^a-z]/g, '');
+      if (normalized === program.shortName.toLowerCase().replace(/[^a-z]/g, '') || fallback === program.id) {
+        fallbackCount++;
+      }
+    }
+  }
+
+  const applications = exactAppsCount + fallbackCount;
+
+  const data = {
+    ...program,
+    _count: { ...program._count, applications }
+  };
+
+  return c.json({ success: true, data });
 });
 
 // ---- POST /admin/programs ----

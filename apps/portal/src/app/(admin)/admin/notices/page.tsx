@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { clientApi } from "@/lib/api-client";
 import { Plus, Trash2, Loader2, ArrowLeft, Eye, MessageSquare, CheckCircle2, Calendar, User, Users } from "lucide-react";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { ModuleHelpClient } from "../_components/ModuleHelpClient";
 
 interface NoticeTarget {
   id: string;
@@ -309,9 +310,12 @@ export default function NoticesPage() {
           <h1 className="text-2xl font-display font-bold text-foreground mb-1">Notices</h1>
           <p className="text-muted text-sm">Send rich-text announcements with specific targeting.</p>
         </div>
-        <button onClick={() => { resetForm(); setMode("create"); }} className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-foreground text-background hover:bg-foreground/80 transition-all cursor-pointer">
-          <Plus className="w-4 h-4" /> New Notice
-        </button>
+        <div className="flex items-center gap-3">
+          <ModuleHelpClient moduleId="notices" />
+          <button onClick={() => { resetForm(); setMode("create"); }} className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-foreground text-background hover:bg-foreground/80 transition-all cursor-pointer">
+            <Plus className="w-4 h-4" /> New Notice
+          </button>
+        </div>
       </div>
 
       {loading ? (

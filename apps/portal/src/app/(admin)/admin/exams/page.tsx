@@ -1,6 +1,7 @@
 import { api, getServerToken } from "@/lib/api-client";
 import { Metadata } from "next";
 import { ExamList } from "./_components/ExamList";
+import { ModuleHelpClient } from "../_components/ModuleHelpClient";
 
 export const metadata: Metadata = {
   title: "Exams | WMCH Pro Admin",
@@ -20,9 +21,12 @@ export default async function ExamsPage(props: { searchParams: Promise<{ page?: 
 
   return (
     <div className="flex-1 w-full space-y-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-foreground">Exam Results</h1>
-        <p className="text-muted text-sm mt-2">Create exams, upload marks via CSV, and publish results.</p>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-foreground">Exam Results</h1>
+          <p className="text-muted text-sm mt-2">Create exams, upload marks via CSV, and publish results.</p>
+        </div>
+        <ModuleHelpClient moduleId="exams" />
       </div>
 
       <ExamList 

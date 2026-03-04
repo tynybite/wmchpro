@@ -135,6 +135,10 @@ export function ApplicationWizard() {
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [existingDraft, setExistingDraft] = useState<any>(null);
 
+  // Dynamic Programs & Cycles
+  const [programs, setPrograms] = useState<any[]>([]);
+  const [loadingPrograms, setLoadingPrograms] = useState(true);
+
   const [appId, setAppId] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = window.localStorage.getItem('wmch_application_id');
@@ -244,6 +248,17 @@ export function ApplicationWizard() {
         .catch(() => {
           setIsApiConnected(false);
         });
+
+      // Fetch open programs
+      fetch(`${API_URL}/public/programs-open`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.success) {
+            setPrograms(d.data || []);
+          }
+        })
+        .catch(console.error)
+        .finally(() => setLoadingPrograms(false));
     };
 
     checkApi();
@@ -566,7 +581,13 @@ export function ApplicationWizard() {
       // Generate and download PDF receipt
       try {
         const { generateApplicationPDF } = await import('../../utils/pdfGenerator');
-        generateApplicationPDF({
+        // Resolve program display name from ID
+        const selectedProg = programs.find((p: any) => p.id === form.program);
+        const programName = selectedProg
+          ? `${selectedProg.shortName} — ${selectedProg.durationDisplay}`
+          : form.program;
+
+        await generateApplicationPDF({
           applicationId: confirmedAppId,
           paymentId: payId,
           amount: finalFee,
@@ -575,8 +596,19 @@ export function ApplicationWizard() {
             fullName: form.fullName,
             email: form.email,
             phone: form.phone,
-            program: form.program,
+            programName,
             session: form.session,
+            dob: form.dob,
+            gender: form.gender,
+            fatherName: form.fatherName,
+            address: form.address,
+            city: form.city,
+            state: form.state,
+            pincode: form.pincode,
+            qualification: form.qualification,
+            board: form.board,
+            passingYear: form.passingYear,
+            percentage: form.percentage,
           },
         });
       } catch (pdfErr) {
@@ -614,9 +646,35 @@ export function ApplicationWizard() {
         <p className="text-[var(--color-muted)] mb-8 px-6 text-lg leading-relaxed">
           A confirmation email will be sent to <strong>{form.email}</strong>. Our admissions team will review your application within 24-48 hours.
         </p>
-        <a href="/" className="inline-flex px-8 py-4 bg-[var(--color-primary-500)] text-white font-semibold rounded-xl hover:bg-[var(--color-primary-600)] transition-all cursor-pointer">
-          Back to Home
-        </a>
+      </div>
+    );
+  }
+
+  // ── Check if completely closed ──
+  if (!loadingPrograms && programs.length === 0) {
+    return (
+      <div className="max-w-xl mx-auto text-center py-16 bg-white rounded-3xl shadow-lg border border-[var(--color-surface-2)] animate-fade-in">
+        <div className="w-24 h-24 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-8 border-4 border-white shadow-sm">
+          <svg className="w-10 h-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+        </div>
+        <h2 className="text-3xl font-bold text-[var(--color-foreground)] mb-4">Admissions Closed</h2>
+        <p className="text-[var(--color-muted)] mb-8 px-6 text-lg leading-relaxed max-w-sm mx-auto">
+          We are currently not accepting any new applications. Please check back later or contact the admissions office for updates on upcoming admission cycles.
+        </p>
+        <div className="flex justify-center gap-4">
+          <a href="/" className="inline-flex px-8 py-4 bg-[var(--color-surface-2)] text-[var(--color-foreground)] font-semibold rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-surface)] transition-all cursor-pointer">
+            Return to Home
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadingPrograms) {
+    return (
+      <div className="max-w-xl mx-auto text-center py-24 bg-white/80 rounded-3xl border border-white/50 backdrop-blur-sm animate-pulse">
+        <div className="w-12 h-12 border-4 border-[var(--color-primary-200)] border-t-[var(--color-primary-600)] rounded-full animate-spin mx-auto mb-4"></div>
+        <p className="text-[var(--color-muted)] font-medium">Checking admission cycles...</p>
       </div>
     );
   }
@@ -642,8 +700,23 @@ export function ApplicationWizard() {
   };
 
   return (
-    <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-6 sm:p-10 relative overflow-hidden">
-      {/* Top Progress Bar */}
+    <>
+      <div className="text-center mb-16 animate-fade-in transition-opacity duration-300">
+        <span className="inline-block py-1 px-3 rounded-full bg-[var(--color-primary-50)] text-[var(--color-primary-700)] text-sm font-semibold tracking-wide uppercase mb-4">
+          Admissions Open
+        </span>
+        <h1 className="font-[var(--font-display)] text-5xl md:text-6xl font-bold text-[var(--color-foreground)] mb-6 tracking-tight">
+          Start Your Journey<br />
+          <span className="gradient-text">at WMCH</span>
+        </h1>
+        <p className="text-lg text-[var(--color-muted)] max-w-2xl mx-auto leading-relaxed">
+          Complete the application form below to take the first step towards a
+          distinguished career in Electro-Homeopathy.
+        </p>
+      </div>
+
+      <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-6 sm:p-10 relative overflow-hidden">
+        {/* Top Progress Bar */}
       <div className="absolute top-0 left-0 h-1.5 bg-[var(--color-primary-100)] w-full">
         <div className="h-full bg-[var(--color-primary-500)] transition-all duration-500 ease-in-out" style={{ width: `${progress}%` }}></div>
       </div>
@@ -890,27 +963,41 @@ export function ApplicationWizard() {
               <div>
                 <label className={labelClass}>Program of Interest *</label>
                 {selectWrap(
-                  <select className={`${inputClass} appearance-none cursor-pointer`} value={form.program} onChange={e => set('program', e.target.value)}>
+                  <select className={`${inputClass} appearance-none cursor-pointer`} value={form.program} onChange={e => {
+                    const progId = e.target.value;
+                    const prog = programs.find((p: any) => p.id === progId);
+                    setForm((prev) => ({ 
+                      ...prev, 
+                      program: progId,
+                      // Automatically set the cycle session text based on the program's currently open cycle
+                      session: prog && prog.admissionCycles?.[0] ? `${prog.admissionCycles[0].year}-${prog.admissionCycles[0].year + 1}` : '' 
+                    }));
+                  }}>
                     <option value="">Select Program</option>
-                    {/* Show CEMS for 10th pass */}
-                    {(form.qualification === '10th' || !form.qualification) && (
-                      <option value="cems">C.E.M.S. — Certificate (6 Months)</option>
-                    )}
-                    {/* Show DEMS, BEMS for 12th pass and others */}
-                    {(form.qualification === '12th' || form.qualification === 'other' || !form.qualification) && (
-                      <>
-                        <option value="dems">D.E.M.S. — Diploma (2.5 Years)</option>
-                        <option value="bems">B.E.M.S. — Bachelor (4.5 Years)</option>
-                      </>
-                    )}
-                    {/* Show MD for BEMS graduates */}
-                    {(form.qualification === 'bems' || !form.qualification) && (
-                      <option value="md">M.D. — Master (2 Years)</option>
-                    )}
-                    {/* Show PhD for MD/Post-graduates */}
-                    {(form.qualification === 'md' || form.qualification === 'other' || !form.qualification) && (
-                      <option value="phd">Ph.D. — Doctorate (3 Years)</option>
-                    )}
+                    {programs.map((prog: any) => {
+                      // Determine eligibility based on qualification
+                      let isEligible = true;
+                      const q = form.qualification;
+                      if (q === '10th') {
+                        isEligible = prog.degreeType === 'CEMS';
+                      } else if (q === '12th') {
+                        isEligible = prog.degreeType === 'BEMS' || prog.degreeType === 'DEMS' || prog.degreeType === 'CEMS';
+                      } else if (q === 'bems') {
+                        isEligible = prog.degreeType === 'MD' || prog.degreeType === 'BEMS' || prog.degreeType === 'DEMS' || prog.degreeType === 'CEMS';
+                      } else if (q === 'md') {
+                        isEligible = prog.degreeType === 'PHD' || prog.degreeType === 'MD' || prog.degreeType === 'BEMS' || prog.degreeType === 'DEMS' || prog.degreeType === 'CEMS';
+                      }
+
+                      if (!isEligible && q) return null; // hide if strict qualification check fails
+
+                      const cycle = prog.admissionCycles?.[0];
+
+                      return (
+                        <option key={prog.id} value={prog.id}>
+                          {prog.shortName} — {prog.durationDisplay} {cycle ? `(Intake ${cycle.year})` : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 )}
               </div>
@@ -1179,5 +1266,6 @@ export function ApplicationWizard() {
         )}
       </div>
     </div>
+    </>
   );
 }

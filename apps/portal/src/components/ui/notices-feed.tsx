@@ -70,7 +70,7 @@ export function NoticesFeed() {
       <div className="bg-surface border border-border rounded-xl p-12 text-center text-muted">
         <Bell className="w-12 h-12 mx-auto mb-3 opacity-50" />
         <p className="text-lg font-medium text-foreground">No Notices</p>
-        <p className="text-sm">You're all caught up!</p>
+        <p className="text-sm">You&apos;re all caught up!</p>
       </div>
     );
   }

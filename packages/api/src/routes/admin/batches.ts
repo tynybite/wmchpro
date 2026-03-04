@@ -114,4 +114,38 @@ adminBatches.delete('/:id', requirePermission('batches:write'), async (c) => {
   return c.json({ success: true });
 });
 
+// POST /admin/batches/:id/promote  — Promote batch to next semester
+adminBatches.post('/:id/promote', requirePermission('batches:write'), async (c) => {
+  const batchId = c.req.param('id');
+
+  const batch = await db.batch.findUnique({
+    where: { id: batchId },
+    select: { id: true, name: true, currentSemester: true, _count: { select: { students: true } } },
+  });
+
+  if (!batch) return c.json({ success: false, error: 'Batch not found' }, 404);
+
+  const nextSemester = batch.currentSemester + 1;
+
+  const updatedBatch = await db.batch.update({
+    where: { id: batchId },
+    data: { currentSemester: nextSemester },
+    include: {
+      program: { select: { name: true, shortName: true } },
+      _count: { select: { students: true } },
+    },
+  });
+
+  return c.json({
+    success: true,
+    data: updatedBatch,
+    meta: {
+      previousSemester: batch.currentSemester,
+      newSemester: nextSemester,
+      studentsAffected: batch._count.students,
+    },
+  });
+});
+
 export default adminBatches;
+

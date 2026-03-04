@@ -61,7 +61,7 @@ adminStudents.get('/:id', async (c) => {
       batch: { include: { program: true } },
       application: { select: { stepData: true, documents: true } },
       attendance: { take: 30, orderBy: { date: 'desc' } },
-      feeLedger: { include: { feeStructure: true } },
+      feeAccounts: { include: { template: { select: { name: true } }, installments: { orderBy: { dueDate: 'asc' } } } },
       examResults: { include: { exam: { include: { subject: true } } } },
     },
   });
