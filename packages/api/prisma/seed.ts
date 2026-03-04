@@ -164,22 +164,28 @@ async function main() {
   // --- 5. FEE HEADS ---
   console.log('\n💵 Seeding Fee Heads...');
   const heads = [
-    { name: 'Tuition Fee', category: 'ACADEMIC' },
-    { name: 'Admission Fee', category: 'ACADEMIC' },
-    { name: 'Examination Fee', category: 'EXAM' },
-    { name: 'Library Fee', category: 'OTHER' },
+    { name: 'Registration Fee', category: 'ACADEMIC', isRefundable: false },
+    { name: 'Admission Fee', category: 'ACADEMIC', isRefundable: false },
+    { name: 'Tuition Fee', category: 'ACADEMIC', isRefundable: false },
+    { name: 'Development Fee', category: 'ACADEMIC', isRefundable: false },
+    { name: 'Examination Fee', category: 'EXAM', isRefundable: false },
+    { name: 'Laboratory Fee', category: 'ACADEMIC', isRefundable: false },
+    { name: 'Library Fee', category: 'OTHER', isRefundable: false },
+    { name: 'Sports & Cultural Fee', category: 'OTHER', isRefundable: false },
+    { name: 'ID Card Fee', category: 'OTHER', isRefundable: false },
+    { name: 'Caution Money', category: 'OTHER', isRefundable: true },
   ];
 
   const dbHeads = [];
   for (const h of heads) {
     const head = await db.feeHead.upsert({
       where: { name: h.name },
-      update: {},
-      create: { name: h.name, category: h.category as any, isRefundable: false },
+      update: { category: h.category as any, isRefundable: h.isRefundable },
+      create: { name: h.name, category: h.category as any, isRefundable: h.isRefundable },
     });
     dbHeads.push(head);
   }
-  console.log(`✅ Base Fee Heads seeded.`);
+  console.log(`✅ ${dbHeads.length} Fee Heads seeded.`);
 
   // --- 6. SUBJECT MAPS ---
   const programSubjectMap: Record<string, any[]> = {
@@ -210,6 +216,42 @@ async function main() {
 
   const tuitionHead = dbHeads.find(h => h.name === 'Tuition Fee')!;
   const admissionHead = dbHeads.find(h => h.name === 'Admission Fee')!;
+  const regHead = dbHeads.find(h => h.name === 'Registration Fee')!;
+  const devHead = dbHeads.find(h => h.name === 'Development Fee')!;
+  const examHead = dbHeads.find(h => h.name === 'Examination Fee')!;
+  const libHead = dbHeads.find(h => h.name === 'Library Fee')!;
+  const cautionHead = dbHeads.find(h => h.name === 'Caution Money')!;
+
+  // Detailed Fee Breakdown configuration
+  const feeConfigs: Record<string, any> = {
+    BEMS: {
+      tuitionPerSem: 80000,
+      admission: 50000,
+      registration: 10000,
+      development: 20000,
+      library: 5000,
+      caution: 10000,
+      exam: 2500,
+    },
+    DEMS: {
+      tuitionPerSem: 35000,
+      admission: 20000,
+      registration: 5000,
+      development: 10000,
+      library: 3000,
+      caution: 5000,
+      exam: 2000,
+    },
+    MD: {
+      tuitionPerSem: 150000,
+      admission: 100000,
+      registration: 20000,
+      development: 50000,
+      library: 10000,
+      caution: 20000,
+      exam: 5000,
+    },
+  };
 
   for (const program of dbPrograms) {
     const shortNameKey = program.shortName.split('.').join('').toUpperCase();
@@ -257,44 +299,65 @@ async function main() {
     }
 
     // Fee Templates
-    const totalTuition = program.tuitionInr || 50000;
-    const perSemesterTuition = totalTuition / numSemesters;
+    const config = feeConfigs[mappedKey];
+    
+    // Skip if no config (e.g., CEMS, PhD which use simple logic)
+    if (!config) {
+      console.log(`  ! Skipping detailed template for ${program.shortName} (no config)`);
+      continue;
+    }
 
-    // 1. Semester-Wise
-    const semTemplateName = `${program.shortName} - Semester-Wise Fee (2026)`;
+    const semTemplateName = `${program.shortName} - Standard Fee Structure (2026)`;
+    
+    // Calculate total amount for the template
+    const oneTimeTotal = config.admission + config.registration + config.development + config.library + config.caution;
+    const recurringTotal = (config.tuitionPerSem + config.exam) * numSemesters;
+
     const semTemplate = await db.feeTemplate.create({
-      data: { programId: program.id, academicYear: 2026, name: semTemplateName, totalAmount: totalTuition, installmentCount: 6 }
+      data: { 
+        programId: program.id, 
+        academicYear: 2026, 
+        name: semTemplateName, 
+        totalAmount: oneTimeTotal + recurringTotal,
+        installmentCount: 4 
+      }
     });
 
     let semItems = [];
     for (let s = 1; s <= numSemesters; s++) {
+      // Semester-recurring fees
+      semItems.push({ templateId: semTemplate.id, feeHeadId: tuitionHead.id, amount: config.tuitionPerSem, semester: s });
+      semItems.push({ templateId: semTemplate.id, feeHeadId: examHead.id, amount: config.exam, semester: s });
+
+      // One-time fees in Semester 1 ONLY
       if (s === 1) {
-        const admissionFee = 5000;
-        semItems.push({ templateId: semTemplate.id, feeHeadId: admissionHead.id, amount: admissionFee, semester: s });
-        semItems.push({ templateId: semTemplate.id, feeHeadId: tuitionHead.id, amount: perSemesterTuition - admissionFee, semester: s });
-      } else {
-        semItems.push({ templateId: semTemplate.id, feeHeadId: tuitionHead.id, amount: perSemesterTuition, semester: s });
+        semItems.push({ templateId: semTemplate.id, feeHeadId: regHead.id, amount: config.registration, semester: s });
+        semItems.push({ templateId: semTemplate.id, feeHeadId: admissionHead.id, amount: config.admission, semester: s });
+        semItems.push({ templateId: semTemplate.id, feeHeadId: devHead.id, amount: config.development, semester: s });
+        semItems.push({ templateId: semTemplate.id, feeHeadId: libHead.id, amount: config.library, semester: s });
+        semItems.push({ templateId: semTemplate.id, feeHeadId: cautionHead.id, amount: config.caution, semester: s });
       }
     }
     await db.feeTemplateItem.createMany({ data: semItems });
-    console.log(`  ✓ Created '${semTemplateName}' (${numSemesters} sems)`);
-
-    // 2. Full Course (Only if > 1 sem)
-    if (numSemesters > 1) {
-      const fullTemplateName = `${program.shortName} - Full Course Fee (2026)`;
-      const fullTemplate = await db.feeTemplate.create({
-        data: { programId: program.id, academicYear: 2026, name: fullTemplateName, totalAmount: totalTuition, installmentCount: 1 }
-      });
-      
-      let fullItems = [];
-      const admissionFee = 5000;
-      fullItems.push({ templateId: fullTemplate.id, feeHeadId: admissionHead.id, amount: admissionFee, semester: 1 });
-      fullItems.push({ templateId: fullTemplate.id, feeHeadId: tuitionHead.id, amount: totalTuition - admissionFee, semester: 1 });
-      
-      await db.feeTemplateItem.createMany({ data: fullItems });
-      console.log(`  ✓ Created '${fullTemplateName}' (Lump sum)`);
-    }
+    console.log(`  ✓ Created '${semTemplateName}' with ${semItems.length} fee line items`);
   }
+
+  // --- 8. CONCESSIONS ---
+  console.log('\n🎟️ Seeding Concessions...');
+  const concessions = [
+    { name: 'Merit Scholarship', type: 'PERCENTAGE' as const, value: 50 },
+    { name: 'Staff Ward Discount', type: 'PERCENTAGE' as const, value: 25 },
+    { name: 'EBC Scholarship', type: 'FIXED' as const, value: 5000 },
+  ];
+
+  for (const c of concessions) {
+    await db.concession.upsert({
+      where: { name: c.name },
+      update: { type: c.type, value: c.value },
+      create: { name: c.name, type: c.type, value: c.value, isActive: true },
+    });
+  }
+  console.log(`✅ ${concessions.length} concessions seeded.`);
 
   console.log('\n🎉 ALL SEEDING COMPLETE! 🎉\n');
 }
