@@ -17,7 +17,7 @@ const auth = new Hono();
 
 // ---- In-memory fallback stores (used when Redis is unavailable) ----
 const _authCodeStore = new Map<string, { accessToken: string; refreshToken: string; expiresAt: number }>();
-const _temp2faStore = new Map<string, { userId: string; expiresAt: number; otp?: string }>();
+const _temp2faStore = new Map<string, { userId: string; expiresAt: number; otp?: string; lastOtpSentAt?: number }>();
 const _loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
 // Clean in-memory fallback stores every 60s
@@ -52,7 +52,7 @@ async function delAuthCode(code: string) {
   else _authCodeStore.delete(code);
 }
 
-async function setTemp2fa(token: string, data: { userId: string; expiresAt: number; otp?: string }) {
+async function setTemp2fa(token: string, data: { userId: string; expiresAt: number; otp?: string; lastOtpSentAt?: number }) {
   const ttlSec = Math.ceil((data.expiresAt - Date.now()) / 1000);
   if (redis) {
     await redis.set(`auth:2fa:${token}`, JSON.stringify(data), 'EX', ttlSec);
@@ -64,7 +64,7 @@ async function setTemp2fa(token: string, data: { userId: string; expiresAt: numb
 async function getTemp2fa(token: string) {
   if (redis) {
     const raw = await redis.get(`auth:2fa:${token}`);
-    return raw ? (JSON.parse(raw) as { userId: string; expiresAt: number; otp?: string }) : null;
+    return raw ? (JSON.parse(raw) as { userId: string; expiresAt: number; otp?: string; lastOtpSentAt?: number }) : null;
   }
   return _temp2faStore.get(token) ?? null;
 }
@@ -183,27 +183,29 @@ auth.post('/login', async (c) => {
   // Check 2FA Status
   if (user.twoFactorAppEnabled || user.twoFactorEmailEnabled) {
     // Requires 2FA verification before issuing actual session
-    const allowedMethods = [];
+    const allowedMethods: string[] = [];
     if (user.twoFactorAppEnabled) allowedMethods.push('APP');
-    if (user.twoFactorEmailEnabled) allowedMethods.push('EMAIL');
+    // EMAIL is always available as a fallback when any 2FA is active
+    if (!allowedMethods.includes('EMAIL')) allowedMethods.push('EMAIL');
 
     const tempToken = crypto.randomBytes(32).toString('hex');
-    const otp = user.twoFactorEmailEnabled ? Math.floor(100000 + Math.random() * 900000).toString() : undefined;
+    // Always generate email OTP — it's needed whenever user selects EMAIL fallback
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
     
     await setTemp2fa(tempToken, {
       userId: user.id,
       expiresAt: Date.now() + 5 * 60_000, // 5 mins
       otp,
+      lastOtpSentAt: Date.now(),
     });
 
-    if (user.twoFactorEmailEnabled && otp) {
-      console.log(`\n========================================\nLOGIN 2FA OTP for ${user.email}: ${otp}\n========================================\n`);
-      try {
-        const emailContent = loginOtpEmail(otp);
-        await sendEmail({ to: user.email, ...emailContent });
-      } catch {
-        // Email send failed — OTP is printed to terminal as fallback
-      }
+    // Always send email OTP so it's ready if the user picks EMAIL method
+    console.log(`\n========================================\nLOGIN 2FA OTP for ${user.email}: ${otp}\n========================================\n`);
+    try {
+      const emailContent = loginOtpEmail(otp);
+      await sendEmail({ to: user.email, ...emailContent });
+    } catch {
+      // Email send failed — OTP is printed to terminal as fallback
     }
 
     return c.json({
@@ -300,8 +302,9 @@ auth.post('/verify-2fa', async (c) => {
   // Validate OTP
   let isValid = false;
   
-  if (method === 'EMAIL' && user.twoFactorEmailEnabled) {
-    if (tempSession.otp === code) {
+  if (method === 'EMAIL') {
+    // EMAIL is always allowed as fallback — validate against stored OTP
+    if (tempSession.otp && tempSession.otp === code) {
       isValid = true;
     }
   } else if (method === 'APP' && user.twoFactorAppEnabled && user.twoFactorSecret) {
@@ -798,6 +801,60 @@ auth.post('/reset-password', async (c) => {
   await db.session.deleteMany({ where: { userId: stored.userId } });
 
   return c.json({ success: true, message: 'Password has been reset successfully.' });
+});
+
+// ---- POST /auth/resend-2fa-otp ----
+const resend2faSchema = z.object({
+  tempToken: z.string(),
+  email: z.string().email(),
+});
+
+auth.post('/resend-2fa-otp', async (c) => {
+  const body = await c.req.json();
+  const result = resend2faSchema.safeParse(body);
+
+  if (!result.success) {
+    return c.json({ success: false, errors: result.error.flatten() }, 400);
+  }
+
+  const { tempToken, email: reqEmail } = result.data;
+
+  const tempSession = await getTemp2fa(tempToken);
+  if (!tempSession || tempSession.expiresAt < Date.now()) {
+    return c.json({ success: false, error: 'Session expired. Please log in again.' }, 401);
+  }
+
+  // Rate limit: 1 resend per 60 seconds
+  if (tempSession.lastOtpSentAt && Date.now() - tempSession.lastOtpSentAt < 60_000) {
+    const wait = Math.ceil((60_000 - (Date.now() - tempSession.lastOtpSentAt)) / 1000);
+    return c.json({ success: false, error: `Please wait ${wait} seconds before requesting a new code.` }, 429);
+  }
+
+  const user = await db.user.findUnique({ where: { id: tempSession.userId } });
+  if (!user || user.email !== reqEmail) {
+    return c.json({ success: false, error: 'Invalid request.' }, 400);
+  }
+
+  // Generate fresh OTP
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  // Update the temp session with new OTP and timestamp
+  await setTemp2fa(tempToken, {
+    ...tempSession,
+    otp,
+    lastOtpSentAt: Date.now(),
+  });
+
+  console.log(`\n========================================\nRESEND 2FA OTP for ${user.email}: ${otp}\n========================================\n`);
+
+  try {
+    const emailContent = loginOtpEmail(otp);
+    await sendEmail({ to: user.email, ...emailContent });
+  } catch {
+    // Email send failed — OTP is printed to terminal as fallback
+  }
+
+  return c.json({ success: true, message: 'A new verification code has been sent to your email.' });
 });
 
 export default auth;

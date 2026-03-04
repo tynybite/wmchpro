@@ -21,6 +21,14 @@ export default function LoginForm() {
   const [tempToken, setTempToken] = useState("");
   const [allowedMethods, setAllowedMethods] = useState<('APP' | 'EMAIL')[]>([]);
   const [selectedMethod, setSelectedMethod] = useState<'APP' | 'EMAIL' | null>(null);
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendTimer]);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("wmch_login_email");
@@ -163,6 +171,35 @@ export default function LoginForm() {
     }
   };
 
+  const handleResend = async () => {
+    if (resendTimer > 0) return;
+    setError(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/resend-2fa-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, tempToken }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        toast.error(result.error || "Failed to resend code.");
+        setLoading(false);
+        return;
+      }
+
+      toast.success("A new code has been sent to your email.");
+      setResendTimer(60);
+    } catch {
+      toast.error("Something went wrong requesting a new code.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (requires2FA) {
     if (!selectedMethod && allowedMethods.length > 1) {
       // User must choose a method
@@ -236,6 +273,24 @@ export default function LoginForm() {
             className="h-14 border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500/20 transition-all bg-slate-50 text-center text-xl tracking-[0.5em] font-mono rounded-xl"
           />
         </div>
+
+        {selectedMethod === 'EMAIL' && (
+          <div className="flex justify-between items-center px-1">
+            <span className="text-sm text-slate-500">Didn't receive the code?</span>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={loading || resendTimer > 0}
+              className={`text-sm font-semibold transition-colors ${
+                resendTimer > 0 
+                  ? 'text-slate-400 cursor-not-allowed' 
+                  : 'text-emerald-600 hover:text-emerald-700'
+              }`}
+            >
+              {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend Code'}
+            </button>
+          </div>
+        )}
 
         <Button
           type="submit"
