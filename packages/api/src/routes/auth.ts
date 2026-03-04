@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 const { hash, compare } = bcrypt;
 import { db } from '../lib/db';
-import { Role } from '../../prisma/generated/prisma/client.js';
+import { Role } from '../lib/generated-prisma/index.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jwt';
 import { requireAuth, getUser } from '../middleware/auth';
 import { verifySync } from 'otplib';

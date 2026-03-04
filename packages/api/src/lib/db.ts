@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "../../prisma/generated/prisma/client.js";
+import { PrismaClient } from "./generated-prisma/index.js";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 // SECURITY: Fail-closed — refuse to boot without DATABASE_URL

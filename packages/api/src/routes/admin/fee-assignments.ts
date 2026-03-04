@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { db } from '../../lib/db';
 import { requireAuth } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
-import { Prisma } from '../../../prisma/generated/prisma/client.js';
+import { Prisma } from '../../lib/generated-prisma/index.js';
 
 const app = new Hono();
 

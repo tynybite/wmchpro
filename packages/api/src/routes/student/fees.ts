@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { db } from '../../lib/db';
 import { requireAuth, getUser } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
-import { Prisma, AccountStatus, InstallmentStatus } from '../../../prisma/generated/prisma/client.js';
+import { Prisma, AccountStatus, InstallmentStatus } from '../../lib/generated-prisma/index.js';
 
 const studentFees = new Hono();
 studentFees.use('*', requireAuth, requirePermission('fees:own'));
