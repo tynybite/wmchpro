@@ -110,7 +110,7 @@ adminFeeTemplates.post('/', requirePermission('fees:write'), async (c) => {
 
 // ---- PUT /admin/fee-templates/:id ----
 adminFeeTemplates.put('/:id', requirePermission('fees:write'), async (c) => {
-  const id = c.req.param('id');
+  const id = c.req.param('id')!;
   const body = await c.req.json();
   const result = templateSchema.safeParse(body);
   if (!result.success) return c.json({ success: false, errors: result.error.flatten() }, 400);

@@ -27,7 +27,7 @@ adminSettings.put('/:key', requirePermission('settings:write'), async (c) => {
   const setting = await db.appSetting.upsert({
     where: { key: c.req.param('key') },
     update: { value },
-    create: { key: c.req.param('key'), value },
+    create: { key: c.req.param('key')!, value },
   });
   await cacheInvalidate('public:settings');
   return c.json({ success: true, data: setting });

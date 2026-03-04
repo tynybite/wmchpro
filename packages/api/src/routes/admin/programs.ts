@@ -237,7 +237,7 @@ adminPrograms.post('/:id/cycles', requirePermission('programs:write'), async (c)
 
   const cycle = await db.admissionCycle.create({
     data: {
-      programId: c.req.param('id'),
+      programId: c.req.param('id')!,
       year: result.data.year,
       startDate: new Date(result.data.startDate),
       endDate: new Date(result.data.endDate),

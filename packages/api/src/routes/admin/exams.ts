@@ -106,7 +106,7 @@ const bulkResultSchema = z.object({
 });
 
 adminExams.post('/:id/results/csv', requirePermission('exams:write'), async (c) => {
-  const examId = c.req.param('id');
+  const examId = c.req.param('id')!;
   const body = await c.req.json();
   const parsed = bulkResultSchema.safeParse(body);
 
@@ -167,8 +167,8 @@ const singleResultSchema = z.object({
 });
 
 adminExams.put('/:id/results/:studentId', requirePermission('exams:write'), async (c) => {
-  const examId = c.req.param('id');
-  const studentId = c.req.param('studentId');
+  const examId = c.req.param('id')!;
+  const studentId = c.req.param('studentId')!;
   const body = await c.req.json();
   
   const parsed = singleResultSchema.safeParse(body);

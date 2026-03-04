@@ -252,7 +252,7 @@ leads.post('/:id/activities', requireAuth, requirePermission('leads:write'), asy
 
   const activity = await db.leadActivity.create({
     data: {
-      leadId: c.req.param('id'),
+      leadId: c.req.param('id')!,
       activityType: body.activityType ?? 'note',
       content: body.content,
       createdBy: user.userId,
