@@ -1,4 +1,11 @@
-import "dotenv/config";
+// Optional dotenv for local development
+if (process.env.NODE_ENV !== "production") {
+  try {
+    await import("dotenv/config");
+  } catch (e) {
+    // ignore
+  }
+}
 import { defineConfig } from "prisma/config";
 
 declare var process: { env: Record<string, string | undefined> };

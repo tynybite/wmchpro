@@ -44,6 +44,7 @@ COPY --from=builder /app/packages/api/package.json packages/api/
 COPY --from=builder /app/packages/api/dist packages/api/dist
 COPY --from=builder /app/packages/api/prisma packages/api/prisma
 COPY --from=builder /app/packages/api/resources packages/api/resources
+COPY --from=builder /app/packages/api/src/lib/generated-prisma packages/api/src/lib/generated-prisma
 
 COPY --from=builder /app/packages/types/package.json packages/types/
 COPY --from=builder /app/packages/types/dist packages/types/dist

@@ -1,4 +1,6 @@
-import 'dotenv/config';
+if (process.env.NODE_ENV !== "production") {
+  try { await import("dotenv/config"); } catch {}
+}
 import { PrismaClient } from '../src/lib/generated-prisma/index.js';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import bcrypt from 'bcryptjs';
