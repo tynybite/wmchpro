@@ -1,4 +1,4 @@
-try { await import("dotenv/config"); } catch {}
+import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
 declare var process: { env: Record<string, string | undefined> };
