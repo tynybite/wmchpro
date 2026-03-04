@@ -28,5 +28,8 @@
   "packageManager": "npm@10.9.2",
   "dependencies": {
     "@prisma/client": "^7.4.2"
+  },
+  "overrides": {
+    "magicast": "^0.5.2"
   }
 }
