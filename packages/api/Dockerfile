@@ -52,4 +52,4 @@ RUN mkdir -p /app/uploads/applications
 VOLUME ["/app/uploads"]
 
 EXPOSE 3000
-CMD ["node", "packages/api/dist/index.js"]
+CMD ["node", "packages/api/dist/src/index.js"]
