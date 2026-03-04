@@ -137,7 +137,7 @@ export function StudentProfile({ initialStudent, hideFees = false }: Props) {
                     <p className="text-xs font-medium text-emerald-600 mb-1">Fee Balance</p>
                     <p className="text-xl font-bold text-emerald-900">
                        <IndianRupee className="w-4 h-4 inline -mt-1 mr-0.5" />
-                       {(student.feeLedger || []).reduce((acc: number, f: any) => acc + (f.amountDue - f.amountPaid), 0).toLocaleString()}
+                       {(student.feeAccounts || []).reduce((acc: number, a: any) => acc + (a.dueAmount || 0), 0).toLocaleString()}
                     </p>
                  </div>
                )}
@@ -164,7 +164,7 @@ export function StudentProfile({ initialStudent, hideFees = false }: Props) {
                { id: "overview", label: "Overview", icon: FileText },
                { id: "academics", label: "Exams & Results", icon: GraduationCap },
                { id: "attendance", label: "Attendance Log", icon: Clock },
-               ...(hideFees ? [] : [{ id: "finance", label: "Fee Ledgers", icon: IndianRupee }]),
+               ...(hideFees ? [] : [{ id: "finance", label: "Fee Accounts", icon: IndianRupee }]),
                { id: "library", label: "Library", icon: BookOpen },
             ].map(tab => (
                <button
@@ -291,40 +291,54 @@ export function StudentProfile({ initialStudent, hideFees = false }: Props) {
 
             {activeTab === "finance" && (
                <div className="space-y-4">
-                  {(!student.feeLedger || student.feeLedger.length === 0) ? (
+                  {(!student.feeAccounts || student.feeAccounts.length === 0) ? (
                      <div className="flex flex-col items-center justify-center py-12 text-muted">
                         <IndianRupee className="w-12 h-12 mb-3" />
-                        <p>No fee ledgers found for this student.</p>
+                        <p>No fee accounts found for this student.</p>
                      </div>
                   ) : (
-                     <div className="bg-surface rounded-lg border border-border overflow-hidden">
-                        <table className="w-full text-left border-collapse text-sm">
-                           <thead>
-                              <tr className="bg-surface-2 border-b border-border">
-                                 <th className="px-4 py-3 font-semibold text-muted">Component</th>
-                                 <th className="px-4 py-3 font-semibold text-muted">Due Date</th>
-                                 <th className="px-4 py-3 font-semibold text-muted text-right">Amount Due</th>
-                                 <th className="px-4 py-3 font-semibold text-muted text-right">Paid</th>
-                                 <th className="px-4 py-3 font-semibold text-muted">Status</th>
-                              </tr>
-                           </thead>
-                           <tbody className="divide-y divide-gray-100">
-                              {student.feeLedger.map((ledger: any) => (
-                                 <tr key={ledger.id}>
-                                    <td className="px-4 py-3 font-medium text-foreground">Course Installment</td>
-                                    <td className="px-4 py-3 text-muted">{new Date(ledger.dueDate).toLocaleDateString()}</td>
-                                    <td className="px-4 py-3 text-right font-medium text-foreground">₹{ledger.amountDue}</td>
-                                    <td className="px-4 py-3 text-right text-muted">₹{ledger.amountPaid}</td>
-                                    <td className="px-4 py-3">
-                                       <Badge variant={ledger.status === "PAID" ? "success" : ledger.status === "PENDING" ? "secondary" : "destructive"}>
-                                          {ledger.status}
-                                       </Badge>
-                                    </td>
+                     student.feeAccounts.map((account: any) => (
+                       <div key={account.id} className="bg-surface rounded-lg border border-border overflow-hidden">
+                         <div className="px-4 py-3 bg-surface-2 border-b border-border flex items-center justify-between">
+                           <div>
+                             <h4 className="font-semibold text-foreground">{account.template?.name || 'Fee Account'}</h4>
+                             <p className="text-xs text-muted">Year {account.academicYear}{account.semester ? ` · Sem ${account.semester}` : ''}</p>
+                           </div>
+                           <div className="text-right">
+                             <p className="text-sm font-medium text-foreground">₹{account.totalAmount?.toLocaleString()}</p>
+                             <p className="text-xs text-muted">Due: ₹{account.dueAmount?.toLocaleString()}</p>
+                           </div>
+                         </div>
+                         {account.installments && account.installments.length > 0 && (
+                           <table className="w-full text-left border-collapse text-sm">
+                              <thead>
+                                 <tr className="border-b border-border">
+                                    <th className="px-4 py-3 font-semibold text-muted">Installment</th>
+                                    <th className="px-4 py-3 font-semibold text-muted">Due Date</th>
+                                    <th className="px-4 py-3 font-semibold text-muted text-right">Amount</th>
+                                    <th className="px-4 py-3 font-semibold text-muted text-right">Paid</th>
+                                    <th className="px-4 py-3 font-semibold text-muted">Status</th>
                                  </tr>
-                              ))}
-                           </tbody>
-                        </table>
-                     </div>
+                              </thead>
+                              <tbody className="divide-y divide-gray-100">
+                                 {account.installments.map((inst: any) => (
+                                    <tr key={inst.id}>
+                                       <td className="px-4 py-3 font-medium text-foreground">{inst.name}</td>
+                                       <td className="px-4 py-3 text-muted">{new Date(inst.dueDate).toLocaleDateString()}</td>
+                                       <td className="px-4 py-3 text-right font-medium text-foreground">₹{inst.amount?.toLocaleString()}</td>
+                                       <td className="px-4 py-3 text-right text-muted">₹{(inst.paidAmount || 0).toLocaleString()}</td>
+                                       <td className="px-4 py-3">
+                                          <Badge variant={inst.status === 'PAID' ? 'success' : inst.status === 'PENDING' ? 'secondary' : 'destructive'}>
+                                             {inst.status}
+                                          </Badge>
+                                       </td>
+                                    </tr>
+                                 ))}
+                              </tbody>
+                           </table>
+                         )}
+                       </div>
+                     ))
                   )}
                </div>
             )}

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { clientApi } from '@/lib/api-client';
-import { Plus, Pencil, Trash2, Users, Calendar } from 'lucide-react';
+import { Plus, Pencil, Trash2, Users, Calendar, ArrowUpCircle } from 'lucide-react';
 
 interface Batch {
   id: string;
@@ -114,6 +114,15 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
     if (res.success) setBatches(prev => prev.filter(b => b.id !== id));
   };
 
+  const handlePromote = async (batch: Batch) => {
+    const next = batch.currentSemester + 1;
+    if (!confirm(`Promote "${batch.name}" from Semester ${batch.currentSemester} → Semester ${next}?\n\nThis will update ALL active students in this batch.`)) return;
+    const res = await clientApi.post<Batch>(`/admin/batches/${batch.id}/promote`, {});
+    if (res.success && res.data) {
+      setBatches(prev => prev.map(b => b.id === batch.id ? { ...b, ...res.data!, currentSemester: next } : b));
+    }
+  };
+
   const formatDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
   return (
@@ -169,6 +178,9 @@ export function BatchManager({ initialBatches, programs }: { initialBatches: Bat
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-1">
+                    <button onClick={() => handlePromote(batch)} title={`Promote to Sem ${batch.currentSemester + 1}`} className="p-1.5 rounded-md hover:bg-emerald-50 text-muted hover:text-emerald-600 transition-colors">
+                      <ArrowUpCircle className="w-4 h-4" />
+                    </button>
                     <button onClick={() => openEdit(batch)} className="p-1.5 rounded-md hover:bg-surface-2 text-muted hover:text-foreground transition-colors">
                       <Pencil className="w-4 h-4" />
                     </button>

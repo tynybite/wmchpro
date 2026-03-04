@@ -35,7 +35,7 @@ export function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [userInitials, setUserInitials] = useState<string>('');
-  const [isChatbotEnabled, setIsChatbotEnabled] = useState(true);
+  const [isChatbotEnabled, setIsChatbotEnabled] = useState(false); // hide-first; show only after settings confirm
 
   useEffect(() => {
     const checkChatbotSetting = () => {
@@ -44,17 +44,18 @@ export function AIChatbot() {
         .then(data => {
           if (data.success && data.data) {
             const raw = data.data.enable_chatbot;
-            // Handle all falsy representations from JSON column
-            const enabled = raw === false || raw === 'false' || raw === 0 || raw === '0' ? false : true;
+            // Only show if explicitly set to true / 'true' / 1 / '1'
+            const enabled = raw === true || raw === 'true' || raw === 1 || raw === '1';
             setIsChatbotEnabled(enabled);
           }
+          // If fetch fails or key missing → stay false (hidden)
         })
-        .catch(() => { /* keep current state */ });
+        .catch(() => { /* keep current state (false) */ });
     };
 
     checkChatbotSetting();
 
-    // Re-check when user comes back to this tab (e.g., after saving in admin settings)
+    // Re-check when user returns to tab (e.g. after saving in admin settings)
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         checkChatbotSetting();
@@ -62,14 +63,15 @@ export function AIChatbot() {
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    // Also poll every 30s to catch changes
-    const interval = setInterval(checkChatbotSetting, 30_000);
+    // Poll every 60s to catch admin changes
+    const interval = setInterval(checkChatbotSetting, 60_000);
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       clearInterval(interval);
     };
   }, []);
+
 
   useEffect(() => {
     fetch('/api/v1/auth/me')

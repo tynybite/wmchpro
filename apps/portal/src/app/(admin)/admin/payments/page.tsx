@@ -19,6 +19,7 @@ import {
   Calendar,
   Filter,
 } from 'lucide-react';
+import { ModuleHelpClient } from '../_components/ModuleHelpClient';
 
 type PaymentStatus = 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED';
 
@@ -286,10 +287,13 @@ export default function PaymentsPage() {
           <h1 className="text-2xl font-display font-bold text-foreground mb-2">Payments</h1>
           <p className="text-muted text-sm">View payment history, filter by status, and export records.</p>
         </div>
-        <Button onClick={handleExport} variant="outline" className="gap-2">
-          <Download className="w-4 h-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-3">
+          <ModuleHelpClient moduleId="payments" />
+          <Button onClick={handleExport} variant="outline" className="gap-2">
+            <Download className="w-4 h-4" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Status Tabs */}

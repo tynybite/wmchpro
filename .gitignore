@@ -25,6 +25,7 @@ Thumbs.db
 
 # Prisma
 packages/api/prisma/*.db
+packages/api/prisma/generated/
 
 # Logs
 *.log

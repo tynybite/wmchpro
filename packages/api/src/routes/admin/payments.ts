@@ -105,9 +105,9 @@ adminPayments.get('/:id', async (c) => {
           batch: { include: { program: true } },
         },
       },
-      ledger: {
+      studentFeeAccount: {
         include: {
-          feeStructure: true,
+          template: { select: { name: true } },
         },
       },
       application: {

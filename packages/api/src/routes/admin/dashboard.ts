@@ -189,9 +189,10 @@ adminDashboard.get('/analytics/fees', async (c) => {
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
     sixMonthsAgo.setDate(1);
 
-    const ledgers = await db.feeLedger.findMany({
-      where: { createdAt: { gte: sixMonthsAgo } },
-      select: { amountDue: true, amountPaid: true, createdAt: true },
+    // Use successful payments for "paid" and installments for "pending"
+    const payments = await db.payment.findMany({
+      where: { status: 'SUCCESS', createdAt: { gte: sixMonthsAgo } },
+      select: { amount: true, createdAt: true },
     });
 
     const monthly: Record<string, { paid: number; pending: number }> = {};
@@ -201,11 +202,23 @@ adminDashboard.get('/analytics/fees', async (c) => {
       monthly[`${MONTHS[d.getMonth()]} ${d.getFullYear().toString().slice(2)}`] = { paid: 0, pending: 0 };
     }
 
-    ledgers.forEach((l) => {
-      const key = `${MONTHS[l.createdAt.getMonth()]} ${l.createdAt.getFullYear().toString().slice(2)}`;
+    payments.forEach((p) => {
+      const key = `${MONTHS[p.createdAt.getMonth()]} ${p.createdAt.getFullYear().toString().slice(2)}`;
       if (monthly[key]) {
-        monthly[key].paid += Number(l.amountPaid);
-        monthly[key].pending += Math.max(0, Number(l.amountDue) - Number(l.amountPaid));
+        monthly[key].paid += Number(p.amount);
+      }
+    });
+
+    // Get pending amounts from active installments
+    const pendingInstallments = await db.installment.findMany({
+      where: { status: { in: ['PENDING', 'OVERDUE'] as any }, dueDate: { gte: sixMonthsAgo } },
+      select: { amount: true, paidAmount: true, dueDate: true },
+    });
+
+    pendingInstallments.forEach((inst) => {
+      const key = `${MONTHS[inst.dueDate.getMonth()]} ${inst.dueDate.getFullYear().toString().slice(2)}`;
+      if (monthly[key]) {
+        monthly[key].pending += Math.max(0, Number(inst.amount) - Number(inst.paidAmount));
       }
     });
 

@@ -24,6 +24,30 @@ publicApi.get('/programs/:id', async (c) => {
   return c.json({ success: true, data: program });
 });
 
+// ---- GET /public/programs-open ----
+publicApi.get('/programs-open', async (c) => {
+  // We don't heavily cache this because open/close status can change instantly
+  const programs = await db.program.findMany({
+    where: { 
+      isActive: true,
+      admissionCycles: {
+        some: {
+          isOpen: true
+        }
+      }
+    },
+    include: {
+      admissionCycles: {
+        where: { isOpen: true },
+        orderBy: { year: 'desc' },
+        take: 1
+      }
+    },
+    orderBy: { name: 'asc' },
+  });
+  return c.json({ success: true, data: programs });
+});
+
 // ---- GET /public/news ----
 publicApi.get('/news', async (c) => {
   const limit = Number(c.req.query('limit') ?? 10);

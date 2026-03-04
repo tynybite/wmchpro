@@ -7,7 +7,7 @@ import {
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
   ChevronDown, Calendar, BookOpen, Award, Inbox,
-  Library, Wallet, ClipboardCheck, Trophy
+  Library, Wallet, ClipboardCheck, Trophy, IndianRupee, PercentSquare, BarChart3
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -27,47 +27,93 @@ interface NavItem {
   subItems?: SubItem[];
 }
 
-const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/admin/dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { label: 'Users', href: '/admin/users', icon: <Users className="h-5 w-5" />, permission: 'users:read' },
-  { label: 'Leads', href: '/admin/leads', icon: <Inbox className="h-5 w-5" />, permission: 'leads:read' },
-  { label: 'Applications', href: '/admin/applications', icon: <FileText className="h-5 w-5" />, permission: 'applications:read' },
-  { label: 'Programs', href: '/admin/programs', icon: <Library className="h-5 w-5" />, permission: 'programs:read' },
+interface NavGroup {
+  category: string;
+  items: NavItem[];
+}
+
+const navGroups: NavGroup[] = [
   {
-    label: 'Academics',
-    icon: <GraduationCap className="h-5 w-5" />,
-    permission: 'students:read',
-    subItems: [
-      { label: 'Students', href: '/admin/students', icon: <Users className="h-4 w-4" /> },
-      { label: 'Batches', href: '/admin/batches', icon: <Target className="h-4 w-4" /> },
-      { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-4 w-4" /> },
-      { label: 'Exams', href: '/admin/exams', icon: <Award className="h-4 w-4" /> },
-      { label: 'Results', href: '/admin/results', icon: <Trophy className="h-4 w-4" /> },
-    ]
-  },
-  { label: 'Faculty', href: '/admin/faculty', icon: <BookUser className="h-5 w-5" />, permission: 'faculty:read' },
-  { label: 'Attendance', href: '/admin/attendance', icon: <ClipboardCheck className="h-5 w-5" />, permission: 'attendance:read' },
-  { label: 'Timetable', href: '/admin/timetable', icon: <Calendar className="h-5 w-5" />, permission: 'timetable:read' },
-  { label: 'Finance', href: '/admin/finance', icon: <Wallet className="h-5 w-5" />, permission: 'fees:read' },
-  { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
-  { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
-  {
-    label: 'Communication',
-    icon: <Bell className="h-5 w-5" />,
-    permission: 'notices:write',
-    subItems: [
-      { label: 'News', href: '/admin/news', icon: <Newspaper className="h-4 w-4" /> },
-      { label: 'Notices', href: '/admin/notices', icon: <Bell className="h-4 w-4" /> },
+    category: 'Overview',
+    items: [
+      { label: 'Dashboard', href: '/admin/dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
     ]
   },
   {
-    label: 'Settings',
-    icon: <Settings className="h-5 w-5" />,
-    permission: 'settings:read',
-    subItems: [
-      { label: 'Branding', href: '/admin/settings/branding', icon: <Target className="h-4 w-4" /> },
+    category: 'Admissions',
+    items: [
+      { label: 'Leads', href: '/admin/leads', icon: <Inbox className="h-5 w-5" />, permission: 'leads:read' },
+      { label: 'Applications', href: '/admin/applications', icon: <FileText className="h-5 w-5" />, permission: 'applications:read' },
+      { label: 'Programs', href: '/admin/programs', icon: <Library className="h-5 w-5" />, permission: 'programs:read' },
+      { label: 'Coupons', href: '/admin/coupons', icon: <Tag className="h-5 w-5" />, permission: 'coupons:read' },
     ]
   },
+  {
+    category: 'Academics',
+    items: [
+      {
+        label: 'Academics',
+        icon: <GraduationCap className="h-5 w-5" />,
+        permission: 'students:read',
+        subItems: [
+          { label: 'Students', href: '/admin/students', icon: <Users className="h-4 w-4" /> },
+          { label: 'Batches', href: '/admin/batches', icon: <Target className="h-4 w-4" /> },
+          { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-4 w-4" /> },
+          { label: 'Exams', href: '/admin/exams', icon: <Award className="h-4 w-4" /> },
+          { label: 'Results', href: '/admin/results', icon: <Trophy className="h-4 w-4" /> },
+        ]
+      },
+      { label: 'Faculty', href: '/admin/faculty', icon: <BookUser className="h-5 w-5" />, permission: 'faculty:read' },
+      { label: 'Attendance', href: '/admin/attendance', icon: <ClipboardCheck className="h-5 w-5" />, permission: 'attendance:read' },
+      { label: 'Timetable', href: '/admin/timetable', icon: <Calendar className="h-5 w-5" />, permission: 'timetable:read' },
+    ]
+  },
+  {
+    category: 'Finance',
+    items: [
+      {
+        label: 'Finance',
+        icon: <Wallet className="h-5 w-5" />,
+        permission: 'fees:read',
+        subItems: [
+          { label: 'Overview', href: '/admin/finance', icon: <IndianRupee className="h-4 w-4" /> },
+          { label: 'Fee Accounts', href: '/admin/finance/fee-accounts', icon: <CreditCard className="h-4 w-4" /> },
+          { label: 'Concessions', href: '/admin/finance/concessions', icon: <PercentSquare className="h-4 w-4" /> },
+          { label: 'Reports', href: '/admin/finance/reports', icon: <BarChart3 className="h-4 w-4" /> },
+          { label: 'Settings', href: '/admin/finance/settings', icon: <Settings className="h-4 w-4" /> },
+        ]
+      },
+      { label: 'Payments', href: '/admin/payments', icon: <CreditCard className="h-5 w-5" />, permission: 'payments:read' },
+    ]
+  },
+  {
+    category: 'Administration',
+    items: [
+      { label: 'Users', href: '/admin/users', icon: <Users className="h-5 w-5" />, permission: 'users:read' },
+      {
+        label: 'Communication',
+        icon: <Bell className="h-5 w-5" />,
+        permission: 'notices:write',
+        subItems: [
+          { label: 'News', href: '/admin/news', icon: <Newspaper className="h-4 w-4" /> },
+          { label: 'Notices', href: '/admin/notices', icon: <Bell className="h-4 w-4" /> },
+        ]
+      },
+    ]
+  },
+  {
+    category: 'System',
+    items: [
+      {
+        label: 'Settings',
+        icon: <Settings className="h-5 w-5" />,
+        permission: 'settings:read',
+        subItems: [
+          { label: 'Branding', href: '/admin/settings/branding', icon: <Target className="h-4 w-4" /> },
+        ]
+      },
+    ]
+  }
 ];
 
 export default function AdminSidebar() {
@@ -107,16 +153,6 @@ export default function AdminSidebar() {
       .catch(() => { /* ignore */ });
   }, []);
 
-  // Filter nav items based on role permissions
-  const visibleItems = navItems.filter((item) => {
-    if (!item.permission) return true;
-    if (userRole === 'ADMIN') return true;
-    if (userRole === 'MODERATOR') {
-      return ['leads:read', 'applications:read', 'students:read'].includes(item.permission);
-    }
-    return false;
-  });
-
   const handleLogout = () => {
     document.cookie = 'access_token=; path=/; max-age=0';
     document.cookie = 'refresh_token=; path=/; max-age=0';
@@ -150,69 +186,103 @@ export default function AdminSidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto custom-scrollbar">
-        {visibleItems.map((item) => {
-          const hasActiveSubItem = item.subItems?.some(sub => isActive(sub.href));
-          // If user has explicitly toggled this menu, use that state.
-          // Otherwise, auto-expand if a child is active.
-          const isExpanded = expandedMenus[item.label] !== undefined
-            ? expandedMenus[item.label]
-            : !!hasActiveSubItem;
-          
+      <nav className="flex-1 py-4 px-3 space-y-4 overflow-y-auto custom-scrollbar">
+        {navGroups.map((group) => {
+          // Filter out items user doesn't have permission for
+          const visibleGroupItems = group.items.filter((item) => {
+            if (!item.permission) return true;
+            if (userRole === 'ADMIN') return true;
+            if (userRole === 'MODERATOR') {
+              return ['leads:read', 'applications:read', 'students:read'].includes(item.permission);
+            }
+            return false;
+          });
+
+          // Don't render empty groups
+          if (visibleGroupItems.length === 0) return null;
+
           return (
-            <div key={item.label} className="space-y-1">
-              <a
-                href={item.href || '#'}
-                onClick={(e) => { 
-                  e.preventDefault(); 
-                  if (item.subItems) {
-                    toggleSubmenu(item.label);
-                  } else if (item.href) {
-                    router.push(item.href); 
-                    setMobileOpen(false); 
-                  }
-                }}
-                className={cn(
-                  'flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
-                  (item.href && isActive(item.href)) || hasActiveSubItem
-                    ? 'bg-primary-500 text-white shadow-sm'
-                    : 'text-muted hover:text-foreground hover:bg-surface-2',
-                  collapsed && 'justify-center px-2',
-                )}
-                title={collapsed ? item.label : undefined}
-              >
-                <div className="flex items-center gap-3">
-                  {item.icon}
-                  {!collapsed && <span>{item.label}</span>}
-                </div>
-                {!collapsed && item.subItems && (
-                  <ChevronDown className={cn("h-4 w-4 transition-transform text-current opacity-70", isExpanded && "rotate-180")} />
-                )}
-              </a>
-              {!collapsed && item.subItems && isExpanded && (
-                <div className="pl-5 pr-3 space-y-0.5 mt-1">
-                  {item.subItems.map((sub) => (
-                    <a
-                      key={sub.href}
-                      href={sub.href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        router.push(sub.href);
-                        setMobileOpen(false);
-                      }}
-                      className={cn(
-                        'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors',
-                        isActive(sub.href)
-                          ? 'text-primary-600 font-medium bg-primary-50'
-                          : 'text-muted hover:text-foreground hover:bg-surface-2'
-                      )}
-                    >
-                      {sub.icon}
-                      {sub.label}
-                    </a>
-                  ))}
+            <div key={group.category} className="space-y-1">
+              {/* Category Header */}
+              {!collapsed && (
+                <div className="px-3 py-1 mt-2 mb-1">
+                  <p className="text-[0.6875rem] font-bold tracking-widest text-muted/60 uppercase">
+                    {group.category}
+                  </p>
                 </div>
               )}
+              {collapsed && (
+                <div className="flex justify-center my-2">
+                   <div className="w-4 h-[1px] bg-border rounded-full" />
+                </div>
+              )}
+
+              {/* Items in Category */}
+              {visibleGroupItems.map((item) => {
+                const hasActiveSubItem = item.subItems?.some(sub => isActive(sub.href));
+                const isExpanded = expandedMenus[item.label] !== undefined
+                  ? expandedMenus[item.label]
+                  : !!hasActiveSubItem;
+                
+                return (
+                  <div key={item.label} className="space-y-1">
+                    <a
+                      href={item.href || '#'}
+                      onClick={(e) => { 
+                        e.preventDefault(); 
+                        if (item.subItems) {
+                          toggleSubmenu(item.label);
+                        } else if (item.href) {
+                          router.push(item.href); 
+                          setMobileOpen(false); 
+                        }
+                      }}
+                      className={cn(
+                        'flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+                        (item.href && isActive(item.href)) || hasActiveSubItem
+                          ? 'bg-primary-500 text-white shadow-sm'
+                          : 'text-muted hover:text-foreground hover:bg-surface-2',
+                        collapsed && 'justify-center px-2',
+                      )}
+                      title={collapsed ? item.label : undefined}
+                    >
+                      <div className="flex items-center gap-3">
+                        {item.icon}
+                        {!collapsed && <span>{item.label}</span>}
+                      </div>
+                      {!collapsed && item.subItems && (
+                        <ChevronDown className={cn("h-4 w-4 transition-transform text-current opacity-70", isExpanded && "rotate-180")} />
+                      )}
+                    </a>
+                    {!collapsed && item.subItems && isExpanded && (
+                      <div className="pl-5 pr-3 space-y-0.5 mt-1 relative before:absolute before:left-5 before:top-2 before:bottom-2 before:w-[1px] before:bg-border/60">
+                        {item.subItems.map((sub) => (
+                          <a
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              router.push(sub.href);
+                              setMobileOpen(false);
+                            }}
+                            className={cn(
+                              'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors relative',
+                              isActive(sub.href)
+                                ? 'text-primary-600 font-medium bg-primary-50 before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-4 before:bg-primary-500 before:rounded-r-md'
+                                : 'text-muted hover:text-foreground hover:bg-surface-2'
+                            )}
+                          >
+                            <span className={cn("shrink-0", isActive(sub.href) ? "text-primary-600" : "text-muted")}>
+                               {sub.icon}
+                            </span>
+                            {sub.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           );
         })}

@@ -4,11 +4,11 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 const { hash, compare } = bcrypt;
 import { db } from '../lib/db';
-import { Role } from '@prisma/client';
+import { Role } from '../../prisma/generated/prisma/client.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/jwt';
 import { requireAuth, getUser } from '../middleware/auth';
 import { verifySync } from 'otplib';
-import { sendEmail, loginOtpEmail } from '../services/email';
+import { sendEmail, loginOtpEmail, forgotPasswordLinkEmail } from '../services/email';
 import { redis } from '../lib/redis';
 import fs from 'fs';
 import path from 'path';
@@ -742,11 +742,19 @@ auth.post('/forgot-password', async (c) => {
       expiresAt: Date.now() + 15 * 60_000, // 15 minutes
     });
 
-    // TODO: Send email with reset link
-    // For now, log the reset link (dev only)
     const landingUrl = process.env.LANDING_URL ?? '';
-    console.log(`\n🔑 Password reset link for ${email}:`);
-    console.log(`   ${landingUrl}/reset-password?token=${resetToken}\n`);
+    const resetUrl = `${landingUrl}/reset-password?token=${resetToken}`;
+
+    // Log as fallback for local dev
+    console.log(`\n🔑 Password reset link for ${email}:\n   ${resetUrl}\n`);
+
+    try {
+      const emailContent = forgotPasswordLinkEmail(resetUrl);
+      await sendEmail({ to: user.email, ...emailContent });
+    } catch (err) {
+      console.error('Failed to send password reset email:', err);
+      // Token already stored — user can still use it if the link is retrieved from logs
+    }
   }
 
   return c.json({

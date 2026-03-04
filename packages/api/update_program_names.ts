@@ -1,6 +1,12 @@
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { PrismaClient } from './prisma/generated/prisma/client.js';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
-const db = new PrismaClient();
+const connectionUrl = process.env.DATABASE_URL;
+if (!connectionUrl) throw new Error('DATABASE_URL is not set');
+
+const adapter = new PrismaMariaDb(connectionUrl);
+const db = new PrismaClient({ adapter });
 
 async function main() {
   console.log("🤖 Applying knowledge of @[database-architect]...");

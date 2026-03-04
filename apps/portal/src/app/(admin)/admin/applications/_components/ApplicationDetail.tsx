@@ -321,7 +321,7 @@ export default function ApplicationDetail({ application }: { application: Applic
               </div>
               <dl className="divide-y divide-gray-100">
                 {[
-                  ['Program', (programChoice.program || '').toUpperCase()],
+                  ['Program', application.program?.name || application.program?.shortName || (programChoice.program && programChoice.program.length < 15 ? programChoice.program.toUpperCase() : 'Unknown Program')],
                   ['Session', programChoice.session],
                 ].filter(([, v]) => v).map(([label, value]) => (
                   <div key={label} className="px-6 py-3 grid grid-cols-3 gap-4">
@@ -497,10 +497,7 @@ export default function ApplicationDetail({ application }: { application: Applic
           <div className="bg-surface shadow rounded-xl p-6">
             <h3 className="text-base font-semibold text-foreground mb-4">Application Info</h3>
             <dl className="space-y-3">
-              <div>
-                <dt className="text-xs text-muted uppercase tracking-wider">ID</dt>
-                <dd className="text-sm font-mono text-foreground mt-0.5">{application.id.slice(0, 8)}…</dd>
-              </div>
+
               <div>
                 <dt className="text-xs text-muted uppercase tracking-wider">Step Reached</dt>
                 <dd className="text-sm text-foreground mt-0.5">

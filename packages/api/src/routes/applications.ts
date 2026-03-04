@@ -57,7 +57,7 @@ const applications = new Hono();
 // ---- Schema Validation ----
 const draftSchema = z.object({
   id: z.string().uuid(),
-  programId: z.string().uuid().optional(),
+  programId: z.string().min(1).optional(),
   cycleId: z.string().uuid().optional(),
   currentStep: z.number().int().min(0).max(5),
   stepData: z.record(z.unknown()),
@@ -434,19 +434,71 @@ applications.post('/submit', async (c) => {
 applications.get('/', requireAuth, requirePermission('applications:read'), async (c) => {
   const page = Number(c.req.query('page') ?? 1);
   const limit = Number(c.req.query('limit') ?? 50);
+  const search = c.req.query('search');
+
+  const where: any = {};
+  if (search) {
+    where.OR = [
+      { applicantName: { contains: search } },
+      { applicantEmail: { contains: search } },
+      { applicantPhone: { contains: search } }
+    ];
+  }
 
   const [apps, total] = await Promise.all([
     db.application.findMany({
+      where,
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
+      include: { cycle: { select: { program: { select: { id: true, shortName: true } } } } }
     }),
-    db.application.count()
+    db.application.count({ where })
   ]);
+
+  // Extract program IDs from both explicit programId and stepData
+  const fallbackIds = apps.map(app => {
+    const stepData = (app.stepData as any) || {};
+    return stepData.education?.program || stepData.programChoice?.program;
+  }).filter(Boolean);
+
+  const rawProgramIds = [
+    ...apps.map(a => a.programId),
+    ...fallbackIds
+  ].filter(Boolean) as string[];
+
+  const programIds = Array.from(new Set(rawProgramIds));
+
+  const programs = await db.program.findMany({
+    where: { id: { in: programIds } },
+    select: { id: true, shortName: true, name: true }
+  });
+  const programMap = Object.fromEntries(programs.map(p => [p.id, p]));
+
+  const enrichedApps = apps.map(app => {
+    let programName = 'N/A';
+    
+    const stepData = (app.stepData as any) || {};
+    const fallbackId = stepData.education?.program || stepData.programChoice?.program;
+    
+    if (app.cycle?.program) {
+      programName = app.cycle.program.shortName;
+    } else if (app.programId && programMap[app.programId]) {
+      programName = programMap[app.programId].shortName;
+    } else if (fallbackId && programMap[fallbackId]) {
+      programName = programMap[fallbackId].shortName;
+    } else if (fallbackId) {
+      // If it's a UUID/CUID but program is deleted, show generic text instead of raw ID
+      programName = fallbackId.length > 20 ? 'Unknown Program' : fallbackId;
+    }
+
+    const { cycle, ...rest } = app;
+    return { ...rest, programName };
+  });
 
   return c.json({ 
     success: true, 
-    data: apps,
+    data: enrichedApps,
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
   });
 });
@@ -473,15 +525,22 @@ applications.get('/:id', requireAuth, requirePermission('applications:read'), as
     const programShortName = stepData.education?.program || stepData.programChoice?.program;
     
     if (programShortName) {
-      // Normalize: stepData has 'cems', DB has 'C.E.M.S.' — strip dots and compare lowercase
-      const normalized = programShortName.toLowerCase().replace(/[^a-z]/g, '');
-      const allPrograms = await db.program.findMany();
-      const foundProgram = allPrograms.find(p => 
-        p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
-      );
-      if (foundProgram) {
-        program = foundProgram;
-        app.programId = foundProgram.id;
+      // First try as a direct program ID lookup
+      const programById = await db.program.findUnique({ where: { id: programShortName } });
+      if (programById) {
+        program = programById;
+        app.programId = programById.id;
+      } else {
+        // Fallback: Normalize shortName — stepData has 'cems', DB has 'C.E.M.S.' — strip dots and compare lowercase
+        const normalized = programShortName.toLowerCase().replace(/[^a-z]/g, '');
+        const allPrograms = await db.program.findMany();
+        const foundProgram = allPrograms.find(p => 
+          p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+        );
+        if (foundProgram) {
+          program = foundProgram;
+          app.programId = foundProgram.id;
+        }
       }
     }
   }
@@ -517,16 +576,24 @@ applications.get('/:id/preview-approval', requireAuth, requirePermission('applic
     }
     // Fallback to stepData
     const stepData = (application.stepData as Record<string, any>) || {};
-    const shortName = stepData.education?.program || stepData.programChoice?.program;
-    if (shortName) {
-      const normalized = shortName.toLowerCase().replace(/[^a-z]/g, '');
-      const allPrograms = await db.program.findMany();
-      const found = allPrograms.find(p => 
-        p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
-      );
-      if (found) {
-        programName = found.name;
-        programShortClean = found.shortName.replace(/\./g, '').toUpperCase();
+    const programValue = stepData.education?.program || stepData.programChoice?.program;
+    if (programValue) {
+      // First try as a direct program ID lookup
+      const programById = await db.program.findUnique({ where: { id: programValue } });
+      if (programById) {
+        programName = programById.name;
+        programShortClean = programById.shortName.replace(/\./g, '').toUpperCase();
+      } else {
+        // Fallback: try matching as shortName
+        const normalized = programValue.toLowerCase().replace(/[^a-z]/g, '');
+        const allPrograms = await db.program.findMany();
+        const found = allPrograms.find(p => 
+          p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+        );
+        if (found) {
+          programName = found.name;
+          programShortClean = found.shortName.replace(/\./g, '').toUpperCase();
+        }
       }
     }
   };
@@ -643,13 +710,19 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
         const sData = (application.stepData as Record<string, any>) || {};
         const shortName = sData.education?.program || sData.programChoice?.program;
         if (shortName) {
-          // Normalize: stepData has 'cems', DB has 'C.E.M.S.' — strip dots and compare lowercase
-          const normalized = shortName.toLowerCase().replace(/[^a-z]/g, '');
-          const allPrograms = await tx.program.findMany();
-          const found = allPrograms.find(p => 
-            p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
-          );
-          if (found) resolvedProgramId = found.id;
+          // First try as a direct program ID lookup
+          const programById = await tx.program.findUnique({ where: { id: shortName } });
+          if (programById) {
+            resolvedProgramId = programById.id;
+          } else {
+            // Fallback: Normalize shortName — stepData has 'cems', DB has 'C.E.M.S.'
+            const normalized = shortName.toLowerCase().replace(/[^a-z]/g, '');
+            const allPrograms = await tx.program.findMany();
+            const found = allPrograms.find(p => 
+              p.shortName.toLowerCase().replace(/[^a-z]/g, '') === normalized
+            );
+            if (found) resolvedProgramId = found.id;
+          }
         }
       }
 
@@ -709,7 +782,94 @@ applications.post('/:id/approve', requireAuth, requirePermission('applications:a
         },
       });
 
-      // 9. Update application status
+      // 9. Auto-assign fee accounts for ALL semesters from matching FeeTemplate
+      if (resolvedProgramId) {
+        const currentYear = new Date().getFullYear();
+        const feeTemplate = await tx.feeTemplate.findFirst({
+          where: { programId: resolvedProgramId, academicYear: currentYear },
+          include: { items: true },
+          orderBy: { createdAt: 'desc' },
+        });
+
+        if (feeTemplate) {
+          // Group items by semester
+          const semesterMap = new Map<number, Array<{ feeHeadId: string; amount: number }>>();
+          for (const item of feeTemplate.items) {
+            const sem = item.semester;
+            if (!semesterMap.has(sem)) semesterMap.set(sem, []);
+            semesterMap.get(sem)!.push({ feeHeadId: item.feeHeadId, amount: item.amount });
+          }
+
+          // Create one fee account per semester
+          const installmentCount = (feeTemplate as any).installmentCount || 6;
+
+          for (const [semester, semItems] of semesterMap) {
+            const semTotal = semItems.reduce((sum, item) => sum + item.amount, 0);
+
+            // Check if account already exists (idempotent)
+            const existing = await tx.studentFeeAccount.findUnique({
+              where: {
+                studentId_templateId_semester: {
+                  studentId: student.id,
+                  templateId: feeTemplate.id,
+                  semester,
+                }
+              }
+            });
+            if (existing) continue;
+
+            // Create StudentFeeAccount for this semester
+            const feeAccount = await tx.studentFeeAccount.create({
+              data: {
+                studentId: student.id,
+                templateId: feeTemplate.id,
+                academicYear: currentYear,
+                semester,
+                totalAmount: semTotal,
+                dueAmount: semTotal,
+                status: 'ACTIVE',
+              },
+            });
+
+            // Clone fee items for this semester
+            if (semItems.length > 0) {
+              await tx.studentFeeAccountItem.createMany({
+                data: semItems.map(item => ({
+                  accountId: feeAccount.id,
+                  feeHeadId: item.feeHeadId,
+                  amount: item.amount,
+                })),
+              });
+            }
+
+            // Create installments for this semester
+            const installmentAmount = Math.round((semTotal / installmentCount) * 100) / 100;
+            // Stagger due dates: semester 1 starts Aug, semester 2 starts Feb, etc.
+            const semStartMonth = 7 + ((semester - 1) * 6) % 12; // 7=Aug, 1=Feb, ...
+            const semStartYear = currentYear + Math.floor((7 + (semester - 1) * 6) / 12);
+            const startDate = new Date(semStartYear, semStartMonth % 12, 1);
+
+            await tx.installment.createMany({
+              data: Array.from({ length: installmentCount }, (_, i) => {
+                const dueDate = new Date(startDate);
+                dueDate.setMonth(dueDate.getMonth() + i);
+                return {
+                  accountId: feeAccount.id,
+                  name: `Sem ${semester} - Installment ${i + 1}`,
+                  dueDate,
+                  amount: i === installmentCount - 1
+                    ? semTotal - installmentAmount * (installmentCount - 1)
+                    : installmentAmount,
+                  paidAmount: 0,
+                  status: 'PENDING' as const,
+                };
+              }),
+            });
+          }
+        }
+      }
+
+      // 10. Update application status
       const updatedApp = await tx.application.update({
         where: { id },
         data: { status: 'APPROVED' },

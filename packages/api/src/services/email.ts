@@ -390,6 +390,36 @@ export function facultyWelcomeEmail(name: string, facultyId: string, email: stri
   };
 }
 
+export function forgotPasswordLinkEmail(resetUrl: string) {
+  const safeUrl = escapeHtml(resetUrl);
+
+  const header = `
+    <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Security</p>
+    <div style="font-size:40px;margin:0 0 10px;">&#128274;</div>
+    <h1 style="margin:0 0 8px;color:#fff;font-size:26px;font-weight:700;">Password Reset</h1>
+    <p style="margin:0;color:#d4edda;font-size:14px;">We received a request to reset your password.</p>`;
+
+  const body = `
+    <p style="margin:0 0 20px;font-size:14px;color:#6b7280;line-height:1.7;text-align:center;">
+      Click the button below to choose a new password for your WMCH Portal account.
+      This link is valid for <strong>15 minutes</strong> and can only be used once.
+    </p>
+    ${ctaButton(safeUrl, 'Reset My Password &rarr;')}
+    <p style="margin:16px 0 0;font-size:12px;color:#9ca3af;text-align:center;">
+      Or copy this link into your browser:<br>
+      <a href="${safeUrl}" style="color:#2d6a4f;word-break:break-all;">${safeUrl}</a>
+    </p>
+    <p style="margin:24px 0 0;font-size:12px;color:#dc2626;text-align:center;">
+      &#9888;&nbsp; If you did not request a password reset, you can safely ignore this email.
+      Your account has not been changed.
+    </p>`;
+
+  return {
+    subject: 'Reset Your Password — WMCH Portal',
+    html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
+  };
+}
+
 export function passwordResetEmail(name: string, tempPassword: string) {
   const safeName     = escapeHtml(name);
   const safePassword = escapeHtml(tempPassword);
@@ -427,3 +457,92 @@ export function passwordResetEmail(name: string, tempPassword: string) {
     html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
   };
 }
+
+export function feeReminderEmail(name: string, dueAmount: number, dueDate: string, portalUrl: string) {
+  const safeName     = escapeHtml(name);
+  const safeDueDate  = escapeHtml(dueDate);
+  const safePortal   = escapeHtml(portalUrl);
+  const amt          = `&#8377;${Number(dueAmount).toLocaleString('en-IN')}`;
+
+  const header = `
+    <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Finance</p>
+    <div style="font-size:40px;margin:0 0 8px;">&#128197;</div>
+    <h1 style="margin:0 0 8px;color:#fff;font-size:24px;font-weight:700;">Fee Payment Reminder</h1>
+    <p style="margin:0;color:#d4edda;font-size:14px;">You have pending dues requiring your attention.</p>`;
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:16px;color:#111827;">Dear <strong>${safeName}</strong>,</p>
+    <p style="margin:0 0 20px;font-size:14px;color:#6b7280;line-height:1.7;">
+      This is a reminder that you have an outstanding fee balance that is due. Please clear it before the due date to avoid any late fine charges.
+    </p>
+    ${card(`
+      <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;text-align:center;">Outstanding Amount</p>
+      <p style="margin:0;color:#dc2626;font-size:36px;font-weight:900;text-align:center;font-family:monospace;">${amt}</p>
+      <p style="margin:8px 0 0;color:#6b7280;font-size:12px;text-align:center;">Due by: <strong>${safeDueDate}</strong></p>
+    `, '#fff5f5', '#fecaca')}
+    ${ctaButton(safePortal, 'Pay Now &rarr;')}
+    <p style="margin:16px 0 0;font-size:12px;color:#9ca3af;text-align:center;">
+      Login at <a href="${safePortal}" style="color:#2d6a4f;">${safePortal}</a>
+    </p>
+    <p style="margin:20px 0 0;font-size:12px;color:#9ca3af;">
+      For fee-related queries contact the accounts department at accounts@wadeh.in
+    </p>`;
+
+  return {
+    subject: `Fee Payment Reminder — ₹${Number(dueAmount).toLocaleString('en-IN')} due by ${safeDueDate}`,
+    html: emailShell('linear-gradient(135deg,#7f1d1d 0%,#b91c1c 100%)', header, body),
+  };
+}
+
+export function feePaymentReceiptEmail(
+  name: string,
+  receiptNumber: string,
+  amount: number,
+  paymentMode: string,
+  templateName: string,
+  paymentDate: Date,
+) {
+  const safeName     = escapeHtml(name);
+  const safeReceipt  = escapeHtml(receiptNumber);
+  const safeTemplate = escapeHtml(templateName);
+  const safeMode     = escapeHtml(paymentMode.replace('_', ' '));
+  const amt          = `&#8377;${Number(amount).toLocaleString('en-IN')}`;
+  const dateStr      = paymentDate.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const header = `
+    <p style="margin:0 0 8px;color:#a8d5b5;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">WMCH Finance</p>
+    <div style="font-size:40px;margin:0 0 8px;">&#10003;</div>
+    <h1 style="margin:0 0 8px;color:#fff;font-size:24px;font-weight:700;">Payment Received</h1>
+    <div style="display:inline-block;background:rgba(110,231,183,.2);border:1px solid #6ee7b7;border-radius:50px;padding:6px 18px;">
+      <span style="color:#6ee7b7;font-size:13px;font-weight:600;">&#10003;&nbsp;Confirmed</span>
+    </div>`;
+
+  const body = `
+    <p style="margin:0 0 16px;font-size:16px;color:#111827;">Dear <strong>${safeName}</strong>,</p>
+    <p style="margin:0 0 20px;font-size:14px;color:#6b7280;line-height:1.7;">
+      Your fee payment has been received and recorded. Please find your receipt details below.
+    </p>
+    ${card(`
+      <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;text-align:center;">Receipt Number</p>
+      <p style="margin:0;color:#1a3a2a;font-size:22px;font-weight:900;text-align:center;font-family:monospace;letter-spacing:2px;">${safeReceipt}</p>
+    `)}
+    ${card(`
+      <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:#1a3a2a;">Payment Details</p>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${row('Fee Account', safeTemplate)}
+        ${row('Amount Paid', `<strong style="color:#059669;">${amt}</strong>`)}
+        ${row('Payment Mode', safeMode)}
+        ${row('Date', dateStr)}
+        ${row('Status', '<span style="color:#059669;">&#10003;&nbsp;Successful</span>')}
+      </table>
+    `, '#f0fdf4', '#6ee7b7')}
+    <p style="margin:20px 0 0;font-size:12px;color:#9ca3af;">
+      For any discrepancies, contact accounts@wadeh.in with the receipt number above.
+    </p>`;
+
+  return {
+    subject: `Fee Receipt ${safeReceipt} — WMCH`,
+    html: emailShell('linear-gradient(135deg,#1a3a2a 0%,#2d6a4f 100%)', header, body),
+  };
+}
+
