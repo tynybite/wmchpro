@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Loader2, ArrowRight, AlertCircle, Eye, EyeOff, Smartphone, Mail } from "lucide-react";
+import { Loader2, ArrowRight, AlertCircle, Eye, EyeOff, Smartphone, Mail, Shield } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -22,6 +22,7 @@ export default function LoginForm() {
   const [allowedMethods, setAllowedMethods] = useState<('APP' | 'EMAIL')[]>([]);
   const [selectedMethod, setSelectedMethod] = useState<'APP' | 'EMAIL' | null>(null);
   const [resendTimer, setResendTimer] = useState(0);
+  const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
     if (resendTimer > 0) {
@@ -39,6 +40,12 @@ export default function LoginForm() {
       setRememberMe(true);
     }
   }, []);
+
+  const redirectToPortal = (url: string) => {
+    setRedirecting(true);
+    // Small delay so the transition renders before navigation
+    setTimeout(() => { window.location.href = url; }, 100);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +132,7 @@ export default function LoginForm() {
       callbackUrl.searchParams.set('code', authCode);
       if (rememberMe) callbackUrl.searchParams.set('remember', '1');
 
-      window.location.href = callbackUrl.toString();
+      redirectToPortal(callbackUrl.toString());
     } catch {
       toast.error("Something went wrong. Please try again.");
       setLoading(false);
@@ -164,7 +171,7 @@ export default function LoginForm() {
       const callbackUrl = new URL(`${PORTAL_URL}/api/auth/callback`);
       callbackUrl.searchParams.set('code', authCode);
       if (rememberMe) callbackUrl.searchParams.set('remember', '1');
-      window.location.href = callbackUrl.toString();
+      redirectToPortal(callbackUrl.toString());
     } catch {
       toast.error("Something went wrong verifying your code.");
       setLoading(false);
@@ -199,6 +206,38 @@ export default function LoginForm() {
       setLoading(false);
     }
   };
+
+  if (redirecting) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 space-y-6">
+        <div className="relative flex h-16 w-16 items-center justify-center">
+          <div className="absolute inset-0 rounded-full border-[3px] border-emerald-100" />
+          <div className="absolute inset-0 rounded-full border-t-[3px] border-r-[3px] border-emerald-500 animate-spin" />
+          <Shield className="h-7 w-7 text-emerald-600" />
+        </div>
+        <div className="text-center space-y-2">
+          <h3 className="text-xl font-bold text-slate-900 font-serif tracking-tight">
+            Signing you in
+          </h3>
+          <p className="text-[15px] text-slate-500 font-medium">
+            Setting up your portal...
+          </p>
+        </div>
+        <div className="w-full max-w-[240px] h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="h-full bg-emerald-500 rounded-full animate-[shimmer_1.5s_ease-in-out_infinite]"
+            style={{ width: '60%', animation: 'shimmer 1.5s ease-in-out infinite' }}
+          />
+        </div>
+        <style>{`
+          @keyframes shimmer {
+            0% { width: 0%; opacity: 0.7; }
+            50% { width: 70%; opacity: 1; }
+            100% { width: 100%; opacity: 0.7; }
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   if (requires2FA) {
     if (!selectedMethod && allowedMethods.length > 1) {

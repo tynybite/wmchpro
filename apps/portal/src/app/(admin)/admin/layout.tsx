@@ -25,8 +25,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
     if (role === 'STUDENT') redirect('/student');
     if (role === 'TEACHER') redirect('/teacher');
-    if (role === 'MODERATOR') redirect('/moderator');
-    // Only ADMIN can access /admin/* routes
+    // ADMIN and MODERATOR can access /admin/* routes
+    // (Middleware restricts MODERATOR to specific admin pages)
   } catch {
     redirect('/login');
   }

@@ -152,7 +152,7 @@ export function hasAnyPermission(role: Role, permissions: Permission[], customPe
  */
 export const ROLE_ALLOWED_ROUTES: Record<Role, readonly string[]> = {
   ADMIN: ['/admin'],
-  MODERATOR: ['/moderator'],
+  MODERATOR: ['/moderator', '/admin'],
   TEACHER: ['/teacher'],
   STUDENT: ['/student'],
 } as const;
