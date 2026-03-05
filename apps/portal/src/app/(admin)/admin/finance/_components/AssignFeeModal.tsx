@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { clientApi } from '@/lib/api-client';
-import { X, UserPlus, Loader2, CheckCircle } from 'lucide-react';
+import { X, UserPlus, Users, Loader2, CheckCircle } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -13,9 +13,12 @@ interface Props {
 const fmt = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
+  const [mode, setMode] = useState<'single' | 'batch'>('single');
   const [students, setStudents] = useState<any[]>([]);
+  const [batches, setBatches] = useState<any[]>([]);
   const [templates, setTemplates] = useState<any[]>([]);
   const [selectedStudent, setSelectedStudent] = useState('');
+  const [selectedBatch, setSelectedBatch] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -25,15 +28,18 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
     if (!open) return;
     setResult(null);
     setSelectedStudent('');
+    setSelectedBatch('');
     setSelectedTemplate('');
+    setMode('single');
     fetchData();
   }, [open]);
 
   const fetchData = async () => {
     setFetching(true);
-    const [studRes, tmplRes] = await Promise.all([
+    const [studRes, tmplRes, batchRes] = await Promise.all([
       clientApi.get<any>('/admin/students?limit=500'),
       clientApi.get<any>('/admin/finance/fee-templates'),
+      clientApi.get<any>('/admin/batches'),
     ]);
     if (studRes.success && studRes.data) {
       setStudents(Array.isArray(studRes.data) ? studRes.data : (studRes.data as any)?.students || []);
@@ -41,26 +47,46 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
     if (tmplRes.success && tmplRes.data) {
       setTemplates(Array.isArray(tmplRes.data) ? tmplRes.data : []);
     }
+    if (batchRes.success && batchRes.data) {
+      setBatches(Array.isArray(batchRes.data) ? batchRes.data : []);
+    }
     setFetching(false);
   };
 
   const handleAssign = async () => {
-    if (!selectedStudent || !selectedTemplate) return;
+    if (mode === 'single' && (!selectedStudent || !selectedTemplate)) return;
+    if (mode === 'batch' && (!selectedBatch || !selectedTemplate)) return;
     setLoading(true);
     setResult(null);
 
-    const res = await clientApi.post<any>('/admin/finance/fee-assignments/assign', {
-      studentId: selectedStudent,
-      templateId: selectedTemplate,
-    });
-
-    setLoading(false);
-
-    if (res.success) {
-      setResult({ success: true, message: (res as any).message || `Assigned successfully` });
-      setTimeout(() => { onAssigned(); onClose(); }, 1500);
+    if (mode === 'single') {
+      const res = await clientApi.post<any>('/admin/finance/fee-assignments/assign', {
+        studentId: selectedStudent,
+        templateId: selectedTemplate,
+      });
+      setLoading(false);
+      if (res.success) {
+        setResult({ success: true, message: (res as any).message || 'Assigned successfully' });
+        setTimeout(() => { onAssigned(); onClose(); }, 1500);
+      } else {
+        setResult({ success: false, message: (res as any).error || 'Failed to assign' });
+      }
     } else {
-      setResult({ success: false, message: (res as any).error || 'Failed to assign' });
+      const res = await clientApi.post<any>('/admin/finance/fee-assignments/bulk-assign', {
+        batchId: selectedBatch,
+        templateId: selectedTemplate,
+      });
+      setLoading(false);
+      if (res.success) {
+        const d = (res as any).data || {};
+        setResult({
+          success: true,
+          message: `Assigned to ${d.totalStudents || 0} students (${d.assigned || 0} created, ${d.skipped || 0} already existed)`,
+        });
+        setTimeout(() => { onAssigned(); onClose(); }, 2000);
+      } else {
+        setResult({ success: false, message: (res as any).error || 'Failed to assign' });
+      }
     }
   };
 
@@ -69,6 +95,13 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
   const selectedTmpl = templates.find((t: any) => t.id === selectedTemplate);
   const semCount = selectedTmpl?.semesterCount || (selectedTmpl?.items ? new Set(selectedTmpl.items.map((i: any) => i.semester)).size : 0);
   const perSem = semCount > 0 ? selectedTmpl?.totalAmount / semCount : 0;
+  const batchStudentCount = mode === 'batch' && selectedBatch
+    ? students.filter((s: any) => s.batchId === selectedBatch && s.status === 'ACTIVE').length
+    : 0;
+
+  const canSubmit = mode === 'single'
+    ? selectedStudent && selectedTemplate
+    : selectedBatch && selectedTemplate;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -78,11 +111,13 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary-50">
-              <UserPlus className="w-5 h-5 text-primary-600" />
+              {mode === 'single' ? <UserPlus className="w-5 h-5 text-primary-600" /> : <Users className="w-5 h-5 text-primary-600" />}
             </div>
             <div>
               <h2 className="text-base font-semibold text-foreground">Assign Fee Package</h2>
-              <p className="text-xs text-muted">Create semester-wise fee accounts for a student</p>
+              <p className="text-xs text-muted">
+                {mode === 'single' ? 'Create semester-wise fee accounts for a student' : 'Assign to an entire batch at once'}
+              </p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-md hover:bg-surface-2 text-muted transition-colors">
@@ -98,22 +133,65 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
             </div>
           ) : (
             <>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">Student</label>
-                <select
-                  value={selectedStudent}
-                  onChange={e => setSelectedStudent(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+              {/* Mode toggle */}
+              <div className="flex bg-surface-2 rounded-lg p-0.5">
+                <button
+                  onClick={() => setMode('single')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md transition-colors ${
+                    mode === 'single' ? 'bg-surface text-foreground shadow-sm' : 'text-muted hover:text-foreground'
+                  }`}
                 >
-                  <option value="">Select a student...</option>
-                  {students.map((s: any) => (
-                    <option key={s.id} value={s.id}>
-                      {s.profile?.fullName || s.enrollmentNumber} — {s.rollNumber || 'No Roll'}
-                    </option>
-                  ))}
-                </select>
+                  <UserPlus className="w-3.5 h-3.5" /> Single Student
+                </button>
+                <button
+                  onClick={() => setMode('batch')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md transition-colors ${
+                    mode === 'batch' ? 'bg-surface text-foreground shadow-sm' : 'text-muted hover:text-foreground'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5" /> Entire Batch
+                </button>
               </div>
 
+              {/* Student or Batch selector */}
+              {mode === 'single' ? (
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">Student</label>
+                  <select
+                    value={selectedStudent}
+                    onChange={e => setSelectedStudent(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                  >
+                    <option value="">Select a student...</option>
+                    {students.map((s: any) => (
+                      <option key={s.id} value={s.id}>
+                        {s.profile?.fullName || s.enrollmentNumber} — {s.rollNumber || 'No Roll'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">Batch</label>
+                  <select
+                    value={selectedBatch}
+                    onChange={e => setSelectedBatch(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                  >
+                    <option value="">Select a batch...</option>
+                    {batches.map((b: any) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                  {selectedBatch && (
+                    <p className="text-xs text-muted mt-1">
+                      {batchStudentCount} active student{batchStudentCount !== 1 ? 's' : ''} in this batch
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Fee Package selector */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1.5">Fee Package</label>
                 <select
@@ -153,6 +231,19 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
                     <span className="text-muted font-semibold">Course Total</span>
                     <span className="font-bold text-foreground">{fmt(selectedTmpl.totalAmount)}</span>
                   </div>
+                  {mode === 'batch' && batchStudentCount > 0 && (
+                    <div className="flex justify-between text-xs pt-1 border-t border-border/50">
+                      <span className="text-muted font-semibold">Batch Total</span>
+                      <span className="font-bold text-foreground">{fmt(selectedTmpl.totalAmount * batchStudentCount)}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Batch confirmation */}
+              {mode === 'batch' && selectedBatch && selectedTemplate && !result && (
+                <div className="px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700">
+                  This will create fee accounts for all {batchStudentCount} active students. Already-assigned students will be skipped automatically.
                 </div>
               )}
 
@@ -174,11 +265,11 @@ export function AssignFeeModal({ open, onClose, onAssigned }: Props) {
           </button>
           <button
             onClick={handleAssign}
-            disabled={!selectedStudent || !selectedTemplate || loading}
+            disabled={!canSubmit || loading}
             className="inline-flex items-center gap-2 px-5 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-            Assign Package
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : mode === 'single' ? <UserPlus className="w-4 h-4" /> : <Users className="w-4 h-4" />}
+            {mode === 'single' ? 'Assign Package' : `Assign to Batch (${batchStudentCount})`}
           </button>
         </div>
       </div>
