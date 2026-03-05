@@ -1,0 +1,17 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Email Admins
+    receivers:
+      - uid: email_admins
+        type: email
+        settings:
+          addresses: alerts@wadeh.in
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: Email Admins
+    group_by: ["grafana_folder", "alertname"]
+    repeat_interval: 4h

@@ -1,0 +1,112 @@
+version: "3.8"
+
+# ─────────────────────────────────────────────────────────
+# WMCH Pro — Observability Stack
+# Prometheus (metrics) + Loki (logs) + Grafana (dashboards)
+# Run: docker-compose up -d
+# ─────────────────────────────────────────────────────────
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  loki_data:
+  grafana_data:
+
+services:
+  # ── System Metrics Exporter ──
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: wmch-node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    networks:
+      - monitoring
+    expose:
+      - "9100"
+
+  # ── Metrics Storage ──
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: wmch-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+      - "--storage.tsdb.retention.size=500MB"
+      - "--web.enable-lifecycle"
+    networks:
+      - monitoring
+    ports:
+      - "9090:9090"
+
+  # ── Log Aggregation ──
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: wmch-loki
+    restart: unless-stopped
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - monitoring
+    ports:
+      - "3100:3100"
+
+  # ── Log Shipper (scrapes Docker container logs) ──
+  promtail:
+    image: grafana/promtail:3.0.0
+    container_name: wmch-promtail
+    restart: unless-stopped
+    volumes:
+      - ./promtail/promtail-config.yaml:/etc/promtail/config.yaml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/log:/var/log:ro
+    command: -config.file=/etc/promtail/config.yaml
+    networks:
+      - monitoring
+    depends_on:
+      - loki
+
+  # ── Dashboard & Alerting ──
+  grafana:
+    image: grafana/grafana:latest
+    container_name: wmch-grafana
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASSWORD:-wmch2026}
+      - GF_SERVER_HTTP_PORT=3200
+      # SMTP for alert emails (reuse your Brevo SMTP)
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=${SMTP_HOST:-smtp-relay.brevo.com}:${SMTP_PORT:-587}
+      - GF_SMTP_USER=${SMTP_USER}
+      - GF_SMTP_PASSWORD=${SMTP_PASS}
+      - GF_SMTP_FROM_ADDRESS=${SMTP_FROM:-alerts@wadeh.in}
+      - GF_SMTP_FROM_NAME=WMCH Monitoring
+    networks:
+      - monitoring
+    ports:
+      - "3200:3200"
+    depends_on:
+      - prometheus
+      - loki

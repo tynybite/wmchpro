@@ -1,0 +1,22 @@
+# Prometheus scrape configuration for WMCH Pro
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # System metrics from node_exporter
+  - job_name: "node"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Hono API application metrics
+  # Adjust target if your API runs on a different host/port
+  - job_name: "wmch-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:3000"]
+        labels:
+          service: "api"
+    # For Coolify: if API is in the same Docker network, use container name instead:
+    # - targets: ["wmch-api:3000"]
