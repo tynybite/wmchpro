@@ -1,0 +1,57 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: "WMCH Server Alerts"
+    folder: "WMCH Monitoring"
+    interval: "1m"
+    rules:
+      - uid: high_cpu_usage
+        title: High CPU Usage
+        condition: A
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              editorMode: code
+              expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "CPU Usage > 90% for 5 minutes"
+          description: "Server CPU has been consistently above 90% for the last 5 minutes."
+        labels:
+          severity: warning
+
+      - uid: api_500_errors
+        title: High API Error Rate
+        condition: A
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: Prometheus
+            model:
+              editorMode: code
+              expr: sum(rate(wmch_http_errors_total[5m])) > 0.5
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: "API 5xx errors spiking"
+          description: "API is throwing more than 0.5 errors per second over a 5m window."
+        labels:
+          severity: critical

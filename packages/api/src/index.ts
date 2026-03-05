@@ -1,8 +1,10 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { logger } from 'hono/logger';
 import { secureHeaders } from 'hono/secure-headers';
+import { metricsRegistry, httpErrorsTotal } from './lib/metrics';
+import { structuredLogger } from './middleware/structured-logger';
+import { alertOnError } from './middleware/error-alerter';
 
 import authRoutes from './routes/auth';
 import leadRoutes from './routes/leads';
@@ -49,7 +51,7 @@ const app = new Hono();
 // ---- Global Middleware ----
 
 // Logging
-app.use('*', logger());
+app.use('*', structuredLogger());
 
 // Security headers — cross-origin resource policy set to cross-origin
 // because the portal (different origin) needs to load images from the API.
@@ -88,6 +90,12 @@ app.get('/', (c) => {
 
 app.get('/health', (c) => {
   return c.json({ status: 'ok' });
+});
+
+// ---- Prometheus Metrics ----
+app.get('/metrics', async (c) => {
+  const metrics = await metricsRegistry.metrics();
+  return c.text(metrics, 200, { 'Content-Type': metricsRegistry.contentType });
 });
 
 // ---- Static File Serving (uploaded documents) ----
@@ -191,8 +199,24 @@ app.notFound((c) => {
 
 // ---- Error Handler ----
 app.onError((err, c) => {
-  // Log the error server-side for debugging (never send to client)
-  console.error(`[${new Date().toISOString()}] Unhandled error:`, err.message);
+  const method = c.req.method;
+  const path = c.req.path;
+
+  // Record metric
+  httpErrorsTotal.inc({ method, path });
+
+  // Log locally
+  console.error(`[${new Date().toISOString()}] 🔴 Unhandled error in ${method} ${path}:`, err.message);
+
+  // Send admin email if configured (rate-limited)
+  // Send admin email if configured (rate-limited)
+  // Safely extract userId without strict typing since global errors can happen anywhere
+  const user = (c.get as any)('user');
+  const userId = user?.userId;
+  const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || c.req.header('x-real-ip');
+  
+  // Non-blocking catch
+  void alertOnError(method, path, err, { userId, ip });
 
   return c.json(
     {
