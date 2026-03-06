@@ -90,6 +90,19 @@ services:
     depends_on:
       - loki
 
+  # ── HTTP Health Probe ──
+  blackbox-exporter:
+    image: prom/blackbox-exporter:latest
+    container_name: wmch-blackbox
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      - monitoring
+      - wmch-api-network
+    expose:
+      - "9115"
+
   # ── Dashboard & Alerting ──
   grafana:
     image: grafana/grafana:latest

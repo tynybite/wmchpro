@@ -23,6 +23,11 @@ scrape_configs:
       # Parse Docker JSON log format
       - docker: {}
 
+      # Extract container name from filename path
+      - regex:
+          source: filename
+          expression: "/var/lib/docker/containers/(?P<container_id>[a-f0-9]+)/"
+
       # Try to parse structured JSON from the log line (Hono API output)
       - json:
           expressions:
@@ -31,12 +36,23 @@ scrape_configs:
             path: path
             status: status
             duration: duration
+            remote_addr: remote_addr
+            client_ip: ClientHost
+            request_path: RequestPath
+            request_method: RequestMethod
+            request_status: OriginStatus
+            router_name: RouterName
+            service_name: ServiceName
+            request_duration: Duration
           source: output
 
       # Add parsed fields as labels (only low-cardinality ones)
       - labels:
           level:
           method:
+          request_method:
+          router_name:
+          service_name:
 
       # Drop debug-level logs in production to save storage
       - match:

@@ -22,3 +22,36 @@ scrape_configs:
       - targets: ["q4o00s0gokcs0gwswkc88k0k:3000"]
         labels:
           service: "api"
+
+  # HTTP health probes via Blackbox Exporter
+  - job_name: "blackbox-portal"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://e400gww0g0kogc480o488w8c:3000"]
+        labels:
+          service: "portal"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: "blackbox-landing"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://kgcg8ogwk48w4o80wosoogc0:3000"]
+        labels:
+          service: "landing"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
