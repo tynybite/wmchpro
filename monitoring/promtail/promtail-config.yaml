@@ -1,4 +1,4 @@
-# Promtail configuration — scrape Docker container logs
+# Promtail configuration — scrape Docker container logs with auto-discovery
 
 server:
   http_listen_port: 9080
@@ -11,50 +11,40 @@ clients:
   - url: http://loki:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: docker
-    static_configs:
-      - targets:
-          - localhost
-        labels:
-          job: docker
-          __path__: /var/lib/docker/containers/*/*-json.log
-
+  # Docker service discovery — auto-labels with container_name
+  - job_name: containers
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: "container_name"
+      - source_labels: ["__meta_docker_container_log_stream"]
+        target_label: "stream"
     pipeline_stages:
-      # Parse Docker JSON log format
       - docker: {}
 
-      # Extract container name from filename path
-      - regex:
-          source: filename
-          expression: "/var/lib/docker/containers/(?P<container_id>[a-f0-9]+)/"
-
-      # Try to parse structured JSON from the log line (Hono API output)
+      # Parse JSON fields from structured logs (API, Traefik, etc.)
       - json:
           expressions:
             level: level
             method: method
             path: path
             status: status
-            duration: duration
-            remote_addr: remote_addr
-            client_ip: ClientHost
+            client_host: ClientHost
             request_path: RequestPath
             request_method: RequestMethod
-            request_status: OriginStatus
+            origin_status: OriginStatus
             router_name: RouterName
-            service_name: ServiceName
-            request_duration: Duration
           source: output
 
-      # Add parsed fields as labels (only low-cardinality ones)
+      # Add low-cardinality labels
       - labels:
           level:
-          method:
           request_method:
-          router_name:
-          service_name:
 
-      # Drop debug-level logs in production to save storage
+      # Drop debug logs
       - match:
           selector: '{level="debug"}'
           action: drop

@@ -2045,7 +2045,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\", container_name=\"coolify-proxy\"} | json | __error__=\"\" [1m]))",
+          "expr": "sum(count_over_time({container_name=~\"coolify-proxy.*\"} | json | __error__=\"\" [1m]))",
           "legendFormat": "Requests/min",
           "queryType": "range",
           "refId": "A"
@@ -2113,7 +2113,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "count(sum by (ClientHost) (count_over_time({job=\"docker\", container_name=\"coolify-proxy\"} | json | __error__=\"\" | ClientHost != \"\" [5m])))",
+          "expr": "count(sum by (ClientHost) (count_over_time({container_name=~\"coolify-proxy.*\"} | json | __error__=\"\" | ClientHost != \"\" [5m])))",
           "legendFormat": "Unique IPs",
           "queryType": "instant",
           "refId": "A"
@@ -2173,7 +2173,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\", container_name=\"coolify-proxy\"} | json | __error__=\"\" [1h]))",
+          "expr": "sum(count_over_time({container_name=~\"coolify-proxy.*\"} | json | __error__=\"\" [1h]))",
           "legendFormat": "Total Requests",
           "queryType": "instant",
           "refId": "A"
@@ -2211,7 +2211,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "{job=\"docker\", container_name=\"coolify-proxy\"}",
+          "expr": "{container_name=~\"coolify-proxy.*\"} | json",
           "queryType": "range",
           "refId": "A"
         }
@@ -2295,7 +2295,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum by (RequestMethod) (count_over_time({job=\"docker\", container_name=\"coolify-proxy\"} | json | __error__=\"\" [1m]))",
+          "expr": "sum by (RequestMethod) (count_over_time({container_name=~\"coolify-proxy.*\"} | json | __error__=\"\" | RequestMethod != \"\" [1m]))",
           "legendFormat": "{{RequestMethod}}",
           "queryType": "range",
           "refId": "A"
@@ -2306,7 +2306,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\", container_name=\"coolify-proxy\"} | json | OriginStatus >= 500 | __error__=\"\" [1m]))",
+          "expr": "sum(count_over_time({container_name=~\"coolify-proxy.*\"} | json | __error__=\"\" | OriginStatus >= 500 [1m]))",
           "legendFormat": "5xx Errors",
           "queryType": "range",
           "refId": "B"
