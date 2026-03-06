@@ -10,3 +10,33 @@ modules:
       preferred_ip_protocol: "ip4"
       tls_config:
         insecure_skip_verify: true
+
+  http_portal:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200, 301, 302, 403]
+      headers:
+        Host: portal.wadeh.in
+      follow_redirects: false
+
+  http_landing:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200, 301, 302, 403]
+      headers:
+        Host: wadeh.in
+      follow_redirects: false
+
+  http_api:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200, 301, 302, 403]
+      headers:
+        Host: api.wadeh.in
+      follow_redirects: false

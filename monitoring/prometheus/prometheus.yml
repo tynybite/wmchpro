@@ -23,20 +23,56 @@ scrape_configs:
         labels:
           service: "api"
 
-  # HTTP health probes via Blackbox Exporter (public HTTPS URLs)
-  - job_name: "blackbox-http"
+  # Health probe: Portal (via internal Traefik)
+  - job_name: "blackbox-portal"
     metrics_path: /probe
     params:
-      module: [http_2xx]
+      module: [http_portal]
     static_configs:
-      - targets:
-          - https://api.wadeh.in
-          - https://portal.wadeh.in
-          - https://wadeh.in
+      - targets: ["http://coolify-proxy:80"]
+        labels:
+          service: "portal"
+          name: "portal.wadeh.in"
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
-      - source_labels: [__param_target]
+      - source_labels: [name]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # Health probe: Landing (via internal Traefik)
+  - job_name: "blackbox-landing"
+    metrics_path: /probe
+    params:
+      module: [http_landing]
+    static_configs:
+      - targets: ["http://coolify-proxy:80"]
+        labels:
+          service: "landing"
+          name: "wadeh.in"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [name]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # Health probe: API (via internal Traefik)
+  - job_name: "blackbox-api"
+    metrics_path: /probe
+    params:
+      module: [http_api]
+    static_configs:
+      - targets: ["http://coolify-proxy:80"]
+        labels:
+          service: "api-http"
+          name: "api.wadeh.in"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [name]
         target_label: instance
       - target_label: __address__
         replacement: blackbox-exporter:9115
