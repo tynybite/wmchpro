@@ -95,6 +95,11 @@ services:
     image: prom/blackbox-exporter:latest
     container_name: wmch-blackbox
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     volumes:
       - ./monitoring/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     networks:

@@ -2045,13 +2045,13 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum by (container_name) (count_over_time({job=\"docker\"} |= \"GET\" or {job=\"docker\"} |= \"POST\" or {job=\"docker\"} |= \"PUT\" or {job=\"docker\"} |= \"DELETE\" [1m]))",
-          "legendFormat": "{{container_name}}",
+          "expr": "sum(count_over_time({job=\"docker\"} [1m]))",
+          "legendFormat": "Log Lines/min",
           "queryType": "range",
           "refId": "A"
         }
       ],
-      "title": "\ud83d\udcca HTTP Requests / min (all containers)",
+      "title": "\ud83d\udcca Log Volume / min",
       "type": "timeseries"
     },
     {
@@ -2113,13 +2113,13 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "count(count_over_time({job=\"docker\"} | json | __error__=\"\" | remote_addr != \"\" [5m]) by (remote_addr))",
+          "expr": "sum(count_over_time({job=\"docker\"} [5m]))",
           "legendFormat": "Unique IPs",
           "queryType": "instant",
           "refId": "A"
         }
       ],
-      "title": "\ufffd\ufffd Unique IPs (5m)",
+      "title": "\ud83d\udcdd Log Lines (5m)",
       "type": "stat"
     },
     {
@@ -2173,7 +2173,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\"} |= \"GET\" or {job=\"docker\"} |= \"POST\" [1h]))",
+          "expr": "sum(count_over_time({job=\"docker\"} [1h]))",
           "legendFormat": "Total Requests",
           "queryType": "instant",
           "refId": "A"
@@ -2295,8 +2295,8 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\"} |= \"GET\" [1m]))",
-          "legendFormat": "GET",
+          "expr": "sum(count_over_time({job=\"docker\"} |~ \"GET|POST|PUT|DELETE\" [1m]))",
+          "legendFormat": "HTTP Requests",
           "queryType": "range",
           "refId": "A"
         },
@@ -2306,8 +2306,8 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({job=\"docker\"} |= \"POST\" [1m]))",
-          "legendFormat": "POST",
+          "expr": "sum(count_over_time({job=\"docker\"} |~ \"error|ERROR\" [1m]))",
+          "legendFormat": "Errors",
           "queryType": "range",
           "refId": "B"
         }
