@@ -331,7 +331,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "probe_success{job=\"blackbox-portal\"}",
+          "expr": "probe_success{instance=\"https://portal.wadeh.in\"}",
           "legendFormat": "Portal",
           "refId": "A"
         }
@@ -407,7 +407,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "probe_success{job=\"blackbox-landing\"}",
+          "expr": "probe_success{instance=\"https://wadeh.in\"}",
           "legendFormat": "Landing",
           "refId": "A"
         }
