@@ -19,6 +19,6 @@ scrape_configs:
   - job_name: "wmch-api"
     metrics_path: /metrics
     static_configs:
-      - targets: ["host.docker.internal:3000"]
+      - targets: ["e400gww0g0kogc480o488w8c:3000"]
         labels:
           service: "api"

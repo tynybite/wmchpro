@@ -9,6 +9,9 @@ version: "3.8"
 networks:
   monitoring:
     driver: bridge
+  wmch-api-network:
+    external: true
+    name: e400gww0g0kogc480o488w8c
 
 volumes:
   prometheus_data:
@@ -54,6 +57,7 @@ services:
       - "--web.enable-lifecycle"
     networks:
       - monitoring
+      - wmch-api-network
     ports:
       - "9090:9090"
 
