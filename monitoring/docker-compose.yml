@@ -11,7 +11,7 @@ networks:
     driver: bridge
   wmch-api-network:
     external: true
-    name: e400gww0g0kogc480o488w8c
+    name: coolify
 
 volumes:
   prometheus_data:
