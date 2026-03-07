@@ -94,7 +94,7 @@
 }
 
 .session-timeout-title {
-  font-family: var(--font-display, 'Playfair Display', serif);
+  font-family: var(--font-display, 'Parkinsans', sans-serif);
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-foreground, hsl(220 20% 10%));

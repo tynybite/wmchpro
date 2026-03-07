@@ -102,7 +102,7 @@
 }
 
 .ai-chat-title {
-  font-family: var(--font-display, "Playfair Display", serif);
+  font-family: var(--font-display, "Parkinsans", sans-serif);
   font-size: 0.9375rem;
   font-weight: 700;
   margin: 0;

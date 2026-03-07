@@ -8,7 +8,7 @@
 
 @theme {
   /* Fonts */
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Parkinsans", system-ui, sans-serif;
   --font-body: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
