@@ -44,6 +44,9 @@ import teacherStudentsRoutes from './routes/teacher/students';
 import teacherBatchesRoutes from './routes/teacher/batches';
 import { adminConcessionsRoutes } from './routes/admin/concessions';
 import { adminFinanceReportsRoutes } from './routes/admin/finance-reports';
+import adminResultsRoutes from './routes/admin/results';
+import adminGradeScalesRoutes from './routes/admin/grade-scales';
+import adminExamSessionsRoutes from './routes/admin/exam-sessions';
 import { rateLimit } from './middleware/rate-limit';
 
 const app = new Hono();
@@ -175,6 +178,9 @@ app.route('/admin/finance/concessions', adminConcessionsRoutes);
 app.route('/admin/finance/reports', adminFinanceReportsRoutes);
 app.route('/admin/faculty-subjects', adminFacultySubjectsRoutes);
 app.route('/admin/attendance', adminAttendanceRoutes);
+app.route('/admin/results', adminResultsRoutes);
+app.route('/admin/grade-scales', adminGradeScalesRoutes);
+app.route('/admin/exam-sessions', adminExamSessionsRoutes);
 app.route('/student/fees', studentFeesRoutes);
 app.route('/student/exams', studentExamsRoutes);
 

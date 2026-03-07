@@ -315,6 +315,7 @@ exports.Prisma.ExamScalarFieldEnum = {
   id: 'id',
   subjectId: 'subjectId',
   batchId: 'batchId',
+  sessionId: 'sessionId',
   examType: 'examType',
   date: 'date',
   maxMarks: 'maxMarks',
@@ -329,8 +330,40 @@ exports.Prisma.ExamResultScalarFieldEnum = {
   studentId: 'studentId',
   marksObtained: 'marksObtained',
   grade: 'grade',
+  gradePoint: 'gradePoint',
+  percentage: 'percentage',
   remarks: 'remarks',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.ExamSessionScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  batchId: 'batchId',
+  semester: 'semester',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  isPublished: 'isPublished',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.GradeScaleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.GradeScaleEntryScalarFieldEnum = {
+  id: 'id',
+  gradeScaleId: 'gradeScaleId',
+  grade: 'grade',
+  minPercentage: 'minPercentage',
+  maxPercentage: 'maxPercentage',
+  gradePoint: 'gradePoint',
+  description: 'description'
 };
 
 exports.Prisma.FeeHeadScalarFieldEnum = {
@@ -684,7 +717,8 @@ exports.Prisma.AttendanceOrderByRelevanceFieldEnum = {
 exports.Prisma.ExamOrderByRelevanceFieldEnum = {
   id: 'id',
   subjectId: 'subjectId',
-  batchId: 'batchId'
+  batchId: 'batchId',
+  sessionId: 'sessionId'
 };
 
 exports.Prisma.ExamResultOrderByRelevanceFieldEnum = {
@@ -693,6 +727,24 @@ exports.Prisma.ExamResultOrderByRelevanceFieldEnum = {
   studentId: 'studentId',
   grade: 'grade',
   remarks: 'remarks'
+};
+
+exports.Prisma.ExamSessionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  batchId: 'batchId'
+};
+
+exports.Prisma.GradeScaleOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name'
+};
+
+exports.Prisma.GradeScaleEntryOrderByRelevanceFieldEnum = {
+  id: 'id',
+  gradeScaleId: 'gradeScaleId',
+  grade: 'grade',
+  description: 'description'
 };
 
 exports.Prisma.FeeHeadOrderByRelevanceFieldEnum = {
@@ -939,6 +991,9 @@ exports.Prisma.ModelName = {
   Attendance: 'Attendance',
   Exam: 'Exam',
   ExamResult: 'ExamResult',
+  ExamSession: 'ExamSession',
+  GradeScale: 'GradeScale',
+  GradeScaleEntry: 'GradeScaleEntry',
   FeeHead: 'FeeHead',
   FeeTemplate: 'FeeTemplate',
   FeeTemplateItem: 'FeeTemplateItem',

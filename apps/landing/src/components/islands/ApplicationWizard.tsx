@@ -124,6 +124,7 @@ export function ApplicationWizard() {
   // Submit state
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isApiConnected, setIsApiConnected] = useState(true);
 
   // Email OTP verification state
@@ -219,12 +220,47 @@ export function ApplicationWizard() {
     }
   }, [appId, files, paymentId, finalFee, couponCode, discount, isApiConnected]);
 
-  const set = (key: keyof FormData, val: string | boolean) => setForm(p => ({ ...p, [key]: val }));
+  const set = (key: keyof FormData, val: string | boolean) => {
+    setForm(p => ({ ...p, [key]: val }));
+    // Clear field error on change
+    if (fieldErrors[key]) {
+      setFieldErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
+    }
+  };
+
+  const validateStep = (currentStep: number): boolean => {
+    const errors: Record<string, string> = {};
+    if (currentStep === 0) {
+      if (!form.fullName?.trim()) errors.fullName = 'Full name is required.';
+      if (!form.fatherName?.trim()) errors.fatherName = "Father's name is required.";
+      if (!form.email?.trim()) errors.email = 'Email is required.';
+      if (!emailVerified) errors.email = errors.email || 'Please verify your email address.';
+      if (!form.phone?.trim()) errors.phone = 'Phone number is required.';
+      else if (form.phone.replace(/\D/g, '').length < 10) errors.phone = 'Please enter a valid 10-digit phone number.';
+      if (!form.dob) errors.dob = 'Date of birth is required.';
+      if (!form.gender) errors.gender = 'Please select your gender.';
+      if (!form.address?.trim()) errors.address = 'Address is required.';
+      if (!form.city?.trim()) errors.city = 'City is required.';
+      if (!form.state?.trim()) errors.state = 'State is required.';
+      if (!form.pincode?.trim()) errors.pincode = 'Pincode is required.';
+      else if (!/^\d{6}$/.test(form.pincode.trim())) errors.pincode = 'Please enter a valid 6-digit pincode.';
+    } else if (currentStep === 1) {
+      if (!form.qualification) errors.qualification = 'Please select your qualification.';
+      if (!form.board?.trim()) errors.board = 'Board / University is required.';
+      if (!form.passingYear) errors.passingYear = 'Please select your passing year.';
+      if (!form.percentage?.trim()) errors.percentage = 'Percentage / CGPA is required.';
+      if (!form.program) errors.program = 'Please select a program.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const next = () => {
     if (!isApiConnected) {
       alert("Cannot proceed. Server is currently unreachable. Please check your connection or try again later.");
       return;
     }
+    if (!validateStep(step)) return;
     setStep(s => {
       const nextStep = Math.min(s + 1, STEPS.length - 1);
       saveDraft(nextStep, form);
@@ -680,7 +716,11 @@ export function ApplicationWizard() {
   }
 
   // ── Shared Styles ──
-  const inputClass = "w-full px-5 py-4 border border-[var(--color-border)] rounded-xl bg-[var(--color-surface)] text-[var(--color-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-300)] focus:border-transparent focus:bg-white transition-all duration-200 placeholder:text-gray-400";
+  const inputBase = "w-full px-5 py-4 border rounded-xl bg-[var(--color-surface)] text-[var(--color-foreground)] focus:outline-none focus:ring-2 focus:border-transparent focus:bg-white transition-all duration-200 placeholder:text-gray-400";
+  const inputClass = `${inputBase} border-[var(--color-border)] focus:ring-[var(--color-primary-300)]`;
+  const inputErrorClass = `${inputBase} border-red-400 focus:ring-red-400`;
+  const fieldInput = (key: keyof FormData) => fieldErrors[key] ? inputErrorClass : inputClass;
+  const fieldError = (key: keyof FormData) => fieldErrors[key] ? <p className="text-red-500 text-xs mt-1.5 ml-1">{fieldErrors[key]}</p> : null;
   const labelClass = "block text-sm font-semibold text-[var(--color-foreground)] mb-2 ml-1";
   const selectWrap = (children: React.ReactNode) => (
     <div className="relative">
@@ -851,14 +891,14 @@ export function ApplicationWizard() {
           ) : (
           <div className="space-y-6 animate-count-up">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div><label className={labelClass}>Full Name *</label><input className={inputClass} value={form.fullName} onChange={e => set('fullName', e.target.value)} placeholder="e.g. Rahul Sharma" /></div>
-              <div><label className={labelClass}>Father's Name *</label><input className={inputClass} value={form.fatherName} onChange={e => set('fatherName', e.target.value)} placeholder="Father's full name" /></div>
+              <div><label className={labelClass}>Full Name *</label><input className={fieldInput('fullName')} value={form.fullName} onChange={e => set('fullName', e.target.value)} placeholder="e.g. Rahul Sharma" />{fieldError('fullName')}</div>
+              <div><label className={labelClass}>Father's Name *</label><input className={fieldInput('fatherName')} value={form.fatherName} onChange={e => set('fatherName', e.target.value)} placeholder="Father's full name" />{fieldError('fatherName')}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label className={labelClass}>Email Address * {emailVerified && <span className="text-green-600 text-xs font-medium ml-1">✓ Verified</span>}</label>
                 <div className="flex gap-2">
-                  <input type="email" className={`${inputClass} ${emailVerified ? 'bg-green-50 border-green-300' : ''}`} value={form.email} onChange={e => handleEmailChange(e.target.value)} placeholder="you@example.com" disabled={emailVerified} />
+                  <input type="email" className={`${fieldInput('email')} ${emailVerified ? 'bg-green-50 border-green-300' : ''}`} value={form.email} onChange={e => handleEmailChange(e.target.value)} placeholder="you@example.com" disabled={emailVerified} />
                   {!emailVerified && (
                     <button
                       type="button"
@@ -894,28 +934,30 @@ export function ApplicationWizard() {
                   </div>
                 )}
                 {otpError && <p className="text-xs text-red-500 mt-1">{otpError}</p>}
+                {fieldError('email')}
               </div>
-              <div><label className={labelClass}>Phone Number *</label><input type="tel" className={inputClass} value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+91 98765 43210" /></div>
+              <div><label className={labelClass}>Phone Number *</label><input type="tel" className={fieldInput('phone')} value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+91 98765 43210" />{fieldError('phone')}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div><label className={labelClass}>Date of Birth *</label><input type="date" className={inputClass} value={form.dob} onChange={e => set('dob', e.target.value)} /></div>
+              <div><label className={labelClass}>Date of Birth *</label><input type="date" className={fieldInput('dob')} value={form.dob} onChange={e => set('dob', e.target.value)} />{fieldError('dob')}</div>
               <div>
                 <label className={labelClass}>Gender *</label>
                 {selectWrap(
-                  <select className={`${inputClass} appearance-none cursor-pointer`} value={form.gender} onChange={e => set('gender', e.target.value)}>
+                  <select className={`${fieldInput('gender')} appearance-none cursor-pointer`} value={form.gender} onChange={e => set('gender', e.target.value)}>
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
                     <option value="other">Other</option>
                   </select>
                 )}
+                {fieldError('gender')}
               </div>
             </div>
-            <div><label className={labelClass}>Permanent Address *</label><textarea className={inputClass} rows={2} value={form.address} onChange={e => set('address', e.target.value)} placeholder="House No, Street, Landmark" /></div>
+            <div><label className={labelClass}>Permanent Address *</label><textarea className={fieldInput('address') as string} rows={2} value={form.address} onChange={e => set('address', e.target.value)} placeholder="House No, Street, Landmark" />{fieldError('address')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div><label className={labelClass}>City *</label><input className={inputClass} value={form.city} onChange={e => set('city', e.target.value)} placeholder="City" /></div>
-              <div><label className={labelClass}>State *</label><input className={inputClass} value={form.state} onChange={e => set('state', e.target.value)} placeholder="State" /></div>
-              <div><label className={labelClass}>Pincode *</label><input className={inputClass} value={form.pincode} onChange={e => set('pincode', e.target.value)} placeholder="ZIP Code" /></div>
+              <div><label className={labelClass}>City *</label><input className={fieldInput('city')} value={form.city} onChange={e => set('city', e.target.value)} placeholder="City" />{fieldError('city')}</div>
+              <div><label className={labelClass}>State *</label><input className={fieldInput('state')} value={form.state} onChange={e => set('state', e.target.value)} placeholder="State" />{fieldError('state')}</div>
+              <div><label className={labelClass}>Pincode *</label><input className={fieldInput('pincode')} value={form.pincode} onChange={e => set('pincode', e.target.value)} placeholder="Pincode" />{fieldError('pincode')}</div>
             </div>
           </div>
           )
@@ -930,7 +972,7 @@ export function ApplicationWizard() {
             <div>
               <label className={labelClass}>Highest Qualification *</label>
               {selectWrap(
-                <select className={`${inputClass} appearance-none cursor-pointer`} value={form.qualification} onChange={e => set('qualification', e.target.value)}>
+                <select className={`${fieldInput('qualification')} appearance-none cursor-pointer`} value={form.qualification} onChange={e => set('qualification', e.target.value)}>
                   <option value="">Select Level</option>
                   <option value="10th">10th Pass (Matriculation)</option>
                   <option value="12th">10+2 (Higher Secondary)</option>
@@ -939,21 +981,23 @@ export function ApplicationWizard() {
                   <option value="other">Other Graduate/Post-Graduate</option>
                 </select>
               )}
+              {fieldError('qualification')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div><label className={labelClass}>Board / University *</label><input className={inputClass} value={form.board} onChange={e => set('board', e.target.value)} placeholder="e.g. WBCHSE, CBSE" /></div>
+              <div><label className={labelClass}>Board / University *</label><input className={fieldInput('board')} value={form.board} onChange={e => set('board', e.target.value)} placeholder="e.g. WBCHSE, CBSE" />{fieldError('board')}</div>
               <div>
                 <label className={labelClass}>Year of Passing *</label>
                 {selectWrap(
-                  <select className={`${inputClass} appearance-none cursor-pointer`} value={form.passingYear} onChange={e => set('passingYear', e.target.value)}>
+                  <select className={`${fieldInput('passingYear')} appearance-none cursor-pointer`} value={form.passingYear} onChange={e => set('passingYear', e.target.value)}>
                     <option value="">Select Year</option>
                     {Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - i).map(y => (
                       <option key={y} value={String(y)}>{y}</option>
                     ))}
                   </select>
                 )}
+                {fieldError('passingYear')}
               </div>
-              <div><label className={labelClass}>Percentage / CGPA *</label><input className={inputClass} value={form.percentage} onChange={e => set('percentage', e.target.value)} placeholder="e.g. 75%" /></div>
+              <div><label className={labelClass}>Percentage / CGPA *</label><input className={fieldInput('percentage')} value={form.percentage} onChange={e => set('percentage', e.target.value)} placeholder="e.g. 75%" />{fieldError('percentage')}</div>
             </div>
 
             <div className="border-b border-[var(--color-border)] pb-2 mb-4 mt-8">
@@ -963,7 +1007,7 @@ export function ApplicationWizard() {
               <div>
                 <label className={labelClass}>Program of Interest *</label>
                 {selectWrap(
-                  <select className={`${inputClass} appearance-none cursor-pointer`} value={form.program} onChange={e => {
+                  <select className={`${fieldInput('program')} appearance-none cursor-pointer`} value={form.program} onChange={e => {
                     const progId = e.target.value;
                     const prog = programs.find((p: any) => p.id === progId);
                     setForm((prev) => ({ 
@@ -972,6 +1016,9 @@ export function ApplicationWizard() {
                       // Automatically set the cycle session text based on the program's currently open cycle
                       session: prog && prog.admissionCycles?.[0] ? `${prog.admissionCycles[0].year}-${prog.admissionCycles[0].year + 1}` : '' 
                     }));
+                    if (fieldErrors.program) {
+                      setFieldErrors(prev => { const next = { ...prev }; delete next.program; return next; });
+                    }
                   }}>
                     <option value="">Select Program</option>
                     {programs.map((prog: any) => {
@@ -1000,6 +1047,7 @@ export function ApplicationWizard() {
                     })}
                   </select>
                 )}
+                {fieldError('program')}
               </div>
             </div>
           </div>
@@ -1234,7 +1282,6 @@ export function ApplicationWizard() {
           /* Steps 0-1: Normal continue */
           <button
             onClick={next}
-            disabled={!isStepValid()}
             className={`px-8 py-3.5 text-sm font-semibold rounded-xl bg-[var(--color-primary-500)] text-white hover:bg-[var(--color-primary-600)] transition-all flex items-center gap-2 cursor-pointer ${!isStepValid() ? 'opacity-60 cursor-not-allowed' : 'hover:-translate-y-1 shadow-md hover:shadow-lg'}`}
           >
             Continue

@@ -4,7 +4,8 @@ import {
   Settings, UserPlus, Users2, Building2, Target, Phone,
   TrendingUp, ClipboardList, Briefcase, CalendarCheck,
   Calendar, CreditCard, Shield, MessageSquare, IndianRupee,
-  Bell, CheckSquare, Clock, GraduationCap, Download
+  Bell, CheckSquare, Clock, GraduationCap, Download, BarChart3,
+  Layers, Scale, Send
 } from 'lucide-react';
 
 export interface HelpSection {
@@ -438,6 +439,114 @@ export const NOTICES_HELP_CONFIG: HelpConfig = {
   ]
 };
 
+export const RESULTS_HELP_CONFIG: HelpConfig = {
+  moduleName: 'Results',
+  triggerLabel: 'How Results Work',
+  headerIcon: BarChart3,
+  headerTitle: 'Result Analytics & Academic Performance',
+  introText: 'The Results module aggregates all published exam data into a single, filterable dashboard with analytics.',
+  introHighlight: 'How it works: Browse individual results by batch, semester, or subject. View analytics like grade distribution, pass rates, and top performers. Grades and GPA are auto-calculated using the 10-point scale.',
+  sections: [
+    {
+      title: 'Phase 1: Browsing Results',
+      icon: FileText,
+      colorClass: 'primary',
+      steps: [
+        {
+          title: 'Step 1: Filter & Search',
+          description: 'Use the Results Browser tab to view all published results. Filter by batch, semester, subject, or search by student name/roll number.',
+          example: 'Filter by "BEMS Batch 2026" and "Semester 2" to see all exam results for that cohort.',
+        },
+        {
+          title: 'Step 2: Student Profiles',
+          description: 'Click a student\'s name to view their complete academic profile, including semester-wise results, SGPA, and CGPA.',
+        }
+      ]
+    },
+    {
+      title: 'Phase 2: Analytics & Insights',
+      icon: TrendingUp,
+      colorClass: 'emerald',
+      steps: [
+        {
+          title: 'Step 3: Analytics Dashboard',
+          description: 'Switch to the Analytics tab to see grade distribution, subject-wise averages, pass/fail rates, and top/bottom performers.',
+        },
+        {
+          title: 'Step 4: Auto Grade Calculation',
+          description: 'When exams are published, grades and grade points are automatically calculated using the standard 10-point GPA scale (O, A+, A, B+, B, C, D, F).',
+          example: 'A student scoring 85/100 (85%) is automatically assigned grade "A+" with 9.0 grade points.',
+        }
+      ]
+    }
+  ]
+};
+
+export const EXAM_SESSIONS_HELP_CONFIG: HelpConfig = {
+  moduleName: 'Exam Sessions',
+  triggerLabel: 'How Exam Sessions Work',
+  headerIcon: Layers,
+  headerTitle: 'Exam Session Management',
+  introText: 'Exam Sessions let you group related exams together for organized management and bulk publishing.',
+  introHighlight: 'How it works: Create a session (e.g., "Semester 1 Final Exams"), link exams to it when creating them, then publish all exams in the session at once with automatic grade calculation.',
+  sections: [
+    {
+      title: 'Phase 1: Session Setup',
+      icon: Settings,
+      colorClass: 'primary',
+      steps: [
+        {
+          title: 'Step 1: Create Session',
+          description: 'Create a session with a name, batch, semester, and date range. This acts as a container for related exams.',
+          example: 'Create "Semester 2 Mid-Term — March 2026" for the 26BEMS batch.',
+        },
+        {
+          title: 'Step 2: Link Exams',
+          description: 'When creating exams, optionally assign them to a session. Exams can also exist independently.',
+        }
+      ]
+    },
+    {
+      title: 'Phase 2: Bulk Publish',
+      icon: Send,
+      colorClass: 'emerald',
+      steps: [
+        {
+          title: 'Step 3: Publish All',
+          description: 'Click "Publish All" on a session to publish every linked exam at once, auto-calculating grades and notifying students.',
+        }
+      ]
+    }
+  ]
+};
+
+export const GRADE_SCALES_HELP_CONFIG: HelpConfig = {
+  moduleName: 'Grade Scales',
+  triggerLabel: 'How Grade Scales Work',
+  headerIcon: Scale,
+  headerTitle: 'Grade Scale Configuration',
+  introText: 'Grade scales define the mapping between percentage marks, letter grades, and grade points used for GPA calculation.',
+  introHighlight: 'How it works: The default 10-point scale maps percentages to grades (O, A+, A, B+, B, C, D, F). You can customize these or create new scales.',
+  sections: [
+    {
+      title: 'Phase 1: Scale Configuration',
+      icon: Settings,
+      colorClass: 'amber',
+      steps: [
+        {
+          title: 'Step 1: View or Create Scales',
+          description: 'The system ships with a standard 10-point scale. You can create custom scales with different grade boundaries.',
+          example: 'The default scale maps: 90-100% → O (10.0 GP), 80-89% → A+ (9.0 GP), etc.',
+        },
+        {
+          title: 'Step 2: Set Default',
+          description: 'The default scale is automatically applied when exams are published. Only one scale can be default at a time.',
+        }
+      ]
+    }
+  ]
+};
+
 export const HELP_CONFIGS: Record<string, HelpConfig> = {
   students: STUDENT_HELP_CONFIG,
   applications: APPLICATIONS_HELP_CONFIG,
@@ -451,4 +560,7 @@ export const HELP_CONFIGS: Record<string, HelpConfig> = {
   payments: PAYMENTS_HELP_CONFIG,
   users: USERS_HELP_CONFIG,
   notices: NOTICES_HELP_CONFIG,
+  results: RESULTS_HELP_CONFIG,
+  'exam-sessions': EXAM_SESSIONS_HELP_CONFIG,
+  'grade-scales': GRADE_SCALES_HELP_CONFIG,
 };

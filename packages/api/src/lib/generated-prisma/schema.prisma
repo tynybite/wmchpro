@@ -270,6 +270,7 @@ model Batch {
   program          Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
   students         Student[]
   exams            Exam[]
+  examSessions     ExamSession[]
   facultySubjects  FacultySubject[]
   timetableEntries TimetableEntry[]
 
@@ -421,6 +422,7 @@ model Exam {
   id          String    @id @default(cuid())
   subjectId   String
   batchId     String
+  sessionId   String?
   examType    ExamType
   date        DateTime  @db.Date
   maxMarks    Float
@@ -430,10 +432,12 @@ model Exam {
 
   subject Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   batch   Batch        @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  session ExamSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   results ExamResult[]
 
   @@index([subjectId])
   @@index([batchId])
+  @@index([sessionId])
   @@map("exams")
 }
 
@@ -443,6 +447,8 @@ model ExamResult {
   studentId     String
   marksObtained Float
   grade         String?
+  gradePoint    Float?
+  percentage    Float?
   remarks       String?
   createdAt     DateTime @default(now())
 
@@ -453,6 +459,59 @@ model ExamResult {
   @@index([examId])
   @@index([studentId])
   @@map("exam_results")
+}
+
+// ============================================================
+// EXAM SESSIONS (optional grouping)
+// ============================================================
+
+model ExamSession {
+  id          String    @id @default(cuid())
+  name        String // e.g. "Semester 1 Final Exams — March 2026"
+  batchId     String
+  semester    Int
+  startDate   DateTime  @db.Date
+  endDate     DateTime  @db.Date
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  batch Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  exams Exam[]
+
+  @@index([batchId])
+  @@map("exam_sessions")
+}
+
+// ============================================================
+// GRADE SCALES
+// ============================================================
+
+model GradeScale {
+  id        String   @id @default(cuid())
+  name      String   @unique // e.g. "WMCH 10-Point Scale"
+  isDefault Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  entries GradeScaleEntry[]
+
+  @@map("grade_scales")
+}
+
+model GradeScaleEntry {
+  id            String  @id @default(cuid())
+  gradeScaleId  String
+  grade         String // e.g. "O", "A+", "A", "B+", "B", "C", "D", "F"
+  minPercentage Float // e.g. 90.0
+  maxPercentage Float // e.g. 100.0
+  gradePoint    Float // e.g. 10.0
+  description   String? // e.g. "Outstanding"
+
+  gradeScale GradeScale @relation(fields: [gradeScaleId], references: [id], onDelete: Cascade)
+
+  @@index([gradeScaleId])
+  @@map("grade_scale_entries")
 }
 
 // ============================================================

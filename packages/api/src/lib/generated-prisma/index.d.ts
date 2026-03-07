@@ -99,6 +99,21 @@ export type Exam = $Result.DefaultSelection<Prisma.$ExamPayload>
  */
 export type ExamResult = $Result.DefaultSelection<Prisma.$ExamResultPayload>
 /**
+ * Model ExamSession
+ * 
+ */
+export type ExamSession = $Result.DefaultSelection<Prisma.$ExamSessionPayload>
+/**
+ * Model GradeScale
+ * 
+ */
+export type GradeScale = $Result.DefaultSelection<Prisma.$GradeScalePayload>
+/**
+ * Model GradeScaleEntry
+ * 
+ */
+export type GradeScaleEntry = $Result.DefaultSelection<Prisma.$GradeScaleEntryPayload>
+/**
  * Model FeeHead
  * 
  */
@@ -683,6 +698,36 @@ export class PrismaClient<
     * ```
     */
   get examResult(): Prisma.ExamResultDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.examSession`: Exposes CRUD operations for the **ExamSession** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ExamSessions
+    * const examSessions = await prisma.examSession.findMany()
+    * ```
+    */
+  get examSession(): Prisma.ExamSessionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gradeScale`: Exposes CRUD operations for the **GradeScale** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GradeScales
+    * const gradeScales = await prisma.gradeScale.findMany()
+    * ```
+    */
+  get gradeScale(): Prisma.GradeScaleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gradeScaleEntry`: Exposes CRUD operations for the **GradeScaleEntry** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GradeScaleEntries
+    * const gradeScaleEntries = await prisma.gradeScaleEntry.findMany()
+    * ```
+    */
+  get gradeScaleEntry(): Prisma.GradeScaleEntryDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.feeHead`: Exposes CRUD operations for the **FeeHead** model.
@@ -1324,6 +1369,9 @@ export namespace Prisma {
     Attendance: 'Attendance',
     Exam: 'Exam',
     ExamResult: 'ExamResult',
+    ExamSession: 'ExamSession',
+    GradeScale: 'GradeScale',
+    GradeScaleEntry: 'GradeScaleEntry',
     FeeHead: 'FeeHead',
     FeeTemplate: 'FeeTemplate',
     FeeTemplateItem: 'FeeTemplateItem',
@@ -1358,7 +1406,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "session" | "profile" | "program" | "admissionCycle" | "lead" | "leadActivity" | "coupon" | "application" | "batch" | "student" | "faculty" | "subject" | "facultySubject" | "attendance" | "exam" | "examResult" | "feeHead" | "feeTemplate" | "feeTemplateItem" | "studentFeeAccount" | "studentFeeAccountItem" | "installment" | "concession" | "studentConcession" | "payment" | "book" | "bookIssue" | "notice" | "noticeTarget" | "noticeRead" | "news" | "event" | "appSetting" | "sequence" | "timetableEntry"
+      modelProps: "user" | "session" | "profile" | "program" | "admissionCycle" | "lead" | "leadActivity" | "coupon" | "application" | "batch" | "student" | "faculty" | "subject" | "facultySubject" | "attendance" | "exam" | "examResult" | "examSession" | "gradeScale" | "gradeScaleEntry" | "feeHead" | "feeTemplate" | "feeTemplateItem" | "studentFeeAccount" | "studentFeeAccountItem" | "installment" | "concession" | "studentConcession" | "payment" | "book" | "bookIssue" | "notice" | "noticeTarget" | "noticeRead" | "news" | "event" | "appSetting" | "sequence" | "timetableEntry"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2481,6 +2529,204 @@ export namespace Prisma {
           count: {
             args: Prisma.ExamResultCountArgs<ExtArgs>
             result: $Utils.Optional<ExamResultCountAggregateOutputType> | number
+          }
+        }
+      }
+      ExamSession: {
+        payload: Prisma.$ExamSessionPayload<ExtArgs>
+        fields: Prisma.ExamSessionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ExamSessionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ExamSessionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          findFirst: {
+            args: Prisma.ExamSessionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ExamSessionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          findMany: {
+            args: Prisma.ExamSessionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>[]
+          }
+          create: {
+            args: Prisma.ExamSessionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          createMany: {
+            args: Prisma.ExamSessionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ExamSessionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          update: {
+            args: Prisma.ExamSessionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          deleteMany: {
+            args: Prisma.ExamSessionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ExamSessionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ExamSessionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExamSessionPayload>
+          }
+          aggregate: {
+            args: Prisma.ExamSessionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateExamSession>
+          }
+          groupBy: {
+            args: Prisma.ExamSessionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ExamSessionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ExamSessionCountArgs<ExtArgs>
+            result: $Utils.Optional<ExamSessionCountAggregateOutputType> | number
+          }
+        }
+      }
+      GradeScale: {
+        payload: Prisma.$GradeScalePayload<ExtArgs>
+        fields: Prisma.GradeScaleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GradeScaleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GradeScaleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          findFirst: {
+            args: Prisma.GradeScaleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GradeScaleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          findMany: {
+            args: Prisma.GradeScaleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>[]
+          }
+          create: {
+            args: Prisma.GradeScaleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          createMany: {
+            args: Prisma.GradeScaleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.GradeScaleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          update: {
+            args: Prisma.GradeScaleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          deleteMany: {
+            args: Prisma.GradeScaleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GradeScaleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.GradeScaleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScalePayload>
+          }
+          aggregate: {
+            args: Prisma.GradeScaleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGradeScale>
+          }
+          groupBy: {
+            args: Prisma.GradeScaleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GradeScaleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GradeScaleCountArgs<ExtArgs>
+            result: $Utils.Optional<GradeScaleCountAggregateOutputType> | number
+          }
+        }
+      }
+      GradeScaleEntry: {
+        payload: Prisma.$GradeScaleEntryPayload<ExtArgs>
+        fields: Prisma.GradeScaleEntryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GradeScaleEntryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GradeScaleEntryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          findFirst: {
+            args: Prisma.GradeScaleEntryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GradeScaleEntryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          findMany: {
+            args: Prisma.GradeScaleEntryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>[]
+          }
+          create: {
+            args: Prisma.GradeScaleEntryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          createMany: {
+            args: Prisma.GradeScaleEntryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.GradeScaleEntryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          update: {
+            args: Prisma.GradeScaleEntryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          deleteMany: {
+            args: Prisma.GradeScaleEntryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GradeScaleEntryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.GradeScaleEntryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GradeScaleEntryPayload>
+          }
+          aggregate: {
+            args: Prisma.GradeScaleEntryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGradeScaleEntry>
+          }
+          groupBy: {
+            args: Prisma.GradeScaleEntryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GradeScaleEntryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GradeScaleEntryCountArgs<ExtArgs>
+            result: $Utils.Optional<GradeScaleEntryCountAggregateOutputType> | number
           }
         }
       }
@@ -3863,6 +4109,9 @@ export namespace Prisma {
     attendance?: AttendanceOmit
     exam?: ExamOmit
     examResult?: ExamResultOmit
+    examSession?: ExamSessionOmit
+    gradeScale?: GradeScaleOmit
+    gradeScaleEntry?: GradeScaleEntryOmit
     feeHead?: FeeHeadOmit
     feeTemplate?: FeeTemplateOmit
     feeTemplateItem?: FeeTemplateItemOmit
@@ -4195,6 +4444,7 @@ export namespace Prisma {
   export type BatchCountOutputType = {
     students: number
     exams: number
+    examSessions: number
     facultySubjects: number
     timetableEntries: number
   }
@@ -4202,6 +4452,7 @@ export namespace Prisma {
   export type BatchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     students?: boolean | BatchCountOutputTypeCountStudentsArgs
     exams?: boolean | BatchCountOutputTypeCountExamsArgs
+    examSessions?: boolean | BatchCountOutputTypeCountExamSessionsArgs
     facultySubjects?: boolean | BatchCountOutputTypeCountFacultySubjectsArgs
     timetableEntries?: boolean | BatchCountOutputTypeCountTimetableEntriesArgs
   }
@@ -4229,6 +4480,13 @@ export namespace Prisma {
    */
   export type BatchCountOutputTypeCountExamsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ExamWhereInput
+  }
+
+  /**
+   * BatchCountOutputType without action
+   */
+  export type BatchCountOutputTypeCountExamSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExamSessionWhereInput
   }
 
   /**
@@ -4448,6 +4706,68 @@ export namespace Prisma {
    */
   export type ExamCountOutputTypeCountResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ExamResultWhereInput
+  }
+
+
+  /**
+   * Count Type ExamSessionCountOutputType
+   */
+
+  export type ExamSessionCountOutputType = {
+    exams: number
+  }
+
+  export type ExamSessionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    exams?: boolean | ExamSessionCountOutputTypeCountExamsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ExamSessionCountOutputType without action
+   */
+  export type ExamSessionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSessionCountOutputType
+     */
+    select?: ExamSessionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ExamSessionCountOutputType without action
+   */
+  export type ExamSessionCountOutputTypeCountExamsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExamWhereInput
+  }
+
+
+  /**
+   * Count Type GradeScaleCountOutputType
+   */
+
+  export type GradeScaleCountOutputType = {
+    entries: number
+  }
+
+  export type GradeScaleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    entries?: boolean | GradeScaleCountOutputTypeCountEntriesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * GradeScaleCountOutputType without action
+   */
+  export type GradeScaleCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleCountOutputType
+     */
+    select?: GradeScaleCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * GradeScaleCountOutputType without action
+   */
+  export type GradeScaleCountOutputTypeCountEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GradeScaleEntryWhereInput
   }
 
 
@@ -14422,6 +14742,7 @@ export namespace Prisma {
     program?: boolean | ProgramDefaultArgs<ExtArgs>
     students?: boolean | Batch$studentsArgs<ExtArgs>
     exams?: boolean | Batch$examsArgs<ExtArgs>
+    examSessions?: boolean | Batch$examSessionsArgs<ExtArgs>
     facultySubjects?: boolean | Batch$facultySubjectsArgs<ExtArgs>
     timetableEntries?: boolean | Batch$timetableEntriesArgs<ExtArgs>
     _count?: boolean | BatchCountOutputTypeDefaultArgs<ExtArgs>
@@ -14444,6 +14765,7 @@ export namespace Prisma {
     program?: boolean | ProgramDefaultArgs<ExtArgs>
     students?: boolean | Batch$studentsArgs<ExtArgs>
     exams?: boolean | Batch$examsArgs<ExtArgs>
+    examSessions?: boolean | Batch$examSessionsArgs<ExtArgs>
     facultySubjects?: boolean | Batch$facultySubjectsArgs<ExtArgs>
     timetableEntries?: boolean | Batch$timetableEntriesArgs<ExtArgs>
     _count?: boolean | BatchCountOutputTypeDefaultArgs<ExtArgs>
@@ -14455,6 +14777,7 @@ export namespace Prisma {
       program: Prisma.$ProgramPayload<ExtArgs>
       students: Prisma.$StudentPayload<ExtArgs>[]
       exams: Prisma.$ExamPayload<ExtArgs>[]
+      examSessions: Prisma.$ExamSessionPayload<ExtArgs>[]
       facultySubjects: Prisma.$FacultySubjectPayload<ExtArgs>[]
       timetableEntries: Prisma.$TimetableEntryPayload<ExtArgs>[]
     }
@@ -14809,6 +15132,7 @@ export namespace Prisma {
     program<T extends ProgramDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProgramDefaultArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     students<T extends Batch$studentsArgs<ExtArgs> = {}>(args?: Subset<T, Batch$studentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     exams<T extends Batch$examsArgs<ExtArgs> = {}>(args?: Subset<T, Batch$examsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    examSessions<T extends Batch$examSessionsArgs<ExtArgs> = {}>(args?: Subset<T, Batch$examSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     facultySubjects<T extends Batch$facultySubjectsArgs<ExtArgs> = {}>(args?: Subset<T, Batch$facultySubjectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FacultySubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     timetableEntries<T extends Batch$timetableEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Batch$timetableEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TimetableEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -15235,6 +15559,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ExamScalarFieldEnum | ExamScalarFieldEnum[]
+  }
+
+  /**
+   * Batch.examSessions
+   */
+  export type Batch$examSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    where?: ExamSessionWhereInput
+    orderBy?: ExamSessionOrderByWithRelationInput | ExamSessionOrderByWithRelationInput[]
+    cursor?: ExamSessionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ExamSessionScalarFieldEnum | ExamSessionScalarFieldEnum[]
   }
 
   /**
@@ -20601,6 +20949,7 @@ export namespace Prisma {
     id: string | null
     subjectId: string | null
     batchId: string | null
+    sessionId: string | null
     examType: $Enums.ExamType | null
     date: Date | null
     maxMarks: number | null
@@ -20613,6 +20962,7 @@ export namespace Prisma {
     id: string | null
     subjectId: string | null
     batchId: string | null
+    sessionId: string | null
     examType: $Enums.ExamType | null
     date: Date | null
     maxMarks: number | null
@@ -20625,6 +20975,7 @@ export namespace Prisma {
     id: number
     subjectId: number
     batchId: number
+    sessionId: number
     examType: number
     date: number
     maxMarks: number
@@ -20647,6 +20998,7 @@ export namespace Prisma {
     id?: true
     subjectId?: true
     batchId?: true
+    sessionId?: true
     examType?: true
     date?: true
     maxMarks?: true
@@ -20659,6 +21011,7 @@ export namespace Prisma {
     id?: true
     subjectId?: true
     batchId?: true
+    sessionId?: true
     examType?: true
     date?: true
     maxMarks?: true
@@ -20671,6 +21024,7 @@ export namespace Prisma {
     id?: true
     subjectId?: true
     batchId?: true
+    sessionId?: true
     examType?: true
     date?: true
     maxMarks?: true
@@ -20770,6 +21124,7 @@ export namespace Prisma {
     id: string
     subjectId: string
     batchId: string
+    sessionId: string | null
     examType: $Enums.ExamType
     date: Date
     maxMarks: number
@@ -20801,6 +21156,7 @@ export namespace Prisma {
     id?: boolean
     subjectId?: boolean
     batchId?: boolean
+    sessionId?: boolean
     examType?: boolean
     date?: boolean
     maxMarks?: boolean
@@ -20809,6 +21165,7 @@ export namespace Prisma {
     createdAt?: boolean
     subject?: boolean | SubjectDefaultArgs<ExtArgs>
     batch?: boolean | BatchDefaultArgs<ExtArgs>
+    session?: boolean | Exam$sessionArgs<ExtArgs>
     results?: boolean | Exam$resultsArgs<ExtArgs>
     _count?: boolean | ExamCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["exam"]>
@@ -20819,6 +21176,7 @@ export namespace Prisma {
     id?: boolean
     subjectId?: boolean
     batchId?: boolean
+    sessionId?: boolean
     examType?: boolean
     date?: boolean
     maxMarks?: boolean
@@ -20827,10 +21185,11 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type ExamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "subjectId" | "batchId" | "examType" | "date" | "maxMarks" | "isPublished" | "publishedAt" | "createdAt", ExtArgs["result"]["exam"]>
+  export type ExamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "subjectId" | "batchId" | "sessionId" | "examType" | "date" | "maxMarks" | "isPublished" | "publishedAt" | "createdAt", ExtArgs["result"]["exam"]>
   export type ExamInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     subject?: boolean | SubjectDefaultArgs<ExtArgs>
     batch?: boolean | BatchDefaultArgs<ExtArgs>
+    session?: boolean | Exam$sessionArgs<ExtArgs>
     results?: boolean | Exam$resultsArgs<ExtArgs>
     _count?: boolean | ExamCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -20840,12 +21199,14 @@ export namespace Prisma {
     objects: {
       subject: Prisma.$SubjectPayload<ExtArgs>
       batch: Prisma.$BatchPayload<ExtArgs>
+      session: Prisma.$ExamSessionPayload<ExtArgs> | null
       results: Prisma.$ExamResultPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       subjectId: string
       batchId: string
+      sessionId: string | null
       examType: $Enums.ExamType
       date: Date
       maxMarks: number
@@ -21194,6 +21555,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     subject<T extends SubjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SubjectDefaultArgs<ExtArgs>>): Prisma__SubjectClient<$Result.GetResult<Prisma.$SubjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     batch<T extends BatchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BatchDefaultArgs<ExtArgs>>): Prisma__BatchClient<$Result.GetResult<Prisma.$BatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    session<T extends Exam$sessionArgs<ExtArgs> = {}>(args?: Subset<T, Exam$sessionArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     results<T extends Exam$resultsArgs<ExtArgs> = {}>(args?: Subset<T, Exam$resultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExamResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -21227,6 +21589,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Exam", 'String'>
     readonly subjectId: FieldRef<"Exam", 'String'>
     readonly batchId: FieldRef<"Exam", 'String'>
+    readonly sessionId: FieldRef<"Exam", 'String'>
     readonly examType: FieldRef<"Exam", 'ExamType'>
     readonly date: FieldRef<"Exam", 'DateTime'>
     readonly maxMarks: FieldRef<"Exam", 'Float'>
@@ -21576,6 +21939,25 @@ export namespace Prisma {
   }
 
   /**
+   * Exam.session
+   */
+  export type Exam$sessionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    where?: ExamSessionWhereInput
+  }
+
+  /**
    * Exam.results
    */
   export type Exam$resultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -21632,10 +22014,14 @@ export namespace Prisma {
 
   export type ExamResultAvgAggregateOutputType = {
     marksObtained: number | null
+    gradePoint: number | null
+    percentage: number | null
   }
 
   export type ExamResultSumAggregateOutputType = {
     marksObtained: number | null
+    gradePoint: number | null
+    percentage: number | null
   }
 
   export type ExamResultMinAggregateOutputType = {
@@ -21644,6 +22030,8 @@ export namespace Prisma {
     studentId: string | null
     marksObtained: number | null
     grade: string | null
+    gradePoint: number | null
+    percentage: number | null
     remarks: string | null
     createdAt: Date | null
   }
@@ -21654,6 +22042,8 @@ export namespace Prisma {
     studentId: string | null
     marksObtained: number | null
     grade: string | null
+    gradePoint: number | null
+    percentage: number | null
     remarks: string | null
     createdAt: Date | null
   }
@@ -21664,6 +22054,8 @@ export namespace Prisma {
     studentId: number
     marksObtained: number
     grade: number
+    gradePoint: number
+    percentage: number
     remarks: number
     createdAt: number
     _all: number
@@ -21672,10 +22064,14 @@ export namespace Prisma {
 
   export type ExamResultAvgAggregateInputType = {
     marksObtained?: true
+    gradePoint?: true
+    percentage?: true
   }
 
   export type ExamResultSumAggregateInputType = {
     marksObtained?: true
+    gradePoint?: true
+    percentage?: true
   }
 
   export type ExamResultMinAggregateInputType = {
@@ -21684,6 +22080,8 @@ export namespace Prisma {
     studentId?: true
     marksObtained?: true
     grade?: true
+    gradePoint?: true
+    percentage?: true
     remarks?: true
     createdAt?: true
   }
@@ -21694,6 +22092,8 @@ export namespace Prisma {
     studentId?: true
     marksObtained?: true
     grade?: true
+    gradePoint?: true
+    percentage?: true
     remarks?: true
     createdAt?: true
   }
@@ -21704,6 +22104,8 @@ export namespace Prisma {
     studentId?: true
     marksObtained?: true
     grade?: true
+    gradePoint?: true
+    percentage?: true
     remarks?: true
     createdAt?: true
     _all?: true
@@ -21801,6 +22203,8 @@ export namespace Prisma {
     studentId: string
     marksObtained: number
     grade: string | null
+    gradePoint: number | null
+    percentage: number | null
     remarks: string | null
     createdAt: Date
     _count: ExamResultCountAggregateOutputType | null
@@ -21830,6 +22234,8 @@ export namespace Prisma {
     studentId?: boolean
     marksObtained?: boolean
     grade?: boolean
+    gradePoint?: boolean
+    percentage?: boolean
     remarks?: boolean
     createdAt?: boolean
     exam?: boolean | ExamDefaultArgs<ExtArgs>
@@ -21844,11 +22250,13 @@ export namespace Prisma {
     studentId?: boolean
     marksObtained?: boolean
     grade?: boolean
+    gradePoint?: boolean
+    percentage?: boolean
     remarks?: boolean
     createdAt?: boolean
   }
 
-  export type ExamResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "examId" | "studentId" | "marksObtained" | "grade" | "remarks" | "createdAt", ExtArgs["result"]["examResult"]>
+  export type ExamResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "examId" | "studentId" | "marksObtained" | "grade" | "gradePoint" | "percentage" | "remarks" | "createdAt", ExtArgs["result"]["examResult"]>
   export type ExamResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     exam?: boolean | ExamDefaultArgs<ExtArgs>
     student?: boolean | StudentDefaultArgs<ExtArgs>
@@ -21866,6 +22274,8 @@ export namespace Prisma {
       studentId: string
       marksObtained: number
       grade: string | null
+      gradePoint: number | null
+      percentage: number | null
       remarks: string | null
       createdAt: Date
     }, ExtArgs["result"]["examResult"]>
@@ -22244,6 +22654,8 @@ export namespace Prisma {
     readonly studentId: FieldRef<"ExamResult", 'String'>
     readonly marksObtained: FieldRef<"ExamResult", 'Float'>
     readonly grade: FieldRef<"ExamResult", 'String'>
+    readonly gradePoint: FieldRef<"ExamResult", 'Float'>
+    readonly percentage: FieldRef<"ExamResult", 'Float'>
     readonly remarks: FieldRef<"ExamResult", 'String'>
     readonly createdAt: FieldRef<"ExamResult", 'DateTime'>
   }
@@ -22604,6 +23016,2991 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ExamResultInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ExamSession
+   */
+
+  export type AggregateExamSession = {
+    _count: ExamSessionCountAggregateOutputType | null
+    _avg: ExamSessionAvgAggregateOutputType | null
+    _sum: ExamSessionSumAggregateOutputType | null
+    _min: ExamSessionMinAggregateOutputType | null
+    _max: ExamSessionMaxAggregateOutputType | null
+  }
+
+  export type ExamSessionAvgAggregateOutputType = {
+    semester: number | null
+  }
+
+  export type ExamSessionSumAggregateOutputType = {
+    semester: number | null
+  }
+
+  export type ExamSessionMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    batchId: string | null
+    semester: number | null
+    startDate: Date | null
+    endDate: Date | null
+    isPublished: boolean | null
+    publishedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ExamSessionMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    batchId: string | null
+    semester: number | null
+    startDate: Date | null
+    endDate: Date | null
+    isPublished: boolean | null
+    publishedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ExamSessionCountAggregateOutputType = {
+    id: number
+    name: number
+    batchId: number
+    semester: number
+    startDate: number
+    endDate: number
+    isPublished: number
+    publishedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ExamSessionAvgAggregateInputType = {
+    semester?: true
+  }
+
+  export type ExamSessionSumAggregateInputType = {
+    semester?: true
+  }
+
+  export type ExamSessionMinAggregateInputType = {
+    id?: true
+    name?: true
+    batchId?: true
+    semester?: true
+    startDate?: true
+    endDate?: true
+    isPublished?: true
+    publishedAt?: true
+    createdAt?: true
+  }
+
+  export type ExamSessionMaxAggregateInputType = {
+    id?: true
+    name?: true
+    batchId?: true
+    semester?: true
+    startDate?: true
+    endDate?: true
+    isPublished?: true
+    publishedAt?: true
+    createdAt?: true
+  }
+
+  export type ExamSessionCountAggregateInputType = {
+    id?: true
+    name?: true
+    batchId?: true
+    semester?: true
+    startDate?: true
+    endDate?: true
+    isPublished?: true
+    publishedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ExamSessionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ExamSession to aggregate.
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExamSessions to fetch.
+     */
+    orderBy?: ExamSessionOrderByWithRelationInput | ExamSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ExamSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExamSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExamSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ExamSessions
+    **/
+    _count?: true | ExamSessionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ExamSessionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ExamSessionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ExamSessionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ExamSessionMaxAggregateInputType
+  }
+
+  export type GetExamSessionAggregateType<T extends ExamSessionAggregateArgs> = {
+        [P in keyof T & keyof AggregateExamSession]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateExamSession[P]>
+      : GetScalarType<T[P], AggregateExamSession[P]>
+  }
+
+
+
+
+  export type ExamSessionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExamSessionWhereInput
+    orderBy?: ExamSessionOrderByWithAggregationInput | ExamSessionOrderByWithAggregationInput[]
+    by: ExamSessionScalarFieldEnum[] | ExamSessionScalarFieldEnum
+    having?: ExamSessionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ExamSessionCountAggregateInputType | true
+    _avg?: ExamSessionAvgAggregateInputType
+    _sum?: ExamSessionSumAggregateInputType
+    _min?: ExamSessionMinAggregateInputType
+    _max?: ExamSessionMaxAggregateInputType
+  }
+
+  export type ExamSessionGroupByOutputType = {
+    id: string
+    name: string
+    batchId: string
+    semester: number
+    startDate: Date
+    endDate: Date
+    isPublished: boolean
+    publishedAt: Date | null
+    createdAt: Date
+    _count: ExamSessionCountAggregateOutputType | null
+    _avg: ExamSessionAvgAggregateOutputType | null
+    _sum: ExamSessionSumAggregateOutputType | null
+    _min: ExamSessionMinAggregateOutputType | null
+    _max: ExamSessionMaxAggregateOutputType | null
+  }
+
+  type GetExamSessionGroupByPayload<T extends ExamSessionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ExamSessionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ExamSessionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ExamSessionGroupByOutputType[P]>
+            : GetScalarType<T[P], ExamSessionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ExamSessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    batchId?: boolean
+    semester?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    isPublished?: boolean
+    publishedAt?: boolean
+    createdAt?: boolean
+    batch?: boolean | BatchDefaultArgs<ExtArgs>
+    exams?: boolean | ExamSession$examsArgs<ExtArgs>
+    _count?: boolean | ExamSessionCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["examSession"]>
+
+
+
+  export type ExamSessionSelectScalar = {
+    id?: boolean
+    name?: boolean
+    batchId?: boolean
+    semester?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    isPublished?: boolean
+    publishedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type ExamSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "batchId" | "semester" | "startDate" | "endDate" | "isPublished" | "publishedAt" | "createdAt", ExtArgs["result"]["examSession"]>
+  export type ExamSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    batch?: boolean | BatchDefaultArgs<ExtArgs>
+    exams?: boolean | ExamSession$examsArgs<ExtArgs>
+    _count?: boolean | ExamSessionCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $ExamSessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ExamSession"
+    objects: {
+      batch: Prisma.$BatchPayload<ExtArgs>
+      exams: Prisma.$ExamPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      batchId: string
+      semester: number
+      startDate: Date
+      endDate: Date
+      isPublished: boolean
+      publishedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["examSession"]>
+    composites: {}
+  }
+
+  type ExamSessionGetPayload<S extends boolean | null | undefined | ExamSessionDefaultArgs> = $Result.GetResult<Prisma.$ExamSessionPayload, S>
+
+  type ExamSessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ExamSessionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ExamSessionCountAggregateInputType | true
+    }
+
+  export interface ExamSessionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ExamSession'], meta: { name: 'ExamSession' } }
+    /**
+     * Find zero or one ExamSession that matches the filter.
+     * @param {ExamSessionFindUniqueArgs} args - Arguments to find a ExamSession
+     * @example
+     * // Get one ExamSession
+     * const examSession = await prisma.examSession.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ExamSessionFindUniqueArgs>(args: SelectSubset<T, ExamSessionFindUniqueArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ExamSession that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ExamSessionFindUniqueOrThrowArgs} args - Arguments to find a ExamSession
+     * @example
+     * // Get one ExamSession
+     * const examSession = await prisma.examSession.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ExamSessionFindUniqueOrThrowArgs>(args: SelectSubset<T, ExamSessionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ExamSession that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionFindFirstArgs} args - Arguments to find a ExamSession
+     * @example
+     * // Get one ExamSession
+     * const examSession = await prisma.examSession.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ExamSessionFindFirstArgs>(args?: SelectSubset<T, ExamSessionFindFirstArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ExamSession that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionFindFirstOrThrowArgs} args - Arguments to find a ExamSession
+     * @example
+     * // Get one ExamSession
+     * const examSession = await prisma.examSession.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ExamSessionFindFirstOrThrowArgs>(args?: SelectSubset<T, ExamSessionFindFirstOrThrowArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ExamSessions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ExamSessions
+     * const examSessions = await prisma.examSession.findMany()
+     * 
+     * // Get first 10 ExamSessions
+     * const examSessions = await prisma.examSession.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const examSessionWithIdOnly = await prisma.examSession.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ExamSessionFindManyArgs>(args?: SelectSubset<T, ExamSessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ExamSession.
+     * @param {ExamSessionCreateArgs} args - Arguments to create a ExamSession.
+     * @example
+     * // Create one ExamSession
+     * const ExamSession = await prisma.examSession.create({
+     *   data: {
+     *     // ... data to create a ExamSession
+     *   }
+     * })
+     * 
+     */
+    create<T extends ExamSessionCreateArgs>(args: SelectSubset<T, ExamSessionCreateArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ExamSessions.
+     * @param {ExamSessionCreateManyArgs} args - Arguments to create many ExamSessions.
+     * @example
+     * // Create many ExamSessions
+     * const examSession = await prisma.examSession.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ExamSessionCreateManyArgs>(args?: SelectSubset<T, ExamSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ExamSession.
+     * @param {ExamSessionDeleteArgs} args - Arguments to delete one ExamSession.
+     * @example
+     * // Delete one ExamSession
+     * const ExamSession = await prisma.examSession.delete({
+     *   where: {
+     *     // ... filter to delete one ExamSession
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ExamSessionDeleteArgs>(args: SelectSubset<T, ExamSessionDeleteArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ExamSession.
+     * @param {ExamSessionUpdateArgs} args - Arguments to update one ExamSession.
+     * @example
+     * // Update one ExamSession
+     * const examSession = await prisma.examSession.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ExamSessionUpdateArgs>(args: SelectSubset<T, ExamSessionUpdateArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ExamSessions.
+     * @param {ExamSessionDeleteManyArgs} args - Arguments to filter ExamSessions to delete.
+     * @example
+     * // Delete a few ExamSessions
+     * const { count } = await prisma.examSession.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ExamSessionDeleteManyArgs>(args?: SelectSubset<T, ExamSessionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ExamSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ExamSessions
+     * const examSession = await prisma.examSession.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ExamSessionUpdateManyArgs>(args: SelectSubset<T, ExamSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ExamSession.
+     * @param {ExamSessionUpsertArgs} args - Arguments to update or create a ExamSession.
+     * @example
+     * // Update or create a ExamSession
+     * const examSession = await prisma.examSession.upsert({
+     *   create: {
+     *     // ... data to create a ExamSession
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ExamSession we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ExamSessionUpsertArgs>(args: SelectSubset<T, ExamSessionUpsertArgs<ExtArgs>>): Prisma__ExamSessionClient<$Result.GetResult<Prisma.$ExamSessionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ExamSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionCountArgs} args - Arguments to filter ExamSessions to count.
+     * @example
+     * // Count the number of ExamSessions
+     * const count = await prisma.examSession.count({
+     *   where: {
+     *     // ... the filter for the ExamSessions we want to count
+     *   }
+     * })
+    **/
+    count<T extends ExamSessionCountArgs>(
+      args?: Subset<T, ExamSessionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ExamSessionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ExamSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ExamSessionAggregateArgs>(args: Subset<T, ExamSessionAggregateArgs>): Prisma.PrismaPromise<GetExamSessionAggregateType<T>>
+
+    /**
+     * Group by ExamSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExamSessionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ExamSessionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ExamSessionGroupByArgs['orderBy'] }
+        : { orderBy?: ExamSessionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ExamSessionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetExamSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ExamSession model
+   */
+  readonly fields: ExamSessionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ExamSession.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ExamSessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    batch<T extends BatchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BatchDefaultArgs<ExtArgs>>): Prisma__BatchClient<$Result.GetResult<Prisma.$BatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    exams<T extends ExamSession$examsArgs<ExtArgs> = {}>(args?: Subset<T, ExamSession$examsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ExamSession model
+   */
+  interface ExamSessionFieldRefs {
+    readonly id: FieldRef<"ExamSession", 'String'>
+    readonly name: FieldRef<"ExamSession", 'String'>
+    readonly batchId: FieldRef<"ExamSession", 'String'>
+    readonly semester: FieldRef<"ExamSession", 'Int'>
+    readonly startDate: FieldRef<"ExamSession", 'DateTime'>
+    readonly endDate: FieldRef<"ExamSession", 'DateTime'>
+    readonly isPublished: FieldRef<"ExamSession", 'Boolean'>
+    readonly publishedAt: FieldRef<"ExamSession", 'DateTime'>
+    readonly createdAt: FieldRef<"ExamSession", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ExamSession findUnique
+   */
+  export type ExamSessionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which ExamSession to fetch.
+     */
+    where: ExamSessionWhereUniqueInput
+  }
+
+  /**
+   * ExamSession findUniqueOrThrow
+   */
+  export type ExamSessionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which ExamSession to fetch.
+     */
+    where: ExamSessionWhereUniqueInput
+  }
+
+  /**
+   * ExamSession findFirst
+   */
+  export type ExamSessionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which ExamSession to fetch.
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExamSessions to fetch.
+     */
+    orderBy?: ExamSessionOrderByWithRelationInput | ExamSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ExamSessions.
+     */
+    cursor?: ExamSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExamSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExamSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ExamSessions.
+     */
+    distinct?: ExamSessionScalarFieldEnum | ExamSessionScalarFieldEnum[]
+  }
+
+  /**
+   * ExamSession findFirstOrThrow
+   */
+  export type ExamSessionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which ExamSession to fetch.
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExamSessions to fetch.
+     */
+    orderBy?: ExamSessionOrderByWithRelationInput | ExamSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ExamSessions.
+     */
+    cursor?: ExamSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExamSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExamSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ExamSessions.
+     */
+    distinct?: ExamSessionScalarFieldEnum | ExamSessionScalarFieldEnum[]
+  }
+
+  /**
+   * ExamSession findMany
+   */
+  export type ExamSessionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which ExamSessions to fetch.
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExamSessions to fetch.
+     */
+    orderBy?: ExamSessionOrderByWithRelationInput | ExamSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ExamSessions.
+     */
+    cursor?: ExamSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExamSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExamSessions.
+     */
+    skip?: number
+    distinct?: ExamSessionScalarFieldEnum | ExamSessionScalarFieldEnum[]
+  }
+
+  /**
+   * ExamSession create
+   */
+  export type ExamSessionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ExamSession.
+     */
+    data: XOR<ExamSessionCreateInput, ExamSessionUncheckedCreateInput>
+  }
+
+  /**
+   * ExamSession createMany
+   */
+  export type ExamSessionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ExamSessions.
+     */
+    data: ExamSessionCreateManyInput | ExamSessionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ExamSession update
+   */
+  export type ExamSessionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ExamSession.
+     */
+    data: XOR<ExamSessionUpdateInput, ExamSessionUncheckedUpdateInput>
+    /**
+     * Choose, which ExamSession to update.
+     */
+    where: ExamSessionWhereUniqueInput
+  }
+
+  /**
+   * ExamSession updateMany
+   */
+  export type ExamSessionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ExamSessions.
+     */
+    data: XOR<ExamSessionUpdateManyMutationInput, ExamSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which ExamSessions to update
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * Limit how many ExamSessions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ExamSession upsert
+   */
+  export type ExamSessionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ExamSession to update in case it exists.
+     */
+    where: ExamSessionWhereUniqueInput
+    /**
+     * In case the ExamSession found by the `where` argument doesn't exist, create a new ExamSession with this data.
+     */
+    create: XOR<ExamSessionCreateInput, ExamSessionUncheckedCreateInput>
+    /**
+     * In case the ExamSession was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ExamSessionUpdateInput, ExamSessionUncheckedUpdateInput>
+  }
+
+  /**
+   * ExamSession delete
+   */
+  export type ExamSessionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+    /**
+     * Filter which ExamSession to delete.
+     */
+    where: ExamSessionWhereUniqueInput
+  }
+
+  /**
+   * ExamSession deleteMany
+   */
+  export type ExamSessionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ExamSessions to delete
+     */
+    where?: ExamSessionWhereInput
+    /**
+     * Limit how many ExamSessions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ExamSession.exams
+   */
+  export type ExamSession$examsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Exam
+     */
+    select?: ExamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Exam
+     */
+    omit?: ExamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamInclude<ExtArgs> | null
+    where?: ExamWhereInput
+    orderBy?: ExamOrderByWithRelationInput | ExamOrderByWithRelationInput[]
+    cursor?: ExamWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ExamScalarFieldEnum | ExamScalarFieldEnum[]
+  }
+
+  /**
+   * ExamSession without action
+   */
+  export type ExamSessionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExamSession
+     */
+    select?: ExamSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExamSession
+     */
+    omit?: ExamSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExamSessionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GradeScale
+   */
+
+  export type AggregateGradeScale = {
+    _count: GradeScaleCountAggregateOutputType | null
+    _min: GradeScaleMinAggregateOutputType | null
+    _max: GradeScaleMaxAggregateOutputType | null
+  }
+
+  export type GradeScaleMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    isDefault: boolean | null
+    isActive: boolean | null
+    createdAt: Date | null
+  }
+
+  export type GradeScaleMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    isDefault: boolean | null
+    isActive: boolean | null
+    createdAt: Date | null
+  }
+
+  export type GradeScaleCountAggregateOutputType = {
+    id: number
+    name: number
+    isDefault: number
+    isActive: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type GradeScaleMinAggregateInputType = {
+    id?: true
+    name?: true
+    isDefault?: true
+    isActive?: true
+    createdAt?: true
+  }
+
+  export type GradeScaleMaxAggregateInputType = {
+    id?: true
+    name?: true
+    isDefault?: true
+    isActive?: true
+    createdAt?: true
+  }
+
+  export type GradeScaleCountAggregateInputType = {
+    id?: true
+    name?: true
+    isDefault?: true
+    isActive?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type GradeScaleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GradeScale to aggregate.
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScales to fetch.
+     */
+    orderBy?: GradeScaleOrderByWithRelationInput | GradeScaleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GradeScaleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GradeScales
+    **/
+    _count?: true | GradeScaleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GradeScaleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GradeScaleMaxAggregateInputType
+  }
+
+  export type GetGradeScaleAggregateType<T extends GradeScaleAggregateArgs> = {
+        [P in keyof T & keyof AggregateGradeScale]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGradeScale[P]>
+      : GetScalarType<T[P], AggregateGradeScale[P]>
+  }
+
+
+
+
+  export type GradeScaleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GradeScaleWhereInput
+    orderBy?: GradeScaleOrderByWithAggregationInput | GradeScaleOrderByWithAggregationInput[]
+    by: GradeScaleScalarFieldEnum[] | GradeScaleScalarFieldEnum
+    having?: GradeScaleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GradeScaleCountAggregateInputType | true
+    _min?: GradeScaleMinAggregateInputType
+    _max?: GradeScaleMaxAggregateInputType
+  }
+
+  export type GradeScaleGroupByOutputType = {
+    id: string
+    name: string
+    isDefault: boolean
+    isActive: boolean
+    createdAt: Date
+    _count: GradeScaleCountAggregateOutputType | null
+    _min: GradeScaleMinAggregateOutputType | null
+    _max: GradeScaleMaxAggregateOutputType | null
+  }
+
+  type GetGradeScaleGroupByPayload<T extends GradeScaleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GradeScaleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GradeScaleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GradeScaleGroupByOutputType[P]>
+            : GetScalarType<T[P], GradeScaleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GradeScaleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    entries?: boolean | GradeScale$entriesArgs<ExtArgs>
+    _count?: boolean | GradeScaleCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gradeScale"]>
+
+
+
+  export type GradeScaleSelectScalar = {
+    id?: boolean
+    name?: boolean
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+  }
+
+  export type GradeScaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "isDefault" | "isActive" | "createdAt", ExtArgs["result"]["gradeScale"]>
+  export type GradeScaleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    entries?: boolean | GradeScale$entriesArgs<ExtArgs>
+    _count?: boolean | GradeScaleCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $GradeScalePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GradeScale"
+    objects: {
+      entries: Prisma.$GradeScaleEntryPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      isDefault: boolean
+      isActive: boolean
+      createdAt: Date
+    }, ExtArgs["result"]["gradeScale"]>
+    composites: {}
+  }
+
+  type GradeScaleGetPayload<S extends boolean | null | undefined | GradeScaleDefaultArgs> = $Result.GetResult<Prisma.$GradeScalePayload, S>
+
+  type GradeScaleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GradeScaleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GradeScaleCountAggregateInputType | true
+    }
+
+  export interface GradeScaleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GradeScale'], meta: { name: 'GradeScale' } }
+    /**
+     * Find zero or one GradeScale that matches the filter.
+     * @param {GradeScaleFindUniqueArgs} args - Arguments to find a GradeScale
+     * @example
+     * // Get one GradeScale
+     * const gradeScale = await prisma.gradeScale.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GradeScaleFindUniqueArgs>(args: SelectSubset<T, GradeScaleFindUniqueArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GradeScale that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GradeScaleFindUniqueOrThrowArgs} args - Arguments to find a GradeScale
+     * @example
+     * // Get one GradeScale
+     * const gradeScale = await prisma.gradeScale.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GradeScaleFindUniqueOrThrowArgs>(args: SelectSubset<T, GradeScaleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GradeScale that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleFindFirstArgs} args - Arguments to find a GradeScale
+     * @example
+     * // Get one GradeScale
+     * const gradeScale = await prisma.gradeScale.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GradeScaleFindFirstArgs>(args?: SelectSubset<T, GradeScaleFindFirstArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GradeScale that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleFindFirstOrThrowArgs} args - Arguments to find a GradeScale
+     * @example
+     * // Get one GradeScale
+     * const gradeScale = await prisma.gradeScale.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GradeScaleFindFirstOrThrowArgs>(args?: SelectSubset<T, GradeScaleFindFirstOrThrowArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GradeScales that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GradeScales
+     * const gradeScales = await prisma.gradeScale.findMany()
+     * 
+     * // Get first 10 GradeScales
+     * const gradeScales = await prisma.gradeScale.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gradeScaleWithIdOnly = await prisma.gradeScale.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GradeScaleFindManyArgs>(args?: SelectSubset<T, GradeScaleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GradeScale.
+     * @param {GradeScaleCreateArgs} args - Arguments to create a GradeScale.
+     * @example
+     * // Create one GradeScale
+     * const GradeScale = await prisma.gradeScale.create({
+     *   data: {
+     *     // ... data to create a GradeScale
+     *   }
+     * })
+     * 
+     */
+    create<T extends GradeScaleCreateArgs>(args: SelectSubset<T, GradeScaleCreateArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GradeScales.
+     * @param {GradeScaleCreateManyArgs} args - Arguments to create many GradeScales.
+     * @example
+     * // Create many GradeScales
+     * const gradeScale = await prisma.gradeScale.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GradeScaleCreateManyArgs>(args?: SelectSubset<T, GradeScaleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a GradeScale.
+     * @param {GradeScaleDeleteArgs} args - Arguments to delete one GradeScale.
+     * @example
+     * // Delete one GradeScale
+     * const GradeScale = await prisma.gradeScale.delete({
+     *   where: {
+     *     // ... filter to delete one GradeScale
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GradeScaleDeleteArgs>(args: SelectSubset<T, GradeScaleDeleteArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GradeScale.
+     * @param {GradeScaleUpdateArgs} args - Arguments to update one GradeScale.
+     * @example
+     * // Update one GradeScale
+     * const gradeScale = await prisma.gradeScale.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GradeScaleUpdateArgs>(args: SelectSubset<T, GradeScaleUpdateArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GradeScales.
+     * @param {GradeScaleDeleteManyArgs} args - Arguments to filter GradeScales to delete.
+     * @example
+     * // Delete a few GradeScales
+     * const { count } = await prisma.gradeScale.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GradeScaleDeleteManyArgs>(args?: SelectSubset<T, GradeScaleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GradeScales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GradeScales
+     * const gradeScale = await prisma.gradeScale.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GradeScaleUpdateManyArgs>(args: SelectSubset<T, GradeScaleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one GradeScale.
+     * @param {GradeScaleUpsertArgs} args - Arguments to update or create a GradeScale.
+     * @example
+     * // Update or create a GradeScale
+     * const gradeScale = await prisma.gradeScale.upsert({
+     *   create: {
+     *     // ... data to create a GradeScale
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GradeScale we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GradeScaleUpsertArgs>(args: SelectSubset<T, GradeScaleUpsertArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GradeScales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleCountArgs} args - Arguments to filter GradeScales to count.
+     * @example
+     * // Count the number of GradeScales
+     * const count = await prisma.gradeScale.count({
+     *   where: {
+     *     // ... the filter for the GradeScales we want to count
+     *   }
+     * })
+    **/
+    count<T extends GradeScaleCountArgs>(
+      args?: Subset<T, GradeScaleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GradeScaleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GradeScale.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GradeScaleAggregateArgs>(args: Subset<T, GradeScaleAggregateArgs>): Prisma.PrismaPromise<GetGradeScaleAggregateType<T>>
+
+    /**
+     * Group by GradeScale.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GradeScaleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GradeScaleGroupByArgs['orderBy'] }
+        : { orderBy?: GradeScaleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GradeScaleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGradeScaleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GradeScale model
+   */
+  readonly fields: GradeScaleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GradeScale.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GradeScaleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    entries<T extends GradeScale$entriesArgs<ExtArgs> = {}>(args?: Subset<T, GradeScale$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GradeScale model
+   */
+  interface GradeScaleFieldRefs {
+    readonly id: FieldRef<"GradeScale", 'String'>
+    readonly name: FieldRef<"GradeScale", 'String'>
+    readonly isDefault: FieldRef<"GradeScale", 'Boolean'>
+    readonly isActive: FieldRef<"GradeScale", 'Boolean'>
+    readonly createdAt: FieldRef<"GradeScale", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GradeScale findUnique
+   */
+  export type GradeScaleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScale to fetch.
+     */
+    where: GradeScaleWhereUniqueInput
+  }
+
+  /**
+   * GradeScale findUniqueOrThrow
+   */
+  export type GradeScaleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScale to fetch.
+     */
+    where: GradeScaleWhereUniqueInput
+  }
+
+  /**
+   * GradeScale findFirst
+   */
+  export type GradeScaleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScale to fetch.
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScales to fetch.
+     */
+    orderBy?: GradeScaleOrderByWithRelationInput | GradeScaleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GradeScales.
+     */
+    cursor?: GradeScaleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GradeScales.
+     */
+    distinct?: GradeScaleScalarFieldEnum | GradeScaleScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScale findFirstOrThrow
+   */
+  export type GradeScaleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScale to fetch.
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScales to fetch.
+     */
+    orderBy?: GradeScaleOrderByWithRelationInput | GradeScaleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GradeScales.
+     */
+    cursor?: GradeScaleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GradeScales.
+     */
+    distinct?: GradeScaleScalarFieldEnum | GradeScaleScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScale findMany
+   */
+  export type GradeScaleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScales to fetch.
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScales to fetch.
+     */
+    orderBy?: GradeScaleOrderByWithRelationInput | GradeScaleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GradeScales.
+     */
+    cursor?: GradeScaleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScales.
+     */
+    skip?: number
+    distinct?: GradeScaleScalarFieldEnum | GradeScaleScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScale create
+   */
+  export type GradeScaleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GradeScale.
+     */
+    data: XOR<GradeScaleCreateInput, GradeScaleUncheckedCreateInput>
+  }
+
+  /**
+   * GradeScale createMany
+   */
+  export type GradeScaleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GradeScales.
+     */
+    data: GradeScaleCreateManyInput | GradeScaleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GradeScale update
+   */
+  export type GradeScaleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GradeScale.
+     */
+    data: XOR<GradeScaleUpdateInput, GradeScaleUncheckedUpdateInput>
+    /**
+     * Choose, which GradeScale to update.
+     */
+    where: GradeScaleWhereUniqueInput
+  }
+
+  /**
+   * GradeScale updateMany
+   */
+  export type GradeScaleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GradeScales.
+     */
+    data: XOR<GradeScaleUpdateManyMutationInput, GradeScaleUncheckedUpdateManyInput>
+    /**
+     * Filter which GradeScales to update
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * Limit how many GradeScales to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GradeScale upsert
+   */
+  export type GradeScaleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GradeScale to update in case it exists.
+     */
+    where: GradeScaleWhereUniqueInput
+    /**
+     * In case the GradeScale found by the `where` argument doesn't exist, create a new GradeScale with this data.
+     */
+    create: XOR<GradeScaleCreateInput, GradeScaleUncheckedCreateInput>
+    /**
+     * In case the GradeScale was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GradeScaleUpdateInput, GradeScaleUncheckedUpdateInput>
+  }
+
+  /**
+   * GradeScale delete
+   */
+  export type GradeScaleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+    /**
+     * Filter which GradeScale to delete.
+     */
+    where: GradeScaleWhereUniqueInput
+  }
+
+  /**
+   * GradeScale deleteMany
+   */
+  export type GradeScaleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GradeScales to delete
+     */
+    where?: GradeScaleWhereInput
+    /**
+     * Limit how many GradeScales to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GradeScale.entries
+   */
+  export type GradeScale$entriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    where?: GradeScaleEntryWhereInput
+    orderBy?: GradeScaleEntryOrderByWithRelationInput | GradeScaleEntryOrderByWithRelationInput[]
+    cursor?: GradeScaleEntryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GradeScaleEntryScalarFieldEnum | GradeScaleEntryScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScale without action
+   */
+  export type GradeScaleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScale
+     */
+    select?: GradeScaleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScale
+     */
+    omit?: GradeScaleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GradeScaleEntry
+   */
+
+  export type AggregateGradeScaleEntry = {
+    _count: GradeScaleEntryCountAggregateOutputType | null
+    _avg: GradeScaleEntryAvgAggregateOutputType | null
+    _sum: GradeScaleEntrySumAggregateOutputType | null
+    _min: GradeScaleEntryMinAggregateOutputType | null
+    _max: GradeScaleEntryMaxAggregateOutputType | null
+  }
+
+  export type GradeScaleEntryAvgAggregateOutputType = {
+    minPercentage: number | null
+    maxPercentage: number | null
+    gradePoint: number | null
+  }
+
+  export type GradeScaleEntrySumAggregateOutputType = {
+    minPercentage: number | null
+    maxPercentage: number | null
+    gradePoint: number | null
+  }
+
+  export type GradeScaleEntryMinAggregateOutputType = {
+    id: string | null
+    gradeScaleId: string | null
+    grade: string | null
+    minPercentage: number | null
+    maxPercentage: number | null
+    gradePoint: number | null
+    description: string | null
+  }
+
+  export type GradeScaleEntryMaxAggregateOutputType = {
+    id: string | null
+    gradeScaleId: string | null
+    grade: string | null
+    minPercentage: number | null
+    maxPercentage: number | null
+    gradePoint: number | null
+    description: string | null
+  }
+
+  export type GradeScaleEntryCountAggregateOutputType = {
+    id: number
+    gradeScaleId: number
+    grade: number
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description: number
+    _all: number
+  }
+
+
+  export type GradeScaleEntryAvgAggregateInputType = {
+    minPercentage?: true
+    maxPercentage?: true
+    gradePoint?: true
+  }
+
+  export type GradeScaleEntrySumAggregateInputType = {
+    minPercentage?: true
+    maxPercentage?: true
+    gradePoint?: true
+  }
+
+  export type GradeScaleEntryMinAggregateInputType = {
+    id?: true
+    gradeScaleId?: true
+    grade?: true
+    minPercentage?: true
+    maxPercentage?: true
+    gradePoint?: true
+    description?: true
+  }
+
+  export type GradeScaleEntryMaxAggregateInputType = {
+    id?: true
+    gradeScaleId?: true
+    grade?: true
+    minPercentage?: true
+    maxPercentage?: true
+    gradePoint?: true
+    description?: true
+  }
+
+  export type GradeScaleEntryCountAggregateInputType = {
+    id?: true
+    gradeScaleId?: true
+    grade?: true
+    minPercentage?: true
+    maxPercentage?: true
+    gradePoint?: true
+    description?: true
+    _all?: true
+  }
+
+  export type GradeScaleEntryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GradeScaleEntry to aggregate.
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScaleEntries to fetch.
+     */
+    orderBy?: GradeScaleEntryOrderByWithRelationInput | GradeScaleEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GradeScaleEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScaleEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScaleEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GradeScaleEntries
+    **/
+    _count?: true | GradeScaleEntryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: GradeScaleEntryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: GradeScaleEntrySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GradeScaleEntryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GradeScaleEntryMaxAggregateInputType
+  }
+
+  export type GetGradeScaleEntryAggregateType<T extends GradeScaleEntryAggregateArgs> = {
+        [P in keyof T & keyof AggregateGradeScaleEntry]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGradeScaleEntry[P]>
+      : GetScalarType<T[P], AggregateGradeScaleEntry[P]>
+  }
+
+
+
+
+  export type GradeScaleEntryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GradeScaleEntryWhereInput
+    orderBy?: GradeScaleEntryOrderByWithAggregationInput | GradeScaleEntryOrderByWithAggregationInput[]
+    by: GradeScaleEntryScalarFieldEnum[] | GradeScaleEntryScalarFieldEnum
+    having?: GradeScaleEntryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GradeScaleEntryCountAggregateInputType | true
+    _avg?: GradeScaleEntryAvgAggregateInputType
+    _sum?: GradeScaleEntrySumAggregateInputType
+    _min?: GradeScaleEntryMinAggregateInputType
+    _max?: GradeScaleEntryMaxAggregateInputType
+  }
+
+  export type GradeScaleEntryGroupByOutputType = {
+    id: string
+    gradeScaleId: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description: string | null
+    _count: GradeScaleEntryCountAggregateOutputType | null
+    _avg: GradeScaleEntryAvgAggregateOutputType | null
+    _sum: GradeScaleEntrySumAggregateOutputType | null
+    _min: GradeScaleEntryMinAggregateOutputType | null
+    _max: GradeScaleEntryMaxAggregateOutputType | null
+  }
+
+  type GetGradeScaleEntryGroupByPayload<T extends GradeScaleEntryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GradeScaleEntryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GradeScaleEntryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GradeScaleEntryGroupByOutputType[P]>
+            : GetScalarType<T[P], GradeScaleEntryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GradeScaleEntrySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    gradeScaleId?: boolean
+    grade?: boolean
+    minPercentage?: boolean
+    maxPercentage?: boolean
+    gradePoint?: boolean
+    description?: boolean
+    gradeScale?: boolean | GradeScaleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gradeScaleEntry"]>
+
+
+
+  export type GradeScaleEntrySelectScalar = {
+    id?: boolean
+    gradeScaleId?: boolean
+    grade?: boolean
+    minPercentage?: boolean
+    maxPercentage?: boolean
+    gradePoint?: boolean
+    description?: boolean
+  }
+
+  export type GradeScaleEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "gradeScaleId" | "grade" | "minPercentage" | "maxPercentage" | "gradePoint" | "description", ExtArgs["result"]["gradeScaleEntry"]>
+  export type GradeScaleEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    gradeScale?: boolean | GradeScaleDefaultArgs<ExtArgs>
+  }
+
+  export type $GradeScaleEntryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GradeScaleEntry"
+    objects: {
+      gradeScale: Prisma.$GradeScalePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      gradeScaleId: string
+      grade: string
+      minPercentage: number
+      maxPercentage: number
+      gradePoint: number
+      description: string | null
+    }, ExtArgs["result"]["gradeScaleEntry"]>
+    composites: {}
+  }
+
+  type GradeScaleEntryGetPayload<S extends boolean | null | undefined | GradeScaleEntryDefaultArgs> = $Result.GetResult<Prisma.$GradeScaleEntryPayload, S>
+
+  type GradeScaleEntryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GradeScaleEntryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GradeScaleEntryCountAggregateInputType | true
+    }
+
+  export interface GradeScaleEntryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GradeScaleEntry'], meta: { name: 'GradeScaleEntry' } }
+    /**
+     * Find zero or one GradeScaleEntry that matches the filter.
+     * @param {GradeScaleEntryFindUniqueArgs} args - Arguments to find a GradeScaleEntry
+     * @example
+     * // Get one GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GradeScaleEntryFindUniqueArgs>(args: SelectSubset<T, GradeScaleEntryFindUniqueArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GradeScaleEntry that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GradeScaleEntryFindUniqueOrThrowArgs} args - Arguments to find a GradeScaleEntry
+     * @example
+     * // Get one GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GradeScaleEntryFindUniqueOrThrowArgs>(args: SelectSubset<T, GradeScaleEntryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GradeScaleEntry that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryFindFirstArgs} args - Arguments to find a GradeScaleEntry
+     * @example
+     * // Get one GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GradeScaleEntryFindFirstArgs>(args?: SelectSubset<T, GradeScaleEntryFindFirstArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GradeScaleEntry that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryFindFirstOrThrowArgs} args - Arguments to find a GradeScaleEntry
+     * @example
+     * // Get one GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GradeScaleEntryFindFirstOrThrowArgs>(args?: SelectSubset<T, GradeScaleEntryFindFirstOrThrowArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GradeScaleEntries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GradeScaleEntries
+     * const gradeScaleEntries = await prisma.gradeScaleEntry.findMany()
+     * 
+     * // Get first 10 GradeScaleEntries
+     * const gradeScaleEntries = await prisma.gradeScaleEntry.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gradeScaleEntryWithIdOnly = await prisma.gradeScaleEntry.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GradeScaleEntryFindManyArgs>(args?: SelectSubset<T, GradeScaleEntryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GradeScaleEntry.
+     * @param {GradeScaleEntryCreateArgs} args - Arguments to create a GradeScaleEntry.
+     * @example
+     * // Create one GradeScaleEntry
+     * const GradeScaleEntry = await prisma.gradeScaleEntry.create({
+     *   data: {
+     *     // ... data to create a GradeScaleEntry
+     *   }
+     * })
+     * 
+     */
+    create<T extends GradeScaleEntryCreateArgs>(args: SelectSubset<T, GradeScaleEntryCreateArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GradeScaleEntries.
+     * @param {GradeScaleEntryCreateManyArgs} args - Arguments to create many GradeScaleEntries.
+     * @example
+     * // Create many GradeScaleEntries
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GradeScaleEntryCreateManyArgs>(args?: SelectSubset<T, GradeScaleEntryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a GradeScaleEntry.
+     * @param {GradeScaleEntryDeleteArgs} args - Arguments to delete one GradeScaleEntry.
+     * @example
+     * // Delete one GradeScaleEntry
+     * const GradeScaleEntry = await prisma.gradeScaleEntry.delete({
+     *   where: {
+     *     // ... filter to delete one GradeScaleEntry
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GradeScaleEntryDeleteArgs>(args: SelectSubset<T, GradeScaleEntryDeleteArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GradeScaleEntry.
+     * @param {GradeScaleEntryUpdateArgs} args - Arguments to update one GradeScaleEntry.
+     * @example
+     * // Update one GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GradeScaleEntryUpdateArgs>(args: SelectSubset<T, GradeScaleEntryUpdateArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GradeScaleEntries.
+     * @param {GradeScaleEntryDeleteManyArgs} args - Arguments to filter GradeScaleEntries to delete.
+     * @example
+     * // Delete a few GradeScaleEntries
+     * const { count } = await prisma.gradeScaleEntry.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GradeScaleEntryDeleteManyArgs>(args?: SelectSubset<T, GradeScaleEntryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GradeScaleEntries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GradeScaleEntries
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GradeScaleEntryUpdateManyArgs>(args: SelectSubset<T, GradeScaleEntryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one GradeScaleEntry.
+     * @param {GradeScaleEntryUpsertArgs} args - Arguments to update or create a GradeScaleEntry.
+     * @example
+     * // Update or create a GradeScaleEntry
+     * const gradeScaleEntry = await prisma.gradeScaleEntry.upsert({
+     *   create: {
+     *     // ... data to create a GradeScaleEntry
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GradeScaleEntry we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GradeScaleEntryUpsertArgs>(args: SelectSubset<T, GradeScaleEntryUpsertArgs<ExtArgs>>): Prisma__GradeScaleEntryClient<$Result.GetResult<Prisma.$GradeScaleEntryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GradeScaleEntries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryCountArgs} args - Arguments to filter GradeScaleEntries to count.
+     * @example
+     * // Count the number of GradeScaleEntries
+     * const count = await prisma.gradeScaleEntry.count({
+     *   where: {
+     *     // ... the filter for the GradeScaleEntries we want to count
+     *   }
+     * })
+    **/
+    count<T extends GradeScaleEntryCountArgs>(
+      args?: Subset<T, GradeScaleEntryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GradeScaleEntryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GradeScaleEntry.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GradeScaleEntryAggregateArgs>(args: Subset<T, GradeScaleEntryAggregateArgs>): Prisma.PrismaPromise<GetGradeScaleEntryAggregateType<T>>
+
+    /**
+     * Group by GradeScaleEntry.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GradeScaleEntryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GradeScaleEntryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GradeScaleEntryGroupByArgs['orderBy'] }
+        : { orderBy?: GradeScaleEntryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GradeScaleEntryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGradeScaleEntryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GradeScaleEntry model
+   */
+  readonly fields: GradeScaleEntryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GradeScaleEntry.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GradeScaleEntryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    gradeScale<T extends GradeScaleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GradeScaleDefaultArgs<ExtArgs>>): Prisma__GradeScaleClient<$Result.GetResult<Prisma.$GradeScalePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GradeScaleEntry model
+   */
+  interface GradeScaleEntryFieldRefs {
+    readonly id: FieldRef<"GradeScaleEntry", 'String'>
+    readonly gradeScaleId: FieldRef<"GradeScaleEntry", 'String'>
+    readonly grade: FieldRef<"GradeScaleEntry", 'String'>
+    readonly minPercentage: FieldRef<"GradeScaleEntry", 'Float'>
+    readonly maxPercentage: FieldRef<"GradeScaleEntry", 'Float'>
+    readonly gradePoint: FieldRef<"GradeScaleEntry", 'Float'>
+    readonly description: FieldRef<"GradeScaleEntry", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GradeScaleEntry findUnique
+   */
+  export type GradeScaleEntryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScaleEntry to fetch.
+     */
+    where: GradeScaleEntryWhereUniqueInput
+  }
+
+  /**
+   * GradeScaleEntry findUniqueOrThrow
+   */
+  export type GradeScaleEntryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScaleEntry to fetch.
+     */
+    where: GradeScaleEntryWhereUniqueInput
+  }
+
+  /**
+   * GradeScaleEntry findFirst
+   */
+  export type GradeScaleEntryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScaleEntry to fetch.
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScaleEntries to fetch.
+     */
+    orderBy?: GradeScaleEntryOrderByWithRelationInput | GradeScaleEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GradeScaleEntries.
+     */
+    cursor?: GradeScaleEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScaleEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScaleEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GradeScaleEntries.
+     */
+    distinct?: GradeScaleEntryScalarFieldEnum | GradeScaleEntryScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScaleEntry findFirstOrThrow
+   */
+  export type GradeScaleEntryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScaleEntry to fetch.
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScaleEntries to fetch.
+     */
+    orderBy?: GradeScaleEntryOrderByWithRelationInput | GradeScaleEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GradeScaleEntries.
+     */
+    cursor?: GradeScaleEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScaleEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScaleEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GradeScaleEntries.
+     */
+    distinct?: GradeScaleEntryScalarFieldEnum | GradeScaleEntryScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScaleEntry findMany
+   */
+  export type GradeScaleEntryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which GradeScaleEntries to fetch.
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GradeScaleEntries to fetch.
+     */
+    orderBy?: GradeScaleEntryOrderByWithRelationInput | GradeScaleEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GradeScaleEntries.
+     */
+    cursor?: GradeScaleEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GradeScaleEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GradeScaleEntries.
+     */
+    skip?: number
+    distinct?: GradeScaleEntryScalarFieldEnum | GradeScaleEntryScalarFieldEnum[]
+  }
+
+  /**
+   * GradeScaleEntry create
+   */
+  export type GradeScaleEntryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GradeScaleEntry.
+     */
+    data: XOR<GradeScaleEntryCreateInput, GradeScaleEntryUncheckedCreateInput>
+  }
+
+  /**
+   * GradeScaleEntry createMany
+   */
+  export type GradeScaleEntryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GradeScaleEntries.
+     */
+    data: GradeScaleEntryCreateManyInput | GradeScaleEntryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GradeScaleEntry update
+   */
+  export type GradeScaleEntryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GradeScaleEntry.
+     */
+    data: XOR<GradeScaleEntryUpdateInput, GradeScaleEntryUncheckedUpdateInput>
+    /**
+     * Choose, which GradeScaleEntry to update.
+     */
+    where: GradeScaleEntryWhereUniqueInput
+  }
+
+  /**
+   * GradeScaleEntry updateMany
+   */
+  export type GradeScaleEntryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GradeScaleEntries.
+     */
+    data: XOR<GradeScaleEntryUpdateManyMutationInput, GradeScaleEntryUncheckedUpdateManyInput>
+    /**
+     * Filter which GradeScaleEntries to update
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * Limit how many GradeScaleEntries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GradeScaleEntry upsert
+   */
+  export type GradeScaleEntryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GradeScaleEntry to update in case it exists.
+     */
+    where: GradeScaleEntryWhereUniqueInput
+    /**
+     * In case the GradeScaleEntry found by the `where` argument doesn't exist, create a new GradeScaleEntry with this data.
+     */
+    create: XOR<GradeScaleEntryCreateInput, GradeScaleEntryUncheckedCreateInput>
+    /**
+     * In case the GradeScaleEntry was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GradeScaleEntryUpdateInput, GradeScaleEntryUncheckedUpdateInput>
+  }
+
+  /**
+   * GradeScaleEntry delete
+   */
+  export type GradeScaleEntryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
+    /**
+     * Filter which GradeScaleEntry to delete.
+     */
+    where: GradeScaleEntryWhereUniqueInput
+  }
+
+  /**
+   * GradeScaleEntry deleteMany
+   */
+  export type GradeScaleEntryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GradeScaleEntries to delete
+     */
+    where?: GradeScaleEntryWhereInput
+    /**
+     * Limit how many GradeScaleEntries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GradeScaleEntry without action
+   */
+  export type GradeScaleEntryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GradeScaleEntry
+     */
+    select?: GradeScaleEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GradeScaleEntry
+     */
+    omit?: GradeScaleEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GradeScaleEntryInclude<ExtArgs> | null
   }
 
 
@@ -41619,6 +45016,7 @@ export namespace Prisma {
     id: 'id',
     subjectId: 'subjectId',
     batchId: 'batchId',
+    sessionId: 'sessionId',
     examType: 'examType',
     date: 'date',
     maxMarks: 'maxMarks',
@@ -41636,11 +45034,52 @@ export namespace Prisma {
     studentId: 'studentId',
     marksObtained: 'marksObtained',
     grade: 'grade',
+    gradePoint: 'gradePoint',
+    percentage: 'percentage',
     remarks: 'remarks',
     createdAt: 'createdAt'
   };
 
   export type ExamResultScalarFieldEnum = (typeof ExamResultScalarFieldEnum)[keyof typeof ExamResultScalarFieldEnum]
+
+
+  export const ExamSessionScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    batchId: 'batchId',
+    semester: 'semester',
+    startDate: 'startDate',
+    endDate: 'endDate',
+    isPublished: 'isPublished',
+    publishedAt: 'publishedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type ExamSessionScalarFieldEnum = (typeof ExamSessionScalarFieldEnum)[keyof typeof ExamSessionScalarFieldEnum]
+
+
+  export const GradeScaleScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    isDefault: 'isDefault',
+    isActive: 'isActive',
+    createdAt: 'createdAt'
+  };
+
+  export type GradeScaleScalarFieldEnum = (typeof GradeScaleScalarFieldEnum)[keyof typeof GradeScaleScalarFieldEnum]
+
+
+  export const GradeScaleEntryScalarFieldEnum: {
+    id: 'id',
+    gradeScaleId: 'gradeScaleId',
+    grade: 'grade',
+    minPercentage: 'minPercentage',
+    maxPercentage: 'maxPercentage',
+    gradePoint: 'gradePoint',
+    description: 'description'
+  };
+
+  export type GradeScaleEntryScalarFieldEnum = (typeof GradeScaleEntryScalarFieldEnum)[keyof typeof GradeScaleEntryScalarFieldEnum]
 
 
   export const FeeHeadScalarFieldEnum: {
@@ -42114,7 +45553,8 @@ export namespace Prisma {
   export const ExamOrderByRelevanceFieldEnum: {
     id: 'id',
     subjectId: 'subjectId',
-    batchId: 'batchId'
+    batchId: 'batchId',
+    sessionId: 'sessionId'
   };
 
   export type ExamOrderByRelevanceFieldEnum = (typeof ExamOrderByRelevanceFieldEnum)[keyof typeof ExamOrderByRelevanceFieldEnum]
@@ -42129,6 +45569,33 @@ export namespace Prisma {
   };
 
   export type ExamResultOrderByRelevanceFieldEnum = (typeof ExamResultOrderByRelevanceFieldEnum)[keyof typeof ExamResultOrderByRelevanceFieldEnum]
+
+
+  export const ExamSessionOrderByRelevanceFieldEnum: {
+    id: 'id',
+    name: 'name',
+    batchId: 'batchId'
+  };
+
+  export type ExamSessionOrderByRelevanceFieldEnum = (typeof ExamSessionOrderByRelevanceFieldEnum)[keyof typeof ExamSessionOrderByRelevanceFieldEnum]
+
+
+  export const GradeScaleOrderByRelevanceFieldEnum: {
+    id: 'id',
+    name: 'name'
+  };
+
+  export type GradeScaleOrderByRelevanceFieldEnum = (typeof GradeScaleOrderByRelevanceFieldEnum)[keyof typeof GradeScaleOrderByRelevanceFieldEnum]
+
+
+  export const GradeScaleEntryOrderByRelevanceFieldEnum: {
+    id: 'id',
+    gradeScaleId: 'gradeScaleId',
+    grade: 'grade',
+    description: 'description'
+  };
+
+  export type GradeScaleEntryOrderByRelevanceFieldEnum = (typeof GradeScaleEntryOrderByRelevanceFieldEnum)[keyof typeof GradeScaleEntryOrderByRelevanceFieldEnum]
 
 
   export const FeeHeadOrderByRelevanceFieldEnum: {
@@ -43293,6 +46760,7 @@ export namespace Prisma {
     program?: XOR<ProgramScalarRelationFilter, ProgramWhereInput>
     students?: StudentListRelationFilter
     exams?: ExamListRelationFilter
+    examSessions?: ExamSessionListRelationFilter
     facultySubjects?: FacultySubjectListRelationFilter
     timetableEntries?: TimetableEntryListRelationFilter
   }
@@ -43308,6 +46776,7 @@ export namespace Prisma {
     program?: ProgramOrderByWithRelationInput
     students?: StudentOrderByRelationAggregateInput
     exams?: ExamOrderByRelationAggregateInput
+    examSessions?: ExamSessionOrderByRelationAggregateInput
     facultySubjects?: FacultySubjectOrderByRelationAggregateInput
     timetableEntries?: TimetableEntryOrderByRelationAggregateInput
     _relevance?: BatchOrderByRelevanceInput
@@ -43327,6 +46796,7 @@ export namespace Prisma {
     program?: XOR<ProgramScalarRelationFilter, ProgramWhereInput>
     students?: StudentListRelationFilter
     exams?: ExamListRelationFilter
+    examSessions?: ExamSessionListRelationFilter
     facultySubjects?: FacultySubjectListRelationFilter
     timetableEntries?: TimetableEntryListRelationFilter
   }, "id">
@@ -43791,6 +47261,7 @@ export namespace Prisma {
     id?: StringFilter<"Exam"> | string
     subjectId?: StringFilter<"Exam"> | string
     batchId?: StringFilter<"Exam"> | string
+    sessionId?: StringNullableFilter<"Exam"> | string | null
     examType?: EnumExamTypeFilter<"Exam"> | $Enums.ExamType
     date?: DateTimeFilter<"Exam"> | Date | string
     maxMarks?: FloatFilter<"Exam"> | number
@@ -43799,6 +47270,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Exam"> | Date | string
     subject?: XOR<SubjectScalarRelationFilter, SubjectWhereInput>
     batch?: XOR<BatchScalarRelationFilter, BatchWhereInput>
+    session?: XOR<ExamSessionNullableScalarRelationFilter, ExamSessionWhereInput> | null
     results?: ExamResultListRelationFilter
   }
 
@@ -43806,6 +47278,7 @@ export namespace Prisma {
     id?: SortOrder
     subjectId?: SortOrder
     batchId?: SortOrder
+    sessionId?: SortOrderInput | SortOrder
     examType?: SortOrder
     date?: SortOrder
     maxMarks?: SortOrder
@@ -43814,6 +47287,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     subject?: SubjectOrderByWithRelationInput
     batch?: BatchOrderByWithRelationInput
+    session?: ExamSessionOrderByWithRelationInput
     results?: ExamResultOrderByRelationAggregateInput
     _relevance?: ExamOrderByRelevanceInput
   }
@@ -43825,6 +47299,7 @@ export namespace Prisma {
     NOT?: ExamWhereInput | ExamWhereInput[]
     subjectId?: StringFilter<"Exam"> | string
     batchId?: StringFilter<"Exam"> | string
+    sessionId?: StringNullableFilter<"Exam"> | string | null
     examType?: EnumExamTypeFilter<"Exam"> | $Enums.ExamType
     date?: DateTimeFilter<"Exam"> | Date | string
     maxMarks?: FloatFilter<"Exam"> | number
@@ -43833,6 +47308,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Exam"> | Date | string
     subject?: XOR<SubjectScalarRelationFilter, SubjectWhereInput>
     batch?: XOR<BatchScalarRelationFilter, BatchWhereInput>
+    session?: XOR<ExamSessionNullableScalarRelationFilter, ExamSessionWhereInput> | null
     results?: ExamResultListRelationFilter
   }, "id">
 
@@ -43840,6 +47316,7 @@ export namespace Prisma {
     id?: SortOrder
     subjectId?: SortOrder
     batchId?: SortOrder
+    sessionId?: SortOrderInput | SortOrder
     examType?: SortOrder
     date?: SortOrder
     maxMarks?: SortOrder
@@ -43860,6 +47337,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Exam"> | string
     subjectId?: StringWithAggregatesFilter<"Exam"> | string
     batchId?: StringWithAggregatesFilter<"Exam"> | string
+    sessionId?: StringNullableWithAggregatesFilter<"Exam"> | string | null
     examType?: EnumExamTypeWithAggregatesFilter<"Exam"> | $Enums.ExamType
     date?: DateTimeWithAggregatesFilter<"Exam"> | Date | string
     maxMarks?: FloatWithAggregatesFilter<"Exam"> | number
@@ -43877,6 +47355,8 @@ export namespace Prisma {
     studentId?: StringFilter<"ExamResult"> | string
     marksObtained?: FloatFilter<"ExamResult"> | number
     grade?: StringNullableFilter<"ExamResult"> | string | null
+    gradePoint?: FloatNullableFilter<"ExamResult"> | number | null
+    percentage?: FloatNullableFilter<"ExamResult"> | number | null
     remarks?: StringNullableFilter<"ExamResult"> | string | null
     createdAt?: DateTimeFilter<"ExamResult"> | Date | string
     exam?: XOR<ExamScalarRelationFilter, ExamWhereInput>
@@ -43889,6 +47369,8 @@ export namespace Prisma {
     studentId?: SortOrder
     marksObtained?: SortOrder
     grade?: SortOrderInput | SortOrder
+    gradePoint?: SortOrderInput | SortOrder
+    percentage?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     exam?: ExamOrderByWithRelationInput
@@ -43906,6 +47388,8 @@ export namespace Prisma {
     studentId?: StringFilter<"ExamResult"> | string
     marksObtained?: FloatFilter<"ExamResult"> | number
     grade?: StringNullableFilter<"ExamResult"> | string | null
+    gradePoint?: FloatNullableFilter<"ExamResult"> | number | null
+    percentage?: FloatNullableFilter<"ExamResult"> | number | null
     remarks?: StringNullableFilter<"ExamResult"> | string | null
     createdAt?: DateTimeFilter<"ExamResult"> | Date | string
     exam?: XOR<ExamScalarRelationFilter, ExamWhereInput>
@@ -43918,6 +47402,8 @@ export namespace Prisma {
     studentId?: SortOrder
     marksObtained?: SortOrder
     grade?: SortOrderInput | SortOrder
+    gradePoint?: SortOrderInput | SortOrder
+    percentage?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: ExamResultCountOrderByAggregateInput
@@ -43936,8 +47422,215 @@ export namespace Prisma {
     studentId?: StringWithAggregatesFilter<"ExamResult"> | string
     marksObtained?: FloatWithAggregatesFilter<"ExamResult"> | number
     grade?: StringNullableWithAggregatesFilter<"ExamResult"> | string | null
+    gradePoint?: FloatNullableWithAggregatesFilter<"ExamResult"> | number | null
+    percentage?: FloatNullableWithAggregatesFilter<"ExamResult"> | number | null
     remarks?: StringNullableWithAggregatesFilter<"ExamResult"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ExamResult"> | Date | string
+  }
+
+  export type ExamSessionWhereInput = {
+    AND?: ExamSessionWhereInput | ExamSessionWhereInput[]
+    OR?: ExamSessionWhereInput[]
+    NOT?: ExamSessionWhereInput | ExamSessionWhereInput[]
+    id?: StringFilter<"ExamSession"> | string
+    name?: StringFilter<"ExamSession"> | string
+    batchId?: StringFilter<"ExamSession"> | string
+    semester?: IntFilter<"ExamSession"> | number
+    startDate?: DateTimeFilter<"ExamSession"> | Date | string
+    endDate?: DateTimeFilter<"ExamSession"> | Date | string
+    isPublished?: BoolFilter<"ExamSession"> | boolean
+    publishedAt?: DateTimeNullableFilter<"ExamSession"> | Date | string | null
+    createdAt?: DateTimeFilter<"ExamSession"> | Date | string
+    batch?: XOR<BatchScalarRelationFilter, BatchWhereInput>
+    exams?: ExamListRelationFilter
+  }
+
+  export type ExamSessionOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    batchId?: SortOrder
+    semester?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    isPublished?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    batch?: BatchOrderByWithRelationInput
+    exams?: ExamOrderByRelationAggregateInput
+    _relevance?: ExamSessionOrderByRelevanceInput
+  }
+
+  export type ExamSessionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ExamSessionWhereInput | ExamSessionWhereInput[]
+    OR?: ExamSessionWhereInput[]
+    NOT?: ExamSessionWhereInput | ExamSessionWhereInput[]
+    name?: StringFilter<"ExamSession"> | string
+    batchId?: StringFilter<"ExamSession"> | string
+    semester?: IntFilter<"ExamSession"> | number
+    startDate?: DateTimeFilter<"ExamSession"> | Date | string
+    endDate?: DateTimeFilter<"ExamSession"> | Date | string
+    isPublished?: BoolFilter<"ExamSession"> | boolean
+    publishedAt?: DateTimeNullableFilter<"ExamSession"> | Date | string | null
+    createdAt?: DateTimeFilter<"ExamSession"> | Date | string
+    batch?: XOR<BatchScalarRelationFilter, BatchWhereInput>
+    exams?: ExamListRelationFilter
+  }, "id">
+
+  export type ExamSessionOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    batchId?: SortOrder
+    semester?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    isPublished?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: ExamSessionCountOrderByAggregateInput
+    _avg?: ExamSessionAvgOrderByAggregateInput
+    _max?: ExamSessionMaxOrderByAggregateInput
+    _min?: ExamSessionMinOrderByAggregateInput
+    _sum?: ExamSessionSumOrderByAggregateInput
+  }
+
+  export type ExamSessionScalarWhereWithAggregatesInput = {
+    AND?: ExamSessionScalarWhereWithAggregatesInput | ExamSessionScalarWhereWithAggregatesInput[]
+    OR?: ExamSessionScalarWhereWithAggregatesInput[]
+    NOT?: ExamSessionScalarWhereWithAggregatesInput | ExamSessionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ExamSession"> | string
+    name?: StringWithAggregatesFilter<"ExamSession"> | string
+    batchId?: StringWithAggregatesFilter<"ExamSession"> | string
+    semester?: IntWithAggregatesFilter<"ExamSession"> | number
+    startDate?: DateTimeWithAggregatesFilter<"ExamSession"> | Date | string
+    endDate?: DateTimeWithAggregatesFilter<"ExamSession"> | Date | string
+    isPublished?: BoolWithAggregatesFilter<"ExamSession"> | boolean
+    publishedAt?: DateTimeNullableWithAggregatesFilter<"ExamSession"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ExamSession"> | Date | string
+  }
+
+  export type GradeScaleWhereInput = {
+    AND?: GradeScaleWhereInput | GradeScaleWhereInput[]
+    OR?: GradeScaleWhereInput[]
+    NOT?: GradeScaleWhereInput | GradeScaleWhereInput[]
+    id?: StringFilter<"GradeScale"> | string
+    name?: StringFilter<"GradeScale"> | string
+    isDefault?: BoolFilter<"GradeScale"> | boolean
+    isActive?: BoolFilter<"GradeScale"> | boolean
+    createdAt?: DateTimeFilter<"GradeScale"> | Date | string
+    entries?: GradeScaleEntryListRelationFilter
+  }
+
+  export type GradeScaleOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    isDefault?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    entries?: GradeScaleEntryOrderByRelationAggregateInput
+    _relevance?: GradeScaleOrderByRelevanceInput
+  }
+
+  export type GradeScaleWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    name?: string
+    AND?: GradeScaleWhereInput | GradeScaleWhereInput[]
+    OR?: GradeScaleWhereInput[]
+    NOT?: GradeScaleWhereInput | GradeScaleWhereInput[]
+    isDefault?: BoolFilter<"GradeScale"> | boolean
+    isActive?: BoolFilter<"GradeScale"> | boolean
+    createdAt?: DateTimeFilter<"GradeScale"> | Date | string
+    entries?: GradeScaleEntryListRelationFilter
+  }, "id" | "name">
+
+  export type GradeScaleOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    isDefault?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    _count?: GradeScaleCountOrderByAggregateInput
+    _max?: GradeScaleMaxOrderByAggregateInput
+    _min?: GradeScaleMinOrderByAggregateInput
+  }
+
+  export type GradeScaleScalarWhereWithAggregatesInput = {
+    AND?: GradeScaleScalarWhereWithAggregatesInput | GradeScaleScalarWhereWithAggregatesInput[]
+    OR?: GradeScaleScalarWhereWithAggregatesInput[]
+    NOT?: GradeScaleScalarWhereWithAggregatesInput | GradeScaleScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GradeScale"> | string
+    name?: StringWithAggregatesFilter<"GradeScale"> | string
+    isDefault?: BoolWithAggregatesFilter<"GradeScale"> | boolean
+    isActive?: BoolWithAggregatesFilter<"GradeScale"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"GradeScale"> | Date | string
+  }
+
+  export type GradeScaleEntryWhereInput = {
+    AND?: GradeScaleEntryWhereInput | GradeScaleEntryWhereInput[]
+    OR?: GradeScaleEntryWhereInput[]
+    NOT?: GradeScaleEntryWhereInput | GradeScaleEntryWhereInput[]
+    id?: StringFilter<"GradeScaleEntry"> | string
+    gradeScaleId?: StringFilter<"GradeScaleEntry"> | string
+    grade?: StringFilter<"GradeScaleEntry"> | string
+    minPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    maxPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    gradePoint?: FloatFilter<"GradeScaleEntry"> | number
+    description?: StringNullableFilter<"GradeScaleEntry"> | string | null
+    gradeScale?: XOR<GradeScaleScalarRelationFilter, GradeScaleWhereInput>
+  }
+
+  export type GradeScaleEntryOrderByWithRelationInput = {
+    id?: SortOrder
+    gradeScaleId?: SortOrder
+    grade?: SortOrder
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+    description?: SortOrderInput | SortOrder
+    gradeScale?: GradeScaleOrderByWithRelationInput
+    _relevance?: GradeScaleEntryOrderByRelevanceInput
+  }
+
+  export type GradeScaleEntryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: GradeScaleEntryWhereInput | GradeScaleEntryWhereInput[]
+    OR?: GradeScaleEntryWhereInput[]
+    NOT?: GradeScaleEntryWhereInput | GradeScaleEntryWhereInput[]
+    gradeScaleId?: StringFilter<"GradeScaleEntry"> | string
+    grade?: StringFilter<"GradeScaleEntry"> | string
+    minPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    maxPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    gradePoint?: FloatFilter<"GradeScaleEntry"> | number
+    description?: StringNullableFilter<"GradeScaleEntry"> | string | null
+    gradeScale?: XOR<GradeScaleScalarRelationFilter, GradeScaleWhereInput>
+  }, "id">
+
+  export type GradeScaleEntryOrderByWithAggregationInput = {
+    id?: SortOrder
+    gradeScaleId?: SortOrder
+    grade?: SortOrder
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+    description?: SortOrderInput | SortOrder
+    _count?: GradeScaleEntryCountOrderByAggregateInput
+    _avg?: GradeScaleEntryAvgOrderByAggregateInput
+    _max?: GradeScaleEntryMaxOrderByAggregateInput
+    _min?: GradeScaleEntryMinOrderByAggregateInput
+    _sum?: GradeScaleEntrySumOrderByAggregateInput
+  }
+
+  export type GradeScaleEntryScalarWhereWithAggregatesInput = {
+    AND?: GradeScaleEntryScalarWhereWithAggregatesInput | GradeScaleEntryScalarWhereWithAggregatesInput[]
+    OR?: GradeScaleEntryScalarWhereWithAggregatesInput[]
+    NOT?: GradeScaleEntryScalarWhereWithAggregatesInput | GradeScaleEntryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GradeScaleEntry"> | string
+    gradeScaleId?: StringWithAggregatesFilter<"GradeScaleEntry"> | string
+    grade?: StringWithAggregatesFilter<"GradeScaleEntry"> | string
+    minPercentage?: FloatWithAggregatesFilter<"GradeScaleEntry"> | number
+    maxPercentage?: FloatWithAggregatesFilter<"GradeScaleEntry"> | number
+    gradePoint?: FloatWithAggregatesFilter<"GradeScaleEntry"> | number
+    description?: StringNullableWithAggregatesFilter<"GradeScaleEntry"> | string | null
   }
 
   export type FeeHeadWhereInput = {
@@ -46199,6 +49892,7 @@ export namespace Prisma {
     program: ProgramCreateNestedOneWithoutBatchesInput
     students?: StudentCreateNestedManyWithoutBatchInput
     exams?: ExamCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
   }
@@ -46213,6 +49907,7 @@ export namespace Prisma {
     createdAt?: Date | string
     students?: StudentUncheckedCreateNestedManyWithoutBatchInput
     exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
   }
@@ -46227,6 +49922,7 @@ export namespace Prisma {
     program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
     students?: StudentUpdateManyWithoutBatchNestedInput
     exams?: ExamUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
   }
@@ -46241,6 +49937,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
     exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
   }
@@ -46729,6 +50426,7 @@ export namespace Prisma {
     createdAt?: Date | string
     subject: SubjectCreateNestedOneWithoutExamsInput
     batch: BatchCreateNestedOneWithoutExamsInput
+    session?: ExamSessionCreateNestedOneWithoutExamsInput
     results?: ExamResultCreateNestedManyWithoutExamInput
   }
 
@@ -46736,6 +50434,7 @@ export namespace Prisma {
     id?: string
     subjectId: string
     batchId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -46755,6 +50454,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     subject?: SubjectUpdateOneRequiredWithoutExamsNestedInput
     batch?: BatchUpdateOneRequiredWithoutExamsNestedInput
+    session?: ExamSessionUpdateOneWithoutExamsNestedInput
     results?: ExamResultUpdateManyWithoutExamNestedInput
   }
 
@@ -46762,6 +50462,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     subjectId?: StringFieldUpdateOperationsInput | string
     batchId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -46775,6 +50476,7 @@ export namespace Prisma {
     id?: string
     subjectId: string
     batchId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -46797,6 +50499,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     subjectId?: StringFieldUpdateOperationsInput | string
     batchId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -46809,6 +50512,8 @@ export namespace Prisma {
     id?: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
     exam: ExamCreateNestedOneWithoutResultsInput
@@ -46821,6 +50526,8 @@ export namespace Prisma {
     studentId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -46829,6 +50536,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     exam?: ExamUpdateOneRequiredWithoutResultsNestedInput
@@ -46841,6 +50550,8 @@ export namespace Prisma {
     studentId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46851,6 +50562,8 @@ export namespace Prisma {
     studentId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -46859,6 +50572,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46869,8 +50584,226 @@ export namespace Prisma {
     studentId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExamSessionCreateInput = {
+    id?: string
+    name: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    batch: BatchCreateNestedOneWithoutExamSessionsInput
+    exams?: ExamCreateNestedManyWithoutSessionInput
+  }
+
+  export type ExamSessionUncheckedCreateInput = {
+    id?: string
+    name: string
+    batchId: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    exams?: ExamUncheckedCreateNestedManyWithoutSessionInput
+  }
+
+  export type ExamSessionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    batch?: BatchUpdateOneRequiredWithoutExamSessionsNestedInput
+    exams?: ExamUpdateManyWithoutSessionNestedInput
+  }
+
+  export type ExamSessionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    exams?: ExamUncheckedUpdateManyWithoutSessionNestedInput
+  }
+
+  export type ExamSessionCreateManyInput = {
+    id?: string
+    name: string
+    batchId: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type ExamSessionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExamSessionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GradeScaleCreateInput = {
+    id?: string
+    name: string
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: Date | string
+    entries?: GradeScaleEntryCreateNestedManyWithoutGradeScaleInput
+  }
+
+  export type GradeScaleUncheckedCreateInput = {
+    id?: string
+    name: string
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: Date | string
+    entries?: GradeScaleEntryUncheckedCreateNestedManyWithoutGradeScaleInput
+  }
+
+  export type GradeScaleUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: GradeScaleEntryUpdateManyWithoutGradeScaleNestedInput
+  }
+
+  export type GradeScaleUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: GradeScaleEntryUncheckedUpdateManyWithoutGradeScaleNestedInput
+  }
+
+  export type GradeScaleCreateManyInput = {
+    id?: string
+    name: string
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: Date | string
+  }
+
+  export type GradeScaleUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GradeScaleUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GradeScaleEntryCreateInput = {
+    id?: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+    gradeScale: GradeScaleCreateNestedOneWithoutEntriesInput
+  }
+
+  export type GradeScaleEntryUncheckedCreateInput = {
+    id?: string
+    gradeScaleId: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+  }
+
+  export type GradeScaleEntryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    gradeScale?: GradeScaleUpdateOneRequiredWithoutEntriesNestedInput
+  }
+
+  export type GradeScaleEntryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gradeScaleId?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type GradeScaleEntryCreateManyInput = {
+    id?: string
+    gradeScaleId: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+  }
+
+  export type GradeScaleEntryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type GradeScaleEntryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gradeScaleId?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type FeeHeadCreateInput = {
@@ -49240,6 +53173,12 @@ export namespace Prisma {
     none?: ExamWhereInput
   }
 
+  export type ExamSessionListRelationFilter = {
+    every?: ExamSessionWhereInput
+    some?: ExamSessionWhereInput
+    none?: ExamSessionWhereInput
+  }
+
   export type FacultySubjectListRelationFilter = {
     every?: FacultySubjectWhereInput
     some?: FacultySubjectWhereInput
@@ -49257,6 +53196,10 @@ export namespace Prisma {
   }
 
   export type ExamOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ExamSessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -49660,6 +53603,11 @@ export namespace Prisma {
     not?: NestedEnumExamTypeFilter<$PrismaModel> | $Enums.ExamType
   }
 
+  export type ExamSessionNullableScalarRelationFilter = {
+    is?: ExamSessionWhereInput | null
+    isNot?: ExamSessionWhereInput | null
+  }
+
   export type ExamOrderByRelevanceInput = {
     fields: ExamOrderByRelevanceFieldEnum | ExamOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -49670,6 +53618,7 @@ export namespace Prisma {
     id?: SortOrder
     subjectId?: SortOrder
     batchId?: SortOrder
+    sessionId?: SortOrder
     examType?: SortOrder
     date?: SortOrder
     maxMarks?: SortOrder
@@ -49686,6 +53635,7 @@ export namespace Prisma {
     id?: SortOrder
     subjectId?: SortOrder
     batchId?: SortOrder
+    sessionId?: SortOrder
     examType?: SortOrder
     date?: SortOrder
     maxMarks?: SortOrder
@@ -49698,6 +53648,7 @@ export namespace Prisma {
     id?: SortOrder
     subjectId?: SortOrder
     batchId?: SortOrder
+    sessionId?: SortOrder
     examType?: SortOrder
     date?: SortOrder
     maxMarks?: SortOrder
@@ -49718,6 +53669,17 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumExamTypeFilter<$PrismaModel>
     _max?: NestedEnumExamTypeFilter<$PrismaModel>
+  }
+
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type ExamScalarRelationFilter = {
@@ -49742,12 +53704,16 @@ export namespace Prisma {
     studentId?: SortOrder
     marksObtained?: SortOrder
     grade?: SortOrder
+    gradePoint?: SortOrder
+    percentage?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
   }
 
   export type ExamResultAvgOrderByAggregateInput = {
     marksObtained?: SortOrder
+    gradePoint?: SortOrder
+    percentage?: SortOrder
   }
 
   export type ExamResultMaxOrderByAggregateInput = {
@@ -49756,6 +53722,8 @@ export namespace Prisma {
     studentId?: SortOrder
     marksObtained?: SortOrder
     grade?: SortOrder
+    gradePoint?: SortOrder
+    percentage?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
   }
@@ -49766,12 +53734,175 @@ export namespace Prisma {
     studentId?: SortOrder
     marksObtained?: SortOrder
     grade?: SortOrder
+    gradePoint?: SortOrder
+    percentage?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
   }
 
   export type ExamResultSumOrderByAggregateInput = {
     marksObtained?: SortOrder
+    gradePoint?: SortOrder
+    percentage?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type ExamSessionOrderByRelevanceInput = {
+    fields: ExamSessionOrderByRelevanceFieldEnum | ExamSessionOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type ExamSessionCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    batchId?: SortOrder
+    semester?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    isPublished?: SortOrder
+    publishedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ExamSessionAvgOrderByAggregateInput = {
+    semester?: SortOrder
+  }
+
+  export type ExamSessionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    batchId?: SortOrder
+    semester?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    isPublished?: SortOrder
+    publishedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ExamSessionMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    batchId?: SortOrder
+    semester?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    isPublished?: SortOrder
+    publishedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ExamSessionSumOrderByAggregateInput = {
+    semester?: SortOrder
+  }
+
+  export type GradeScaleEntryListRelationFilter = {
+    every?: GradeScaleEntryWhereInput
+    some?: GradeScaleEntryWhereInput
+    none?: GradeScaleEntryWhereInput
+  }
+
+  export type GradeScaleEntryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GradeScaleOrderByRelevanceInput = {
+    fields: GradeScaleOrderByRelevanceFieldEnum | GradeScaleOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type GradeScaleCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    isDefault?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GradeScaleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    isDefault?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GradeScaleMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    isDefault?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GradeScaleScalarRelationFilter = {
+    is?: GradeScaleWhereInput
+    isNot?: GradeScaleWhereInput
+  }
+
+  export type GradeScaleEntryOrderByRelevanceInput = {
+    fields: GradeScaleEntryOrderByRelevanceFieldEnum | GradeScaleEntryOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type GradeScaleEntryCountOrderByAggregateInput = {
+    id?: SortOrder
+    gradeScaleId?: SortOrder
+    grade?: SortOrder
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+    description?: SortOrder
+  }
+
+  export type GradeScaleEntryAvgOrderByAggregateInput = {
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+  }
+
+  export type GradeScaleEntryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    gradeScaleId?: SortOrder
+    grade?: SortOrder
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+    description?: SortOrder
+  }
+
+  export type GradeScaleEntryMinOrderByAggregateInput = {
+    id?: SortOrder
+    gradeScaleId?: SortOrder
+    grade?: SortOrder
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
+    description?: SortOrder
+  }
+
+  export type GradeScaleEntrySumOrderByAggregateInput = {
+    minPercentage?: SortOrder
+    maxPercentage?: SortOrder
+    gradePoint?: SortOrder
   }
 
   export type EnumFeeCategoryFilter<$PrismaModel = never> = {
@@ -51530,6 +55661,13 @@ export namespace Prisma {
     connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
   }
 
+  export type ExamSessionCreateNestedManyWithoutBatchInput = {
+    create?: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput> | ExamSessionCreateWithoutBatchInput[] | ExamSessionUncheckedCreateWithoutBatchInput[]
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutBatchInput | ExamSessionCreateOrConnectWithoutBatchInput[]
+    createMany?: ExamSessionCreateManyBatchInputEnvelope
+    connect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+  }
+
   export type FacultySubjectCreateNestedManyWithoutBatchInput = {
     create?: XOR<FacultySubjectCreateWithoutBatchInput, FacultySubjectUncheckedCreateWithoutBatchInput> | FacultySubjectCreateWithoutBatchInput[] | FacultySubjectUncheckedCreateWithoutBatchInput[]
     connectOrCreate?: FacultySubjectCreateOrConnectWithoutBatchInput | FacultySubjectCreateOrConnectWithoutBatchInput[]
@@ -51556,6 +55694,13 @@ export namespace Prisma {
     connectOrCreate?: ExamCreateOrConnectWithoutBatchInput | ExamCreateOrConnectWithoutBatchInput[]
     createMany?: ExamCreateManyBatchInputEnvelope
     connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+  }
+
+  export type ExamSessionUncheckedCreateNestedManyWithoutBatchInput = {
+    create?: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput> | ExamSessionCreateWithoutBatchInput[] | ExamSessionUncheckedCreateWithoutBatchInput[]
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutBatchInput | ExamSessionCreateOrConnectWithoutBatchInput[]
+    createMany?: ExamSessionCreateManyBatchInputEnvelope
+    connect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
   }
 
   export type FacultySubjectUncheckedCreateNestedManyWithoutBatchInput = {
@@ -51606,6 +55751,20 @@ export namespace Prisma {
     update?: ExamUpdateWithWhereUniqueWithoutBatchInput | ExamUpdateWithWhereUniqueWithoutBatchInput[]
     updateMany?: ExamUpdateManyWithWhereWithoutBatchInput | ExamUpdateManyWithWhereWithoutBatchInput[]
     deleteMany?: ExamScalarWhereInput | ExamScalarWhereInput[]
+  }
+
+  export type ExamSessionUpdateManyWithoutBatchNestedInput = {
+    create?: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput> | ExamSessionCreateWithoutBatchInput[] | ExamSessionUncheckedCreateWithoutBatchInput[]
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutBatchInput | ExamSessionCreateOrConnectWithoutBatchInput[]
+    upsert?: ExamSessionUpsertWithWhereUniqueWithoutBatchInput | ExamSessionUpsertWithWhereUniqueWithoutBatchInput[]
+    createMany?: ExamSessionCreateManyBatchInputEnvelope
+    set?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    disconnect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    delete?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    connect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    update?: ExamSessionUpdateWithWhereUniqueWithoutBatchInput | ExamSessionUpdateWithWhereUniqueWithoutBatchInput[]
+    updateMany?: ExamSessionUpdateManyWithWhereWithoutBatchInput | ExamSessionUpdateManyWithWhereWithoutBatchInput[]
+    deleteMany?: ExamSessionScalarWhereInput | ExamSessionScalarWhereInput[]
   }
 
   export type FacultySubjectUpdateManyWithoutBatchNestedInput = {
@@ -51662,6 +55821,20 @@ export namespace Prisma {
     update?: ExamUpdateWithWhereUniqueWithoutBatchInput | ExamUpdateWithWhereUniqueWithoutBatchInput[]
     updateMany?: ExamUpdateManyWithWhereWithoutBatchInput | ExamUpdateManyWithWhereWithoutBatchInput[]
     deleteMany?: ExamScalarWhereInput | ExamScalarWhereInput[]
+  }
+
+  export type ExamSessionUncheckedUpdateManyWithoutBatchNestedInput = {
+    create?: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput> | ExamSessionCreateWithoutBatchInput[] | ExamSessionUncheckedCreateWithoutBatchInput[]
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutBatchInput | ExamSessionCreateOrConnectWithoutBatchInput[]
+    upsert?: ExamSessionUpsertWithWhereUniqueWithoutBatchInput | ExamSessionUpsertWithWhereUniqueWithoutBatchInput[]
+    createMany?: ExamSessionCreateManyBatchInputEnvelope
+    set?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    disconnect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    delete?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    connect?: ExamSessionWhereUniqueInput | ExamSessionWhereUniqueInput[]
+    update?: ExamSessionUpdateWithWhereUniqueWithoutBatchInput | ExamSessionUpdateWithWhereUniqueWithoutBatchInput[]
+    updateMany?: ExamSessionUpdateManyWithWhereWithoutBatchInput | ExamSessionUpdateManyWithWhereWithoutBatchInput[]
+    deleteMany?: ExamSessionScalarWhereInput | ExamSessionScalarWhereInput[]
   }
 
   export type FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput = {
@@ -52360,6 +56533,12 @@ export namespace Prisma {
     connect?: BatchWhereUniqueInput
   }
 
+  export type ExamSessionCreateNestedOneWithoutExamsInput = {
+    create?: XOR<ExamSessionCreateWithoutExamsInput, ExamSessionUncheckedCreateWithoutExamsInput>
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutExamsInput
+    connect?: ExamSessionWhereUniqueInput
+  }
+
   export type ExamResultCreateNestedManyWithoutExamInput = {
     create?: XOR<ExamResultCreateWithoutExamInput, ExamResultUncheckedCreateWithoutExamInput> | ExamResultCreateWithoutExamInput[] | ExamResultUncheckedCreateWithoutExamInput[]
     connectOrCreate?: ExamResultCreateOrConnectWithoutExamInput | ExamResultCreateOrConnectWithoutExamInput[]
@@ -52392,6 +56571,16 @@ export namespace Prisma {
     upsert?: BatchUpsertWithoutExamsInput
     connect?: BatchWhereUniqueInput
     update?: XOR<XOR<BatchUpdateToOneWithWhereWithoutExamsInput, BatchUpdateWithoutExamsInput>, BatchUncheckedUpdateWithoutExamsInput>
+  }
+
+  export type ExamSessionUpdateOneWithoutExamsNestedInput = {
+    create?: XOR<ExamSessionCreateWithoutExamsInput, ExamSessionUncheckedCreateWithoutExamsInput>
+    connectOrCreate?: ExamSessionCreateOrConnectWithoutExamsInput
+    upsert?: ExamSessionUpsertWithoutExamsInput
+    disconnect?: ExamSessionWhereInput | boolean
+    delete?: ExamSessionWhereInput | boolean
+    connect?: ExamSessionWhereUniqueInput
+    update?: XOR<XOR<ExamSessionUpdateToOneWithWhereWithoutExamsInput, ExamSessionUpdateWithoutExamsInput>, ExamSessionUncheckedUpdateWithoutExamsInput>
   }
 
   export type ExamResultUpdateManyWithoutExamNestedInput = {
@@ -52434,6 +56623,14 @@ export namespace Prisma {
     connect?: StudentWhereUniqueInput
   }
 
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type ExamUpdateOneRequiredWithoutResultsNestedInput = {
     create?: XOR<ExamCreateWithoutResultsInput, ExamUncheckedCreateWithoutResultsInput>
     connectOrCreate?: ExamCreateOrConnectWithoutResultsInput
@@ -52448,6 +56645,118 @@ export namespace Prisma {
     upsert?: StudentUpsertWithoutExamResultsInput
     connect?: StudentWhereUniqueInput
     update?: XOR<XOR<StudentUpdateToOneWithWhereWithoutExamResultsInput, StudentUpdateWithoutExamResultsInput>, StudentUncheckedUpdateWithoutExamResultsInput>
+  }
+
+  export type BatchCreateNestedOneWithoutExamSessionsInput = {
+    create?: XOR<BatchCreateWithoutExamSessionsInput, BatchUncheckedCreateWithoutExamSessionsInput>
+    connectOrCreate?: BatchCreateOrConnectWithoutExamSessionsInput
+    connect?: BatchWhereUniqueInput
+  }
+
+  export type ExamCreateNestedManyWithoutSessionInput = {
+    create?: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput> | ExamCreateWithoutSessionInput[] | ExamUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: ExamCreateOrConnectWithoutSessionInput | ExamCreateOrConnectWithoutSessionInput[]
+    createMany?: ExamCreateManySessionInputEnvelope
+    connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+  }
+
+  export type ExamUncheckedCreateNestedManyWithoutSessionInput = {
+    create?: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput> | ExamCreateWithoutSessionInput[] | ExamUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: ExamCreateOrConnectWithoutSessionInput | ExamCreateOrConnectWithoutSessionInput[]
+    createMany?: ExamCreateManySessionInputEnvelope
+    connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+  }
+
+  export type BatchUpdateOneRequiredWithoutExamSessionsNestedInput = {
+    create?: XOR<BatchCreateWithoutExamSessionsInput, BatchUncheckedCreateWithoutExamSessionsInput>
+    connectOrCreate?: BatchCreateOrConnectWithoutExamSessionsInput
+    upsert?: BatchUpsertWithoutExamSessionsInput
+    connect?: BatchWhereUniqueInput
+    update?: XOR<XOR<BatchUpdateToOneWithWhereWithoutExamSessionsInput, BatchUpdateWithoutExamSessionsInput>, BatchUncheckedUpdateWithoutExamSessionsInput>
+  }
+
+  export type ExamUpdateManyWithoutSessionNestedInput = {
+    create?: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput> | ExamCreateWithoutSessionInput[] | ExamUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: ExamCreateOrConnectWithoutSessionInput | ExamCreateOrConnectWithoutSessionInput[]
+    upsert?: ExamUpsertWithWhereUniqueWithoutSessionInput | ExamUpsertWithWhereUniqueWithoutSessionInput[]
+    createMany?: ExamCreateManySessionInputEnvelope
+    set?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    disconnect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    delete?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    update?: ExamUpdateWithWhereUniqueWithoutSessionInput | ExamUpdateWithWhereUniqueWithoutSessionInput[]
+    updateMany?: ExamUpdateManyWithWhereWithoutSessionInput | ExamUpdateManyWithWhereWithoutSessionInput[]
+    deleteMany?: ExamScalarWhereInput | ExamScalarWhereInput[]
+  }
+
+  export type ExamUncheckedUpdateManyWithoutSessionNestedInput = {
+    create?: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput> | ExamCreateWithoutSessionInput[] | ExamUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: ExamCreateOrConnectWithoutSessionInput | ExamCreateOrConnectWithoutSessionInput[]
+    upsert?: ExamUpsertWithWhereUniqueWithoutSessionInput | ExamUpsertWithWhereUniqueWithoutSessionInput[]
+    createMany?: ExamCreateManySessionInputEnvelope
+    set?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    disconnect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    delete?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    connect?: ExamWhereUniqueInput | ExamWhereUniqueInput[]
+    update?: ExamUpdateWithWhereUniqueWithoutSessionInput | ExamUpdateWithWhereUniqueWithoutSessionInput[]
+    updateMany?: ExamUpdateManyWithWhereWithoutSessionInput | ExamUpdateManyWithWhereWithoutSessionInput[]
+    deleteMany?: ExamScalarWhereInput | ExamScalarWhereInput[]
+  }
+
+  export type GradeScaleEntryCreateNestedManyWithoutGradeScaleInput = {
+    create?: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput> | GradeScaleEntryCreateWithoutGradeScaleInput[] | GradeScaleEntryUncheckedCreateWithoutGradeScaleInput[]
+    connectOrCreate?: GradeScaleEntryCreateOrConnectWithoutGradeScaleInput | GradeScaleEntryCreateOrConnectWithoutGradeScaleInput[]
+    createMany?: GradeScaleEntryCreateManyGradeScaleInputEnvelope
+    connect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+  }
+
+  export type GradeScaleEntryUncheckedCreateNestedManyWithoutGradeScaleInput = {
+    create?: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput> | GradeScaleEntryCreateWithoutGradeScaleInput[] | GradeScaleEntryUncheckedCreateWithoutGradeScaleInput[]
+    connectOrCreate?: GradeScaleEntryCreateOrConnectWithoutGradeScaleInput | GradeScaleEntryCreateOrConnectWithoutGradeScaleInput[]
+    createMany?: GradeScaleEntryCreateManyGradeScaleInputEnvelope
+    connect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+  }
+
+  export type GradeScaleEntryUpdateManyWithoutGradeScaleNestedInput = {
+    create?: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput> | GradeScaleEntryCreateWithoutGradeScaleInput[] | GradeScaleEntryUncheckedCreateWithoutGradeScaleInput[]
+    connectOrCreate?: GradeScaleEntryCreateOrConnectWithoutGradeScaleInput | GradeScaleEntryCreateOrConnectWithoutGradeScaleInput[]
+    upsert?: GradeScaleEntryUpsertWithWhereUniqueWithoutGradeScaleInput | GradeScaleEntryUpsertWithWhereUniqueWithoutGradeScaleInput[]
+    createMany?: GradeScaleEntryCreateManyGradeScaleInputEnvelope
+    set?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    disconnect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    delete?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    connect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    update?: GradeScaleEntryUpdateWithWhereUniqueWithoutGradeScaleInput | GradeScaleEntryUpdateWithWhereUniqueWithoutGradeScaleInput[]
+    updateMany?: GradeScaleEntryUpdateManyWithWhereWithoutGradeScaleInput | GradeScaleEntryUpdateManyWithWhereWithoutGradeScaleInput[]
+    deleteMany?: GradeScaleEntryScalarWhereInput | GradeScaleEntryScalarWhereInput[]
+  }
+
+  export type GradeScaleEntryUncheckedUpdateManyWithoutGradeScaleNestedInput = {
+    create?: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput> | GradeScaleEntryCreateWithoutGradeScaleInput[] | GradeScaleEntryUncheckedCreateWithoutGradeScaleInput[]
+    connectOrCreate?: GradeScaleEntryCreateOrConnectWithoutGradeScaleInput | GradeScaleEntryCreateOrConnectWithoutGradeScaleInput[]
+    upsert?: GradeScaleEntryUpsertWithWhereUniqueWithoutGradeScaleInput | GradeScaleEntryUpsertWithWhereUniqueWithoutGradeScaleInput[]
+    createMany?: GradeScaleEntryCreateManyGradeScaleInputEnvelope
+    set?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    disconnect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    delete?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    connect?: GradeScaleEntryWhereUniqueInput | GradeScaleEntryWhereUniqueInput[]
+    update?: GradeScaleEntryUpdateWithWhereUniqueWithoutGradeScaleInput | GradeScaleEntryUpdateWithWhereUniqueWithoutGradeScaleInput[]
+    updateMany?: GradeScaleEntryUpdateManyWithWhereWithoutGradeScaleInput | GradeScaleEntryUpdateManyWithWhereWithoutGradeScaleInput[]
+    deleteMany?: GradeScaleEntryScalarWhereInput | GradeScaleEntryScalarWhereInput[]
+  }
+
+  export type GradeScaleCreateNestedOneWithoutEntriesInput = {
+    create?: XOR<GradeScaleCreateWithoutEntriesInput, GradeScaleUncheckedCreateWithoutEntriesInput>
+    connectOrCreate?: GradeScaleCreateOrConnectWithoutEntriesInput
+    connect?: GradeScaleWhereUniqueInput
+  }
+
+  export type GradeScaleUpdateOneRequiredWithoutEntriesNestedInput = {
+    create?: XOR<GradeScaleCreateWithoutEntriesInput, GradeScaleUncheckedCreateWithoutEntriesInput>
+    connectOrCreate?: GradeScaleCreateOrConnectWithoutEntriesInput
+    upsert?: GradeScaleUpsertWithoutEntriesInput
+    connect?: GradeScaleWhereUniqueInput
+    update?: XOR<XOR<GradeScaleUpdateToOneWithWhereWithoutEntriesInput, GradeScaleUpdateWithoutEntriesInput>, GradeScaleUncheckedUpdateWithoutEntriesInput>
   }
 
   export type FeeTemplateItemCreateNestedManyWithoutFeeHeadInput = {
@@ -53769,6 +58078,22 @@ export namespace Prisma {
     _max?: NestedEnumExamTypeFilter<$PrismaModel>
   }
 
+  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
   export type NestedEnumFeeCategoryFilter<$PrismaModel = never> = {
     equals?: $Enums.FeeCategory | EnumFeeCategoryFieldRefInput<$PrismaModel>
     in?: $Enums.FeeCategory[]
@@ -54523,6 +58848,7 @@ export namespace Prisma {
     createdAt?: Date | string
     students?: StudentCreateNestedManyWithoutBatchInput
     exams?: ExamCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
   }
@@ -54536,6 +58862,7 @@ export namespace Prisma {
     createdAt?: Date | string
     students?: StudentUncheckedCreateNestedManyWithoutBatchInput
     exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
   }
@@ -55525,12 +59852,14 @@ export namespace Prisma {
     publishedAt?: Date | string | null
     createdAt?: Date | string
     subject: SubjectCreateNestedOneWithoutExamsInput
+    session?: ExamSessionCreateNestedOneWithoutExamsInput
     results?: ExamResultCreateNestedManyWithoutExamInput
   }
 
   export type ExamUncheckedCreateWithoutBatchInput = {
     id?: string
     subjectId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -55547,6 +59876,40 @@ export namespace Prisma {
 
   export type ExamCreateManyBatchInputEnvelope = {
     data: ExamCreateManyBatchInput | ExamCreateManyBatchInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ExamSessionCreateWithoutBatchInput = {
+    id?: string
+    name: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    exams?: ExamCreateNestedManyWithoutSessionInput
+  }
+
+  export type ExamSessionUncheckedCreateWithoutBatchInput = {
+    id?: string
+    name: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    exams?: ExamUncheckedCreateNestedManyWithoutSessionInput
+  }
+
+  export type ExamSessionCreateOrConnectWithoutBatchInput = {
+    where: ExamSessionWhereUniqueInput
+    create: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput>
+  }
+
+  export type ExamSessionCreateManyBatchInputEnvelope = {
+    data: ExamSessionCreateManyBatchInput | ExamSessionCreateManyBatchInput[]
     skipDuplicates?: boolean
   }
 
@@ -55707,12 +60070,44 @@ export namespace Prisma {
     id?: StringFilter<"Exam"> | string
     subjectId?: StringFilter<"Exam"> | string
     batchId?: StringFilter<"Exam"> | string
+    sessionId?: StringNullableFilter<"Exam"> | string | null
     examType?: EnumExamTypeFilter<"Exam"> | $Enums.ExamType
     date?: DateTimeFilter<"Exam"> | Date | string
     maxMarks?: FloatFilter<"Exam"> | number
     isPublished?: BoolFilter<"Exam"> | boolean
     publishedAt?: DateTimeNullableFilter<"Exam"> | Date | string | null
     createdAt?: DateTimeFilter<"Exam"> | Date | string
+  }
+
+  export type ExamSessionUpsertWithWhereUniqueWithoutBatchInput = {
+    where: ExamSessionWhereUniqueInput
+    update: XOR<ExamSessionUpdateWithoutBatchInput, ExamSessionUncheckedUpdateWithoutBatchInput>
+    create: XOR<ExamSessionCreateWithoutBatchInput, ExamSessionUncheckedCreateWithoutBatchInput>
+  }
+
+  export type ExamSessionUpdateWithWhereUniqueWithoutBatchInput = {
+    where: ExamSessionWhereUniqueInput
+    data: XOR<ExamSessionUpdateWithoutBatchInput, ExamSessionUncheckedUpdateWithoutBatchInput>
+  }
+
+  export type ExamSessionUpdateManyWithWhereWithoutBatchInput = {
+    where: ExamSessionScalarWhereInput
+    data: XOR<ExamSessionUpdateManyMutationInput, ExamSessionUncheckedUpdateManyWithoutBatchInput>
+  }
+
+  export type ExamSessionScalarWhereInput = {
+    AND?: ExamSessionScalarWhereInput | ExamSessionScalarWhereInput[]
+    OR?: ExamSessionScalarWhereInput[]
+    NOT?: ExamSessionScalarWhereInput | ExamSessionScalarWhereInput[]
+    id?: StringFilter<"ExamSession"> | string
+    name?: StringFilter<"ExamSession"> | string
+    batchId?: StringFilter<"ExamSession"> | string
+    semester?: IntFilter<"ExamSession"> | number
+    startDate?: DateTimeFilter<"ExamSession"> | Date | string
+    endDate?: DateTimeFilter<"ExamSession"> | Date | string
+    isPublished?: BoolFilter<"ExamSession"> | boolean
+    publishedAt?: DateTimeNullableFilter<"ExamSession"> | Date | string | null
+    createdAt?: DateTimeFilter<"ExamSession"> | Date | string
   }
 
   export type FacultySubjectUpsertWithWhereUniqueWithoutBatchInput = {
@@ -55829,6 +60224,7 @@ export namespace Prisma {
     createdAt?: Date | string
     program: ProgramCreateNestedOneWithoutBatchesInput
     exams?: ExamCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
   }
@@ -55842,6 +60238,7 @@ export namespace Prisma {
     endDate: Date | string
     createdAt?: Date | string
     exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
   }
@@ -55928,6 +60325,8 @@ export namespace Prisma {
     id?: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
     exam: ExamCreateNestedOneWithoutResultsInput
@@ -55938,6 +60337,8 @@ export namespace Prisma {
     examId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -56171,6 +60572,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
     exams?: ExamUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
   }
@@ -56184,6 +60586,7 @@ export namespace Prisma {
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
   }
@@ -56293,6 +60696,8 @@ export namespace Prisma {
     studentId?: StringFilter<"ExamResult"> | string
     marksObtained?: FloatFilter<"ExamResult"> | number
     grade?: StringNullableFilter<"ExamResult"> | string | null
+    gradePoint?: FloatNullableFilter<"ExamResult"> | number | null
+    percentage?: FloatNullableFilter<"ExamResult"> | number | null
     remarks?: StringNullableFilter<"ExamResult"> | string | null
     createdAt?: DateTimeFilter<"ExamResult"> | Date | string
   }
@@ -56674,12 +61079,14 @@ export namespace Prisma {
     publishedAt?: Date | string | null
     createdAt?: Date | string
     batch: BatchCreateNestedOneWithoutExamsInput
+    session?: ExamSessionCreateNestedOneWithoutExamsInput
     results?: ExamResultCreateNestedManyWithoutExamInput
   }
 
   export type ExamUncheckedCreateWithoutSubjectInput = {
     id?: string
     batchId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -56954,6 +61361,7 @@ export namespace Prisma {
     program: ProgramCreateNestedOneWithoutBatchesInput
     students?: StudentCreateNestedManyWithoutBatchInput
     exams?: ExamCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
   }
 
@@ -56967,6 +61375,7 @@ export namespace Prisma {
     createdAt?: Date | string
     students?: StudentUncheckedCreateNestedManyWithoutBatchInput
     exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
   }
 
@@ -57086,6 +61495,7 @@ export namespace Prisma {
     program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
     students?: StudentUpdateManyWithoutBatchNestedInput
     exams?: ExamUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
   }
 
@@ -57099,6 +61509,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
     exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
   }
 
@@ -57294,6 +61705,7 @@ export namespace Prisma {
     createdAt?: Date | string
     program: ProgramCreateNestedOneWithoutBatchesInput
     students?: StudentCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
   }
@@ -57307,6 +61719,7 @@ export namespace Prisma {
     endDate: Date | string
     createdAt?: Date | string
     students?: StudentUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
     timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
   }
@@ -57316,10 +61729,41 @@ export namespace Prisma {
     create: XOR<BatchCreateWithoutExamsInput, BatchUncheckedCreateWithoutExamsInput>
   }
 
+  export type ExamSessionCreateWithoutExamsInput = {
+    id?: string
+    name: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    batch: BatchCreateNestedOneWithoutExamSessionsInput
+  }
+
+  export type ExamSessionUncheckedCreateWithoutExamsInput = {
+    id?: string
+    name: string
+    batchId: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type ExamSessionCreateOrConnectWithoutExamsInput = {
+    where: ExamSessionWhereUniqueInput
+    create: XOR<ExamSessionCreateWithoutExamsInput, ExamSessionUncheckedCreateWithoutExamsInput>
+  }
+
   export type ExamResultCreateWithoutExamInput = {
     id?: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
     student: StudentCreateNestedOneWithoutExamResultsInput
@@ -57330,6 +61774,8 @@ export namespace Prisma {
     studentId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -57401,6 +61847,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
     students?: StudentUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
   }
@@ -57414,8 +61861,44 @@ export namespace Prisma {
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
+  }
+
+  export type ExamSessionUpsertWithoutExamsInput = {
+    update: XOR<ExamSessionUpdateWithoutExamsInput, ExamSessionUncheckedUpdateWithoutExamsInput>
+    create: XOR<ExamSessionCreateWithoutExamsInput, ExamSessionUncheckedCreateWithoutExamsInput>
+    where?: ExamSessionWhereInput
+  }
+
+  export type ExamSessionUpdateToOneWithWhereWithoutExamsInput = {
+    where?: ExamSessionWhereInput
+    data: XOR<ExamSessionUpdateWithoutExamsInput, ExamSessionUncheckedUpdateWithoutExamsInput>
+  }
+
+  export type ExamSessionUpdateWithoutExamsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    batch?: BatchUpdateOneRequiredWithoutExamSessionsNestedInput
+  }
+
+  export type ExamSessionUncheckedUpdateWithoutExamsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ExamResultUpsertWithWhereUniqueWithoutExamInput = {
@@ -57444,12 +61927,14 @@ export namespace Prisma {
     createdAt?: Date | string
     subject: SubjectCreateNestedOneWithoutExamsInput
     batch: BatchCreateNestedOneWithoutExamsInput
+    session?: ExamSessionCreateNestedOneWithoutExamsInput
   }
 
   export type ExamUncheckedCreateWithoutResultsInput = {
     id?: string
     subjectId: string
     batchId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -57523,12 +62008,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     subject?: SubjectUpdateOneRequiredWithoutExamsNestedInput
     batch?: BatchUpdateOneRequiredWithoutExamsNestedInput
+    session?: ExamSessionUpdateOneWithoutExamsNestedInput
   }
 
   export type ExamUncheckedUpdateWithoutResultsInput = {
     id?: StringFieldUpdateOperationsInput | string
     subjectId?: StringFieldUpdateOperationsInput | string
     batchId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -57580,6 +62067,235 @@ export namespace Prisma {
     bookIssues?: BookIssueUncheckedUpdateManyWithoutStudentNestedInput
     feeAccounts?: StudentFeeAccountUncheckedUpdateManyWithoutStudentNestedInput
     concessions?: StudentConcessionUncheckedUpdateManyWithoutStudentNestedInput
+  }
+
+  export type BatchCreateWithoutExamSessionsInput = {
+    id?: string
+    name: string
+    currentSemester?: number
+    startDate: Date | string
+    endDate: Date | string
+    createdAt?: Date | string
+    program: ProgramCreateNestedOneWithoutBatchesInput
+    students?: StudentCreateNestedManyWithoutBatchInput
+    exams?: ExamCreateNestedManyWithoutBatchInput
+    facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
+    timetableEntries?: TimetableEntryCreateNestedManyWithoutBatchInput
+  }
+
+  export type BatchUncheckedCreateWithoutExamSessionsInput = {
+    id?: string
+    programId: string
+    name: string
+    currentSemester?: number
+    startDate: Date | string
+    endDate: Date | string
+    createdAt?: Date | string
+    students?: StudentUncheckedCreateNestedManyWithoutBatchInput
+    exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
+    timetableEntries?: TimetableEntryUncheckedCreateNestedManyWithoutBatchInput
+  }
+
+  export type BatchCreateOrConnectWithoutExamSessionsInput = {
+    where: BatchWhereUniqueInput
+    create: XOR<BatchCreateWithoutExamSessionsInput, BatchUncheckedCreateWithoutExamSessionsInput>
+  }
+
+  export type ExamCreateWithoutSessionInput = {
+    id?: string
+    examType: $Enums.ExamType
+    date: Date | string
+    maxMarks: number
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    subject: SubjectCreateNestedOneWithoutExamsInput
+    batch: BatchCreateNestedOneWithoutExamsInput
+    results?: ExamResultCreateNestedManyWithoutExamInput
+  }
+
+  export type ExamUncheckedCreateWithoutSessionInput = {
+    id?: string
+    subjectId: string
+    batchId: string
+    examType: $Enums.ExamType
+    date: Date | string
+    maxMarks: number
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    results?: ExamResultUncheckedCreateNestedManyWithoutExamInput
+  }
+
+  export type ExamCreateOrConnectWithoutSessionInput = {
+    where: ExamWhereUniqueInput
+    create: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput>
+  }
+
+  export type ExamCreateManySessionInputEnvelope = {
+    data: ExamCreateManySessionInput | ExamCreateManySessionInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BatchUpsertWithoutExamSessionsInput = {
+    update: XOR<BatchUpdateWithoutExamSessionsInput, BatchUncheckedUpdateWithoutExamSessionsInput>
+    create: XOR<BatchCreateWithoutExamSessionsInput, BatchUncheckedCreateWithoutExamSessionsInput>
+    where?: BatchWhereInput
+  }
+
+  export type BatchUpdateToOneWithWhereWithoutExamSessionsInput = {
+    where?: BatchWhereInput
+    data: XOR<BatchUpdateWithoutExamSessionsInput, BatchUncheckedUpdateWithoutExamSessionsInput>
+  }
+
+  export type BatchUpdateWithoutExamSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    currentSemester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
+    students?: StudentUpdateManyWithoutBatchNestedInput
+    exams?: ExamUpdateManyWithoutBatchNestedInput
+    facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
+    timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
+  }
+
+  export type BatchUncheckedUpdateWithoutExamSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    programId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    currentSemester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
+    exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
+    timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
+  }
+
+  export type ExamUpsertWithWhereUniqueWithoutSessionInput = {
+    where: ExamWhereUniqueInput
+    update: XOR<ExamUpdateWithoutSessionInput, ExamUncheckedUpdateWithoutSessionInput>
+    create: XOR<ExamCreateWithoutSessionInput, ExamUncheckedCreateWithoutSessionInput>
+  }
+
+  export type ExamUpdateWithWhereUniqueWithoutSessionInput = {
+    where: ExamWhereUniqueInput
+    data: XOR<ExamUpdateWithoutSessionInput, ExamUncheckedUpdateWithoutSessionInput>
+  }
+
+  export type ExamUpdateManyWithWhereWithoutSessionInput = {
+    where: ExamScalarWhereInput
+    data: XOR<ExamUpdateManyMutationInput, ExamUncheckedUpdateManyWithoutSessionInput>
+  }
+
+  export type GradeScaleEntryCreateWithoutGradeScaleInput = {
+    id?: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+  }
+
+  export type GradeScaleEntryUncheckedCreateWithoutGradeScaleInput = {
+    id?: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+  }
+
+  export type GradeScaleEntryCreateOrConnectWithoutGradeScaleInput = {
+    where: GradeScaleEntryWhereUniqueInput
+    create: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput>
+  }
+
+  export type GradeScaleEntryCreateManyGradeScaleInputEnvelope = {
+    data: GradeScaleEntryCreateManyGradeScaleInput | GradeScaleEntryCreateManyGradeScaleInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GradeScaleEntryUpsertWithWhereUniqueWithoutGradeScaleInput = {
+    where: GradeScaleEntryWhereUniqueInput
+    update: XOR<GradeScaleEntryUpdateWithoutGradeScaleInput, GradeScaleEntryUncheckedUpdateWithoutGradeScaleInput>
+    create: XOR<GradeScaleEntryCreateWithoutGradeScaleInput, GradeScaleEntryUncheckedCreateWithoutGradeScaleInput>
+  }
+
+  export type GradeScaleEntryUpdateWithWhereUniqueWithoutGradeScaleInput = {
+    where: GradeScaleEntryWhereUniqueInput
+    data: XOR<GradeScaleEntryUpdateWithoutGradeScaleInput, GradeScaleEntryUncheckedUpdateWithoutGradeScaleInput>
+  }
+
+  export type GradeScaleEntryUpdateManyWithWhereWithoutGradeScaleInput = {
+    where: GradeScaleEntryScalarWhereInput
+    data: XOR<GradeScaleEntryUpdateManyMutationInput, GradeScaleEntryUncheckedUpdateManyWithoutGradeScaleInput>
+  }
+
+  export type GradeScaleEntryScalarWhereInput = {
+    AND?: GradeScaleEntryScalarWhereInput | GradeScaleEntryScalarWhereInput[]
+    OR?: GradeScaleEntryScalarWhereInput[]
+    NOT?: GradeScaleEntryScalarWhereInput | GradeScaleEntryScalarWhereInput[]
+    id?: StringFilter<"GradeScaleEntry"> | string
+    gradeScaleId?: StringFilter<"GradeScaleEntry"> | string
+    grade?: StringFilter<"GradeScaleEntry"> | string
+    minPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    maxPercentage?: FloatFilter<"GradeScaleEntry"> | number
+    gradePoint?: FloatFilter<"GradeScaleEntry"> | number
+    description?: StringNullableFilter<"GradeScaleEntry"> | string | null
+  }
+
+  export type GradeScaleCreateWithoutEntriesInput = {
+    id?: string
+    name: string
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: Date | string
+  }
+
+  export type GradeScaleUncheckedCreateWithoutEntriesInput = {
+    id?: string
+    name: string
+    isDefault?: boolean
+    isActive?: boolean
+    createdAt?: Date | string
+  }
+
+  export type GradeScaleCreateOrConnectWithoutEntriesInput = {
+    where: GradeScaleWhereUniqueInput
+    create: XOR<GradeScaleCreateWithoutEntriesInput, GradeScaleUncheckedCreateWithoutEntriesInput>
+  }
+
+  export type GradeScaleUpsertWithoutEntriesInput = {
+    update: XOR<GradeScaleUpdateWithoutEntriesInput, GradeScaleUncheckedUpdateWithoutEntriesInput>
+    create: XOR<GradeScaleCreateWithoutEntriesInput, GradeScaleUncheckedCreateWithoutEntriesInput>
+    where?: GradeScaleWhereInput
+  }
+
+  export type GradeScaleUpdateToOneWithWhereWithoutEntriesInput = {
+    where?: GradeScaleWhereInput
+    data: XOR<GradeScaleUpdateWithoutEntriesInput, GradeScaleUncheckedUpdateWithoutEntriesInput>
+  }
+
+  export type GradeScaleUpdateWithoutEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GradeScaleUncheckedUpdateWithoutEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    isDefault?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FeeTemplateItemCreateWithoutFeeHeadInput = {
@@ -59832,6 +64548,7 @@ export namespace Prisma {
     program: ProgramCreateNestedOneWithoutBatchesInput
     students?: StudentCreateNestedManyWithoutBatchInput
     exams?: ExamCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectCreateNestedManyWithoutBatchInput
   }
 
@@ -59845,6 +64562,7 @@ export namespace Prisma {
     createdAt?: Date | string
     students?: StudentUncheckedCreateNestedManyWithoutBatchInput
     exams?: ExamUncheckedCreateNestedManyWithoutBatchInput
+    examSessions?: ExamSessionUncheckedCreateNestedManyWithoutBatchInput
     facultySubjects?: FacultySubjectUncheckedCreateNestedManyWithoutBatchInput
   }
 
@@ -59952,6 +64670,7 @@ export namespace Prisma {
     program?: ProgramUpdateOneRequiredWithoutBatchesNestedInput
     students?: StudentUpdateManyWithoutBatchNestedInput
     exams?: ExamUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
   }
 
@@ -59965,6 +64684,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
     exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
   }
 
@@ -60220,6 +64940,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUpdateManyWithoutBatchNestedInput
     exams?: ExamUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUpdateManyWithoutBatchNestedInput
   }
@@ -60233,6 +64954,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     students?: StudentUncheckedUpdateManyWithoutBatchNestedInput
     exams?: ExamUncheckedUpdateManyWithoutBatchNestedInput
+    examSessions?: ExamSessionUncheckedUpdateManyWithoutBatchNestedInput
     facultySubjects?: FacultySubjectUncheckedUpdateManyWithoutBatchNestedInput
     timetableEntries?: TimetableEntryUncheckedUpdateManyWithoutBatchNestedInput
   }
@@ -60578,9 +65300,21 @@ export namespace Prisma {
   export type ExamCreateManyBatchInput = {
     id?: string
     subjectId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type ExamSessionCreateManyBatchInput = {
+    id?: string
+    name: string
+    semester: number
+    startDate: Date | string
+    endDate: Date | string
     isPublished?: boolean
     publishedAt?: Date | string | null
     createdAt?: Date | string
@@ -60656,12 +65390,14 @@ export namespace Prisma {
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     subject?: SubjectUpdateOneRequiredWithoutExamsNestedInput
+    session?: ExamSessionUpdateOneWithoutExamsNestedInput
     results?: ExamResultUpdateManyWithoutExamNestedInput
   }
 
   export type ExamUncheckedUpdateWithoutBatchInput = {
     id?: StringFieldUpdateOperationsInput | string
     subjectId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -60674,9 +65410,45 @@ export namespace Prisma {
   export type ExamUncheckedUpdateManyWithoutBatchInput = {
     id?: StringFieldUpdateOperationsInput | string
     subjectId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExamSessionUpdateWithoutBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    exams?: ExamUpdateManyWithoutSessionNestedInput
+  }
+
+  export type ExamSessionUncheckedUpdateWithoutBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    exams?: ExamUncheckedUpdateManyWithoutSessionNestedInput
+  }
+
+  export type ExamSessionUncheckedUpdateManyWithoutBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    semester?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -60744,6 +65516,8 @@ export namespace Prisma {
     examId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -60827,6 +65601,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     exam?: ExamUpdateOneRequiredWithoutResultsNestedInput
@@ -60837,6 +65613,8 @@ export namespace Prisma {
     examId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -60846,6 +65624,8 @@ export namespace Prisma {
     examId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61078,6 +65858,7 @@ export namespace Prisma {
   export type ExamCreateManySubjectInput = {
     id?: string
     batchId: string
+    sessionId?: string | null
     examType: $Enums.ExamType
     date: Date | string
     maxMarks: number
@@ -61138,12 +65919,14 @@ export namespace Prisma {
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batch?: BatchUpdateOneRequiredWithoutExamsNestedInput
+    session?: ExamSessionUpdateOneWithoutExamsNestedInput
     results?: ExamResultUpdateManyWithoutExamNestedInput
   }
 
   export type ExamUncheckedUpdateWithoutSubjectInput = {
     id?: StringFieldUpdateOperationsInput | string
     batchId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -61156,6 +65939,7 @@ export namespace Prisma {
   export type ExamUncheckedUpdateManyWithoutSubjectInput = {
     id?: StringFieldUpdateOperationsInput | string
     batchId?: StringFieldUpdateOperationsInput | string
+    sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     maxMarks?: FloatFieldUpdateOperationsInput | number
@@ -61217,6 +66001,8 @@ export namespace Prisma {
     studentId: string
     marksObtained: number
     grade?: string | null
+    gradePoint?: number | null
+    percentage?: number | null
     remarks?: string | null
     createdAt?: Date | string
   }
@@ -61225,6 +66011,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     student?: StudentUpdateOneRequiredWithoutExamResultsNestedInput
@@ -61235,6 +66023,8 @@ export namespace Prisma {
     studentId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61244,8 +66034,96 @@ export namespace Prisma {
     studentId?: StringFieldUpdateOperationsInput | string
     marksObtained?: FloatFieldUpdateOperationsInput | number
     grade?: NullableStringFieldUpdateOperationsInput | string | null
+    gradePoint?: NullableFloatFieldUpdateOperationsInput | number | null
+    percentage?: NullableFloatFieldUpdateOperationsInput | number | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExamCreateManySessionInput = {
+    id?: string
+    subjectId: string
+    batchId: string
+    examType: $Enums.ExamType
+    date: Date | string
+    maxMarks: number
+    isPublished?: boolean
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type ExamUpdateWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxMarks?: FloatFieldUpdateOperationsInput | number
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    subject?: SubjectUpdateOneRequiredWithoutExamsNestedInput
+    batch?: BatchUpdateOneRequiredWithoutExamsNestedInput
+    results?: ExamResultUpdateManyWithoutExamNestedInput
+  }
+
+  export type ExamUncheckedUpdateWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subjectId?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxMarks?: FloatFieldUpdateOperationsInput | number
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    results?: ExamResultUncheckedUpdateManyWithoutExamNestedInput
+  }
+
+  export type ExamUncheckedUpdateManyWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subjectId?: StringFieldUpdateOperationsInput | string
+    batchId?: StringFieldUpdateOperationsInput | string
+    examType?: EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxMarks?: FloatFieldUpdateOperationsInput | number
+    isPublished?: BoolFieldUpdateOperationsInput | boolean
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GradeScaleEntryCreateManyGradeScaleInput = {
+    id?: string
+    grade: string
+    minPercentage: number
+    maxPercentage: number
+    gradePoint: number
+    description?: string | null
+  }
+
+  export type GradeScaleEntryUpdateWithoutGradeScaleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type GradeScaleEntryUncheckedUpdateWithoutGradeScaleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type GradeScaleEntryUncheckedUpdateManyWithoutGradeScaleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    grade?: StringFieldUpdateOperationsInput | string
+    minPercentage?: FloatFieldUpdateOperationsInput | number
+    maxPercentage?: FloatFieldUpdateOperationsInput | number
+    gradePoint?: FloatFieldUpdateOperationsInput | number
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type FeeTemplateItemCreateManyFeeHeadInput = {

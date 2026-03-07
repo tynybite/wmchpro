@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Download, FileText, CheckCircle } from "lucide-react";
+import { Download, FileText, CheckCircle, Award, GraduationCap } from "lucide-react";
 import { Badge } from "@wmchpro/ui";
 
 interface ExamResult {
   id: string;
   marksObtained: number;
   grade?: string;
+  gradePoint?: number;
+  percentage?: number;
   remarks?: string;
   createdAt: string;
   exam: {
@@ -25,7 +27,24 @@ interface ExamResult {
   };
 }
 
-export function ResultsView({ initialResults }: { initialResults: ExamResult[] }) {
+interface GpaData {
+  cgpa: number;
+  totalCredits: number;
+  semesters: { semester: number; sgpa: number; credits: number }[];
+}
+
+const GRADE_COLORS: Record<string, string> = {
+  O: "text-emerald-600 bg-emerald-50",
+  "A+": "text-teal-600 bg-teal-50",
+  A: "text-sky-600 bg-sky-50",
+  "B+": "text-blue-600 bg-blue-50",
+  B: "text-indigo-600 bg-indigo-50",
+  C: "text-amber-600 bg-amber-50",
+  D: "text-orange-600 bg-orange-50",
+  F: "text-red-600 bg-red-50",
+};
+
+export function ResultsView({ initialResults, gpaData }: { initialResults: ExamResult[]; gpaData?: GpaData | null }) {
   
   // Group results by semester
   const groupedResults = useMemo(() => {
@@ -53,12 +72,38 @@ export function ResultsView({ initialResults }: { initialResults: ExamResult[] }
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
+      {/* CGPA Card */}
+      {gpaData && (
+        <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-2xl p-6 shadow-lg print:bg-white print:text-black print:border print:border-black print:shadow-none">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-white/15 rounded-xl flex items-center justify-center print:bg-gray-100">
+                <GraduationCap className="w-7 h-7" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-white/70 print:text-gray-600 uppercase tracking-wider">Cumulative GPA</p>
+                <p className="text-4xl font-black tracking-tight">{gpaData.cgpa.toFixed(2)}</p>
+              </div>
+            </div>
+            <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full">
+              {gpaData.semesters.map((s) => (
+                <div key={s.semester} className="bg-white/10 rounded-lg px-4 py-3 text-center print:bg-gray-50 print:border print:border-gray-200">
+                  <p className="text-xs text-white/60 print:text-gray-500 font-medium">Sem {s.semester}</p>
+                  <p className="text-lg font-bold">{s.sgpa.toFixed(2)}</p>
+                  <p className="text-xs text-white/50 print:text-gray-400">{s.credits} cr</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {groupedResults.map(([semester, results]) => {
-        // Simple GPA calculation placeholder if needed, right now we just total marks
         const totalObtained = results.reduce((acc, r) => acc + r.marksObtained, 0);
         const totalMax = results.reduce((acc, r) => acc + r.exam.maxMarks, 0);
         const percentage = ((totalObtained / totalMax) * 100).toFixed(2);
+        const semesterGpa = gpaData?.semesters.find((s) => s.semester === semester);
 
         return (
           <div key={semester} className="space-y-4 print:space-y-2 print:break-inside-avoid">
@@ -68,9 +113,15 @@ export function ResultsView({ initialResults }: { initialResults: ExamResult[] }
                   <div className="flex items-center gap-3 mb-1">
                     <h2 className="text-xl font-semibold text-foreground">Semester {semester}</h2>
                     <Badge variant="success" className="print:hidden">Published</Badge>
+                    {semesterGpa && (
+                      <span className="text-sm font-semibold text-primary-600 bg-primary-50 px-2.5 py-0.5 rounded-md">
+                        SGPA: {semesterGpa.sgpa.toFixed(2)}
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm text-muted">
                     Total Marks: <span className="font-medium text-foreground">{totalObtained} / {totalMax}</span> ({percentage}%)
+                    {semesterGpa && <span className="text-xs text-muted ml-2">• {semesterGpa.credits} Credits</span>}
                   </p>
                </div>
                
@@ -87,42 +138,60 @@ export function ResultsView({ initialResults }: { initialResults: ExamResult[] }
                 <table className="w-full text-left border-collapse print:text-sm">
                   <thead>
                     <tr className="bg-surface-2/50 print:bg-gray-100 border-b border-border print:border-black">
-                      <th className="px-6 py-4 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Subject</th>
-                      <th className="px-6 py-4 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Type / Date</th>
-                      <th className="px-6 py-4 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider text-right">Marks Obtained</th>
-                      <th className="px-6 py-4 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Grade</th>
-                      <th className="px-6 py-4 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Remarks</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Subject</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Date</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider text-right">Marks</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider text-center">Grade</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider text-right">GP</th>
+                      <th className="px-5 py-3.5 print:py-2 text-xs font-semibold text-muted print:text-black uppercase tracking-wider">Remarks</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border print:divide-black/20">
                     {results.map((res) => (
                       <tr key={res.id} className="hover:bg-surface-2/50 print:hover:bg-transparent transition-colors">
-                        <td className="px-6 py-4 print:py-2 whitespace-nowrap">
+                        <td className="px-5 py-3.5 print:py-2 whitespace-nowrap">
                           <p className="text-sm font-medium text-foreground print:text-black">{res.exam.subject.name}</p>
-                          <p className="text-xs text-muted print:text-gray-700">{res.exam.subject.code} • {res.exam.subject.credits} Credits</p>
+                          <p className="text-xs text-muted print:text-gray-700">{res.exam.subject.code} • {res.exam.subject.credits} Cr</p>
                         </td>
-                        <td className="px-6 py-4 print:py-2 whitespace-nowrap">
+                        <td className="px-5 py-3.5 print:py-2 whitespace-nowrap">
                           <p className="text-sm text-foreground print:text-black">{new Date(res.exam.date).toLocaleDateString()}</p>
                         </td>
-                        <td className="px-6 py-4 print:py-2 whitespace-nowrap text-right">
+                        <td className="px-5 py-3.5 print:py-2 whitespace-nowrap text-right">
                           <span className="text-sm font-semibold text-foreground print:text-black">{res.marksObtained}</span>
                           <span className="text-xs text-muted print:text-gray-700"> / {res.exam.maxMarks}</span>
+                          {res.percentage != null && (
+                            <p className="text-xs text-muted">{res.percentage}%</p>
+                          )}
                         </td>
-                        <td className="px-6 py-4 print:py-2 whitespace-nowrap">
-                          <span className="text-sm font-medium text-foreground print:text-black">{res.grade || '-'}</span>
+                        <td className="px-5 py-3.5 print:py-2 whitespace-nowrap text-center">
+                          {res.grade ? (
+                            <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-xs font-bold ${GRADE_COLORS[res.grade] || "text-muted bg-surface-2"} print:text-black print:bg-transparent print:font-semibold`}>
+                              {res.grade}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted">—</span>
+                          )}
                         </td>
-                        <td className="px-6 py-4 print:py-2 text-sm text-muted print:text-gray-700 max-w-[200px] truncate">
-                          {res.remarks || '-'}
+                        <td className="px-5 py-3.5 print:py-2 whitespace-nowrap text-right">
+                          <span className="text-sm font-medium text-foreground print:text-black">
+                            {res.gradePoint != null ? res.gradePoint.toFixed(1) : "—"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 print:py-2 text-sm text-muted print:text-gray-700 max-w-[200px] truncate">
+                          {res.remarks || "—"}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                  {/* Footer for total */}
                   <tfoot className="bg-surface-2 bg-opacity-30 print:bg-transparent border-t border-border print:border-black">
                      <tr>
-                        <td colSpan={2} className="px-6 py-4 print:py-2 text-sm font-semibold text-foreground print:text-black text-right">Term Total</td>
-                        <td className="px-6 py-4 print:py-2 text-sm font-bold text-foreground print:text-black text-right">{totalObtained} / {totalMax}</td>
-                        <td colSpan={2}></td>
+                        <td colSpan={2} className="px-5 py-3.5 print:py-2 text-sm font-semibold text-foreground print:text-black text-right">Term Total</td>
+                        <td className="px-5 py-3.5 print:py-2 text-sm font-bold text-foreground print:text-black text-right">{totalObtained} / {totalMax}</td>
+                        <td></td>
+                        <td className="px-5 py-3.5 print:py-2 text-sm font-bold text-foreground text-right">
+                          {semesterGpa ? semesterGpa.sgpa.toFixed(2) : "—"}
+                        </td>
+                        <td></td>
                      </tr>
                   </tfoot>
                 </table>
@@ -137,8 +206,6 @@ export function ResultsView({ initialResults }: { initialResults: ExamResult[] }
         @media print {
            @page { margin: 20mm; size: A4 portrait; }
            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-           
-           /* Insert a print-only generic header */
            .print-header { display: block !important; text-align: center; margin-bottom: 2rem; border-bottom: 2px solid black; padding-bottom: 1rem; }
         }
       `}} />

@@ -17,6 +17,7 @@ export default async function StudentResultsPage() {
   });
   
   const initialResults = res.success && res.data ? res.data : [];
+  const gpaData = res.success && (res as any).gpa ? (res as any).gpa : null;
 
   return (
     <div className="flex-1 w-full space-y-4 max-w-5xl mx-auto">
@@ -25,7 +26,8 @@ export default async function StudentResultsPage() {
         <p className="text-muted text-sm mt-2">View your academic performance and download official report cards.</p>
       </div>
 
-      <ResultsView initialResults={initialResults} />
+      <ResultsView initialResults={initialResults} gpaData={gpaData} />
     </div>
   );
 }
+
