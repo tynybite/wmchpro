@@ -16,10 +16,10 @@ interface Concession {
 interface Props {
   initialConcessions: Concession[];
   students: { id: string; rollNumber: string; profile: { fullName: string } }[];
-  feeAccounts: { id: string; studentId: string; academicYear: number; semester: number | null; totalAmount: number; dueAmount: number; template: { name: string } }[];
+  feeAccounts: { id: string; studentId: string; academicYear: number; semester: number | null; totalAmount: number; dueAmount: number; template?: { name: string }; templateName?: string }[];
 }
 
-const fmt = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+const fmt = (n: number) => `₹${(n ?? 0).toLocaleString('en-IN')}`;
 
 function ConcessionFormModal({ initial, onClose, onSaved }: { initial?: Concession; onClose: () => void; onSaved: (c: Concession, isEdit: boolean) => void }) {
   const isEdit = !!initial;
@@ -148,8 +148,8 @@ function AssignConcessionModal({ concessions, students, feeAccounts, onClose }: 
               <select value={accountId} onChange={e => setAccountId(e.target.value)}
                 className="w-full px-3 py-2 bg-surface-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <option value="">Select semester account</option>
-                {studentAccounts.map(a => (
-                  <option key={a.id} value={a.id}>{a.template.name} • Due: {fmt(a.dueAmount)}</option>
+                {studentAccounts.map((a, i) => (
+                  <option key={a.id || `${a.studentId}-${i}`} value={a.id || i}>{a.template?.name || (a as any).templateName || 'Account'} • Due: {fmt(a.dueAmount)}</option>
                 ))}
               </select>
             </div>
