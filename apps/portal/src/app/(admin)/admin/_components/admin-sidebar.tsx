@@ -7,7 +7,8 @@ import {
   BookUser, Newspaper, Bell, Tag, CreditCard,
   Settings, LogOut, Menu, X, Target, ChevronLeft, ChevronRight,
   ChevronDown, Calendar, BookOpen, Award, Inbox,
-  Library, Wallet, ClipboardCheck, Trophy, IndianRupee, PercentSquare, BarChart3
+  Library, Wallet, ClipboardCheck, Trophy, IndianRupee, PercentSquare, BarChart3,
+  Layers, Scale
 } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@wmchpro/ui';
@@ -61,6 +62,8 @@ const navGroups: NavGroup[] = [
           { label: 'Subjects', href: '/admin/subjects', icon: <BookOpen className="h-4 w-4" /> },
           { label: 'Exams', href: '/admin/exams', icon: <Award className="h-4 w-4" /> },
           { label: 'Results', href: '/admin/results', icon: <Trophy className="h-4 w-4" /> },
+          { label: 'Exam Sessions', href: '/admin/exam-sessions', icon: <Layers className="h-4 w-4" /> },
+          { label: 'Grade Scales', href: '/admin/grade-scales', icon: <Scale className="h-4 w-4" /> },
         ]
       },
       { label: 'Faculty', href: '/admin/faculty', icon: <BookUser className="h-5 w-5" />, permission: 'faculty:read' },

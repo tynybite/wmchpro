@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { db } from '../../lib/db';
 import { requireAuth, getUser } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
+import { calculateCGPA } from '../../services/gpa';
 
 const studentExams = new Hono();
 
@@ -39,8 +40,19 @@ studentExams.get('/results', async (c) => {
     ]
   });
 
-  // Optional: We can group by semester purely on frontend, or return as flat array
-  return c.json({ success: true, data: results });
+  // Compute CGPA
+  const cgpaResult = await calculateCGPA(student.id);
+
+  return c.json({
+    success: true,
+    data: results,
+    gpa: cgpaResult ? {
+      cgpa: cgpaResult.cgpa,
+      totalCredits: cgpaResult.totalCredits,
+      semesters: cgpaResult.semesterResults,
+    } : null,
+  });
 });
 
 export default studentExams;
+

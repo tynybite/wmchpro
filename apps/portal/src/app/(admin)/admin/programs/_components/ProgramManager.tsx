@@ -208,9 +208,6 @@ export function ProgramManager({ initialPrograms }: { initialPrograms: Program[]
           <p className="text-sm text-muted font-medium bg-surface-2 px-3 py-1.5 rounded-md">
             {filtered.length} Program{filtered.length !== 1 ? 's' : ''}
           </p>
-          <button onClick={openCreate} className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 shadow-sm transition-all focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 shrink-0">
-            <Plus className="w-4 h-4" /> Add Program
-          </button>
         </div>
       </div>
 
@@ -224,13 +221,8 @@ export function ProgramManager({ initialPrograms }: { initialPrograms: Program[]
           <p className="text-sm text-muted max-w-sm mx-auto">
             {searchQuery || filterDegree 
               ? "We couldn't find any programs matching your current filters. Try adjusting your search query."
-              : "You haven't added any programs yet. Create your first academic program to get started."}
+              : "No programs have been added yet."}
           </p>
-          {!searchQuery && !filterDegree && (
-            <button onClick={openCreate} className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-surface-2 text-foreground font-medium rounded-lg hover:bg-surface-3 transition-colors border border-border">
-              <Plus className="w-4 h-4" /> Create Program
-            </button>
-          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
