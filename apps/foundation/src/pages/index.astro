@@ -17,6 +17,8 @@ const initiatives = [
     cardClass: "card-education",
     iconClass: "icon-education",
     icon: "graduation",
+    image:
+      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=800&auto=format&fit=crop",
   },
   {
     title: "Wadeh Hospital",
@@ -27,6 +29,8 @@ const initiatives = [
     cardClass: "card-healthcare",
     iconClass: "icon-healthcare",
     icon: "hospital",
+    image:
+      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=800&auto=format&fit=crop",
   },
   {
     title: "Careers",
@@ -37,6 +41,8 @@ const initiatives = [
     cardClass: "card-careers",
     iconClass: "icon-careers",
     icon: "briefcase",
+    image:
+      "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=800&auto=format&fit=crop",
   },
   {
     title: "Medicine",
@@ -47,6 +53,8 @@ const initiatives = [
     cardClass: "card-pharmacy",
     iconClass: "icon-pharmacy",
     icon: "pill",
+    image:
+      "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?q=80&w=800&auto=format&fit=crop",
   },
 ];
 
@@ -251,20 +259,35 @@ const impactAreas = [
         >
           {
             initiatives.map((item) => (
-              <RevealItem client:visible>
+              <RevealItem client:visible className="h-full">
                 <a
                   href={item.href}
                   target="_blank"
                   rel="noopener"
                   class:list={[
-                    "group flex flex-col h-full p-8 lg:p-10 rounded-[2rem] border border-white bg-white/60 backdrop-blur-xl shadow-xl shadow-primary-900/5 card-hover no-underline cursor-pointer",
+                    "group flex flex-col h-full rounded-[2rem] border border-white bg-white/60 backdrop-blur-xl shadow-xl shadow-primary-900/5 card-hover no-underline cursor-pointer overflow-hidden",
                     item.cardClass,
                   ]}
                 >
-                  <div class="flex items-start justify-between mb-8">
+                  <div class="relative h-48 sm:h-56 overflow-hidden shrink-0">
+                    <div class="absolute inset-0 bg-primary-900/20 group-hover:bg-transparent transition-colors duration-500 z-10" />
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div class="absolute top-4 right-4 z-20">
+                      <span class="text-[10px] font-sans font-bold tracking-widest uppercase text-accent-700 bg-white/95 backdrop-blur-sm shadow-sm px-3 py-1.5 rounded-full border border-white">
+                        {item.tag}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="p-6 sm:p-8 lg:p-10 flex flex-col flex-grow relative">
                     <div
                       class:list={[
-                        "w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner",
+                        "w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner mb-6 -mt-12 sm:-mt-14 relative z-20 bg-white border border-white/50",
                         item.iconClass,
                       ]}
                     >
@@ -305,31 +328,28 @@ const impactAreas = [
                         )}
                       </svg>
                     </div>
-                    <span class="text-xs font-sans font-bold tracking-widest uppercase text-accent-600 bg-white shadow-sm px-4 py-2 rounded-full border border-accent-100">
-                      {item.tag}
-                    </span>
-                  </div>
-                  <h3 class="text-2xl font-display font-bold text-primary-800 mb-4 group-hover:text-primary-600 transition-colors duration-300">
-                    {item.title}
-                  </h3>
-                  <p class="text-base text-muted leading-relaxed mb-8 flex-grow">
-                    {item.description}
-                  </p>
-                  <div class="flex items-center gap-2 text-sm font-sans font-bold text-primary-500 group-hover:text-accent-500 transition-colors duration-300">
-                    <span>Explore Initiative</span>
-                    <svg
-                      class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2.5"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-                      />
-                    </svg>
+                    <h3 class="text-2xl font-display font-bold text-primary-800 mb-4 group-hover:text-primary-600 transition-colors duration-300">
+                      {item.title}
+                    </h3>
+                    <p class="text-base text-muted leading-relaxed mb-8 flex-grow">
+                      {item.description}
+                    </p>
+                    <div class="flex items-center gap-2 text-sm font-sans font-bold text-primary-500 group-hover:text-accent-500 transition-colors duration-300">
+                      <span>Explore Initiative</span>
+                      <svg
+                        class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-2"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                        />
+                      </svg>
+                    </div>
                   </div>
                 </a>
               </RevealItem>
