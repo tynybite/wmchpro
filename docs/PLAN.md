@@ -1,49 +1,66 @@
-# AI Portal Integration & Security Audit Plan
+# Multi-Site Docker Deployment Plan
 
-## 1. Vulnerability Scanner Results
+## Context
 
-We ran the `security_scan.py` over your `wmchpro` codebase.
+The Wadeh holistic digital ecosystem consists of 5 standalone Astro apps within the `wmchpro` monorepo. They are all using Server-Side Rendering (SSR) via the `@astrojs/node` adapter. Currently, only the `wmch` app has a rudimentary `Dockerfile`.
 
-### Key Findings
+To prepare for production deployment (e.g., via Coolify, Vercel, or a generic VPS), we need standardized Docker containers for all applications.
 
-- **High Risk (Dependencies):** The scanner flagged `jsonwebtoken` (`9.0.2` has known issues, should update), `axios` (v1.x has DoS vulnerabilities in older patches/minors), and `express` (ensure up-to-date versions).
-- **Code Patterns:** Found 4 instances of XSS risks. E.g., `dangerouslySetInnerHTML` in `RichTextDisplay.tsx` and `document.write` in `ApplicationDetail.tsx`.
-- **Config:** Missing strong security headers (CSP, HSTS).
+## 🔴 Current State
 
-_Action:_ We will update the vulnerable packages and sanitize the inputs where `innerHTML` is used as part of the orchestration rollout.
+- `apps/wmch/Dockerfile` exists.
+- `apps/foundation`, `apps/hospital`, `apps/career`, and `apps/medicine` do NOT have Dockerfiles.
+- No central `docker-compose.yml` exists to orchestrate the entire frontend stack outside of the monitoring stack.
 
----
+## 🛠️ Proposed Solution
 
-## 2. Portal AI Implementation Plan
+We will orchestrate the creation of production-grade Dockerfiles for all 5 Astro apps, and then provide a unified `docker-compose.prod.yml` for multi-site deployments.
 
-**Objective:** Implement an AI assistant in the Admin/Student portal where users can ask questions about the app usage, policies, or navigation.
+### 1. Standardize Dockerfiles
 
-### Architecture Choice: Retrieval-Augmented Generation (RAG)
+Each app needs an optimized, multi-stage `Dockerfile` that:
 
-To make the AI answer questions specifically about _this app's usage_, we cannot rely on the LLM's general knowledge. We need to feed it your app's documentation.
+1. **Base**: Copies root workspace files (`package.json`, `package-lock.json`, `turbo.json`).
+2. **Deps**: Copies relevant packages and runs `npm ci`.
+3. **Build**: Runs the app's specific build script (e.g., `npm run build:foundation`).
+4. **Runner**: Creates a slim production image consisting only of the built `/dist`, `package.json`, and `node_modules/`, executing `node dist/server/entry.mjs`.
 
-### Components Needed:
+**Affected Files:**
 
-1. **Frontend (Portal App):**
-   - A sticky Chatbot Widget (e.g., using `ai` (Vercel AI SDK) and TailwindCSS) in the bottom-right corner of the portal.
-   - It will maintain a chat history session.
-2. **Backend (API Layer):**
-   - A new `/api/admin/ai/chat` endpoint to handle the streaming requests.
-3. **Knowledge Base (Vector Database):**
-   - We need to store your app's FAQs and usage documents. Since your stack uses PostgreSQL, we can enable the `pgvector` extension, or use a separate service like Supabase or Pinecone.
+- `apps/wmch/Dockerfile` (Refactor if necessary to match the standard)
+- `apps/foundation/Dockerfile` [NEW]
+- `apps/hospital/Dockerfile` [NEW]
+- `apps/career/Dockerfile` [NEW]
+- `apps/medicine/Dockerfile` [NEW]
 
-### Implementation Steps (Phase 2)
+### 2. Multi-Container Orchestration
 
-1. Set up Vercel AI SDK in the frontend for smooth streaming responses.
-2. Build the Chatbot UI component (collapsible window).
-3. Create the backend endpoint to call an LLM (e.g., OpenAI `gpt-4o-mini` or Anthropic `claude-3-haiku` via your preferred API key).
-4. (Optional but recommended) Map out a basic system prompt that explains the portal's features to the AI so it can guide users accurately.
+We will create a central `docker-compose.prod.yml` at the root.
+This compose file will define mapping to ports and standard hostnames for all 5 sites:
+
+- `wmch` -> Port 4321
+- `foundation` -> Port 4323
+- `hospital` -> Port 4324
+- `career` -> Port 4325
+- `medicine` -> Port 4326
+
+This allows one-command deployment (`docker compose -f docker-compose.prod.yml up -d`) to test the entire suite of 5 domains locally or in a single VPS. It is also compatible with services like Coolify, which can read the compose file to provision containers and attach Traefik routers automatically.
+
+## 🤖 Agents Required (Phase 2)
+
+Upon approval, I will invoke the following specialized agents in parallel to handle implementation:
+
+1. `devops-engineer`: To craft the optimized, multi-stage Dockerfiles and the root `docker-compose.prod.yml`.
+2. `backend-specialist`: To verify that the Node.js SSR entrypoints (`node dist/server/entry.mjs`) map correctly to environment bindings and are functioning efficiently.
+3. `test-engineer`: To execute the local builds and ensure the containers start properly, testing the integration.
 
 ---
 
 ## User Review Required
 
-Do you approve this plan? (Y/N)
+✅ Plan created: `docs/PLAN.md`
 
-- **Y**: We will proceed to Phase 2 (Implementation). Specialized agents (`frontend-specialist`, `backend-specialist`, `security-auditor`) will run in parallel to execute the AI UI and fix the security issues.
-- **N**: Let me know if you want to change the AI tech stack (e.g., specific LLM provider) or focus solely on security first.
+Do you approve this deployment plan? (Y/N)
+
+- **Y**: I will initiate Phase 2 (Implementation) with the parallel agents.
+- **N**: Let me know what changes to make (e.g., using `turbo prune`, specific Coolify Traefik labels, etc.).

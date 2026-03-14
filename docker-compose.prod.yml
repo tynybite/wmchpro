@@ -1,0 +1,71 @@
+version: "3.8"
+
+networks:
+  wadeh-web-network:
+    driver: bridge
+
+services:
+  wmch-app:
+    build:
+      context: .
+      dockerfile: apps/wmch/Dockerfile
+    container_name: wmch_prod
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wadeh-web-network
+
+  foundation-app:
+    build:
+      context: .
+      dockerfile: apps/foundation/Dockerfile
+    container_name: foundation_prod
+    restart: unless-stopped
+    ports:
+      - "4323:4323"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wadeh-web-network
+
+  hospital-app:
+    build:
+      context: .
+      dockerfile: apps/hospital/Dockerfile
+    container_name: hospital_prod
+    restart: unless-stopped
+    ports:
+      - "4324:4324"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wadeh-web-network
+
+  career-app:
+    build:
+      context: .
+      dockerfile: apps/career/Dockerfile
+    container_name: career_prod
+    restart: unless-stopped
+    ports:
+      - "4325:4325"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wadeh-web-network
+
+  medicine-app:
+    build:
+      context: .
+      dockerfile: apps/medicine/Dockerfile
+    container_name: medicine_prod
+    restart: unless-stopped
+    ports:
+      - "4326:4326"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wadeh-web-network
