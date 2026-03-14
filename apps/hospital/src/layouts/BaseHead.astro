@@ -1,0 +1,109 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonical?: string;
+  noindex?: boolean;
+  schema?: object;
+}
+
+const {
+  title,
+  description = "Wadeh Hospital — Comprehensive healthcare combining modern medicine with Electro-Homeopathy. Affordable, accessible care in West Bengal.",
+  image = "/og-image.jpg",
+  canonical,
+  noindex = false,
+  schema,
+} = Astro.props;
+
+const siteName = "Wadeh Hospital";
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image, Astro.site).href} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Fonts — Figtree + Noto Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- JSON-LD -->
+    {
+      schema && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Hospital",
+                "@id": "https://hospital.wadeh.in/#organization",
+                name: siteName,
+                url: "https://hospital.wadeh.in",
+                logo: {
+                  "@type": "ImageObject",
+                  url: new URL("/logo.png", Astro.site).href,
+                },
+                description: description,
+                medicalSpecialty: "Electro-Homeopathy",
+                parentOrganization: {
+                  "@type": "NGO",
+                  "@id": "https://wadeh.in/#organization",
+                  name: "Wadeh Foundation",
+                },
+              },
+              {
+                "@type": "WebSite",
+                "@id": "https://hospital.wadeh.in/#website",
+                url: "https://hospital.wadeh.in",
+                name: siteName,
+                description: description,
+                publisher: { "@id": "https://hospital.wadeh.in/#organization" },
+              },
+              ...(Array.isArray(schema) ? schema : [schema]),
+            ],
+          })}
+        />
+      )
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

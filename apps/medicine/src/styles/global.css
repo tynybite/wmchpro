@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "Sora", system-ui, sans-serif;
+  --color-primary: hsl(165 30% 22%);
+  --color-accent: hsl(155 45% 36%);
+  --color-muted: hsl(210 10% 50%);
+  --color-bg: hsl(0 0% 100%);
+}

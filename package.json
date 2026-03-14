@@ -10,12 +10,20 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "dev:landing": "turbo dev --filter=@wmchpro/landing",
+    "dev:wmch": "turbo dev --filter=@wmchpro/wmch",
     "dev:portal": "turbo dev --filter=@wmchpro/portal",
     "dev:api": "turbo dev --filter=@wmchpro/api",
-    "build:landing": "turbo build --filter=@wmchpro/landing",
+    "dev:foundation": "turbo dev --filter=@wmchpro/foundation",
+    "dev:hospital": "turbo dev --filter=@wmchpro/hospital",
+    "dev:career": "turbo dev --filter=@wmchpro/career",
+    "dev:medicine": "turbo dev --filter=@wmchpro/medicine",
+    "build:wmch": "turbo build --filter=@wmchpro/wmch",
     "build:portal": "turbo build --filter=@wmchpro/portal",
-    "build:api": "turbo build --filter=@wmchpro/api"
+    "build:api": "turbo build --filter=@wmchpro/api",
+    "build:foundation": "turbo build --filter=@wmchpro/foundation",
+    "build:hospital": "turbo build --filter=@wmchpro/hospital",
+    "build:career": "turbo build --filter=@wmchpro/career",
+    "build:medicine": "turbo build --filter=@wmchpro/medicine"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",

@@ -1,0 +1,120 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const departments = [
+  {
+    name: "General Medicine",
+    description:
+      "Our General Medicine department provides comprehensive primary care services, health screenings, preventive care, and management of chronic conditions for patients of all ages.",
+    services: [
+      "Health Screenings",
+      "Chronic Disease Management",
+      "Preventive Care",
+      "General Consultations",
+    ],
+  },
+  {
+    name: "Electro-Homeopathy",
+    description:
+      "Specialized in Electro-Homeopathic medicine — a holistic system using plant-based remedies. Our practitioners offer personalized treatment plans based on individual patient constitutions.",
+    services: [
+      "Personalized Treatment",
+      "Plant-based Remedies",
+      "Constitutional Analysis",
+      "Chronic Condition Support",
+    ],
+  },
+  {
+    name: "Diagnostics",
+    description:
+      "Modern diagnostic facility equipped for accurate and timely test results. Supporting clinical decision-making with reliable laboratory and imaging services.",
+    services: ["Blood Tests", "Pathology", "Basic Imaging", "Health Packages"],
+  },
+  {
+    name: "Pharmacy",
+    description:
+      "In-house pharmacy stocking both conventional and Electro-Homeopathic medicines. Quality-assured formulations dispensed by trained pharmacists.",
+    services: [
+      "Prescription Dispensing",
+      "Electro-Homeopathic Medicines",
+      "OTC Products",
+      "Patient Counseling",
+    ],
+  },
+];
+---
+
+<Layout
+  title="Departments"
+  description="Explore the departments at Wadeh Hospital — General Medicine, Electro-Homeopathy, Diagnostics, and Pharmacy."
+>
+  <section class="section-padding bg-surface border-b border-border">
+    <div class="container-wide">
+      <p
+        class="text-xs font-sans font-semibold tracking-[0.2em] uppercase text-primary-400 mb-2"
+      >
+        Specialties
+      </p>
+      <h1
+        class="text-4xl sm:text-5xl font-display font-bold text-primary-800 mb-4"
+      >
+        Departments
+      </h1>
+      <p class="text-lg text-muted max-w-2xl">
+        Wadeh Hospital provides expert care across four key departments, all
+        working together for your well-being.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-padding">
+    <div class="container-wide space-y-8">
+      {
+        departments.map((dept, i) => (
+          <div class="p-6 md:p-8 rounded-xl border border-border bg-white">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
+                    <span class="font-display font-bold text-primary-500 text-sm">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h2 class="text-2xl font-display font-bold text-primary-800">
+                    {dept.name}
+                  </h2>
+                </div>
+                <p class="text-muted leading-relaxed">{dept.description}</p>
+              </div>
+              <div>
+                <h3 class="text-xs font-sans font-semibold tracking-[0.15em] uppercase text-primary-400 mb-3">
+                  Key Services
+                </h3>
+                <ul class="space-y-2">
+                  {dept.services.map((service) => (
+                    <li class="flex items-center gap-2 text-sm text-foreground">
+                      <svg
+                        class="w-4 h-4 text-success shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
+                      </svg>
+                      {service}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Layout>

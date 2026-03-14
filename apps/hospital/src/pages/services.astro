@@ -1,0 +1,154 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const services = [
+  {
+    category: "Outpatient Services",
+    items: [
+      {
+        name: "OPD Consultations",
+        description:
+          "Walk-in and scheduled consultations with our specialists across all departments.",
+      },
+      {
+        name: "Health Check-ups",
+        description:
+          "Comprehensive health screening packages for preventive care and early detection.",
+      },
+      {
+        name: "Follow-up Care",
+        description:
+          "Ongoing patient monitoring and follow-up consultations for treatment continuity.",
+      },
+    ],
+  },
+  {
+    category: "Diagnostic Services",
+    items: [
+      {
+        name: "Laboratory Tests",
+        description:
+          "Complete blood work, urinalysis, and other pathology tests with quick results.",
+      },
+      {
+        name: "Basic Imaging",
+        description: "X-ray and basic imaging services for diagnostic support.",
+      },
+      {
+        name: "Health Assessments",
+        description:
+          "Risk assessments and health evaluations tailored to patient needs.",
+      },
+    ],
+  },
+  {
+    category: "Pharmacy & Medicine",
+    items: [
+      {
+        name: "Prescription Services",
+        description:
+          "Dispensing of prescribed medications by qualified pharmacists.",
+      },
+      {
+        name: "Electro-Homeopathic Medicines",
+        description:
+          "Specialized Electro-Homeopathic formulations available in-house.",
+      },
+      {
+        name: "Patient Counseling",
+        description:
+          "Guidance on medication usage, dosage, and potential interactions.",
+      },
+    ],
+  },
+  {
+    category: "Emergency & Special Services",
+    items: [
+      {
+        name: "24/7 Emergency Care",
+        description:
+          "Round-the-clock emergency medical services for critical conditions.",
+      },
+      {
+        name: "Specialist Referrals",
+        description:
+          "Coordinated referrals to specialized facilities when advanced care is needed.",
+      },
+      {
+        name: "Community Health Programs",
+        description:
+          "Outreach programs for health awareness and preventive care in the community.",
+      },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Services"
+  description="Explore the medical services offered at Wadeh Hospital — outpatient care, diagnostics, pharmacy, and emergency services."
+>
+  <section class="section-padding bg-surface border-b border-border">
+    <div class="container-wide">
+      <p
+        class="text-xs font-sans font-semibold tracking-[0.2em] uppercase text-primary-400 mb-2"
+      >
+        What We Offer
+      </p>
+      <h1
+        class="text-4xl sm:text-5xl font-display font-bold text-primary-800 mb-4"
+      >
+        Our Services
+      </h1>
+      <p class="text-lg text-muted max-w-2xl">
+        Comprehensive healthcare services designed to meet the needs of our
+        community — from routine check-ups to emergency care.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-padding">
+    <div class="container-wide space-y-16">
+      {
+        services.map((group) => (
+          <div>
+            <h2 class="text-2xl font-display font-bold text-primary-800 mb-6">
+              {group.category}
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {group.items.map((item) => (
+                <div class="p-5 rounded-xl border border-border bg-white card-hover">
+                  <h3 class="font-display font-semibold text-primary-700 text-base mb-2">
+                    {item.name}
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-padding bg-surface border-t border-border">
+    <div class="container-narrow text-center">
+      <h2 class="text-3xl font-display font-bold text-primary-800 mb-4">
+        Need a specific service?
+      </h2>
+      <p class="text-muted mb-8">
+        Contact us for more details about any of our services or to book an
+        appointment.
+      </p>
+      <a
+        href="/contact"
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary-500 text-white font-sans font-medium text-sm no-underline hover:bg-primary-600 transition-colors cursor-pointer"
+      >
+        Contact Us
+      </a>
+    </div>
+  </section>
+</Layout>

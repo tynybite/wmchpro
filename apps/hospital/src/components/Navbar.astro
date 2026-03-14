@@ -1,0 +1,186 @@
+---
+const currentPath = Astro.url.pathname;
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/departments", label: "Departments" },
+  { href: "/doctors", label: "Doctors" },
+  { href: "/services", label: "Services" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<!-- Emergency Bar -->
+<div class="emergency-bar text-white text-center py-2 px-4">
+  <p class="text-xs sm:text-sm font-sans font-medium">
+    <span class="animate-pulse-gentle inline-block mr-2">●</span>
+    Emergency Services Available 24/7 — Call for immediate assistance
+  </p>
+</div>
+
+<header
+  id="hospital-navbar"
+  class="sticky top-0 z-50 bg-white border-b border-border transition-shadow duration-300"
+>
+  <nav class="container-wide flex items-center justify-between h-16 md:h-18">
+    <!-- Logo -->
+    <a
+      href="/"
+      class="flex items-center gap-3 no-underline"
+      aria-label="Wadeh Hospital Home"
+    >
+      <div
+        class="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center"
+      >
+        <svg
+          class="w-5 h-5 text-white"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 4.5v15m7.5-7.5h-15"></path></svg
+        >
+      </div>
+      <div class="flex flex-col">
+        <span
+          class="font-display font-bold text-primary-700 text-base leading-tight"
+          >Wadeh Hospital</span
+        >
+        <span class="text-[10px] text-muted leading-none tracking-wide"
+          >A Wadeh Foundation Initiative</span
+        >
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+    <div class="hidden lg:flex items-center gap-1">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              "px-3.5 py-2 rounded-md text-sm font-sans font-medium no-underline transition-colors duration-200",
+              currentPath === link.href
+                ? "text-primary-600 bg-primary-50"
+                : "text-muted hover:text-primary-600 hover:bg-primary-50/60",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- CTA + Mobile -->
+    <div class="flex items-center gap-3">
+      <a
+        href="/contact"
+        class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-500 text-white text-sm font-sans font-medium no-underline hover:bg-primary-600 transition-colors cursor-pointer"
+      >
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
+          ></path></svg
+        >
+        Book Appointment
+      </a>
+
+      <button
+        id="hospital-menu-btn"
+        class="lg:hidden w-10 h-10 flex items-center justify-center rounded-md hover:bg-primary-50 transition-colors cursor-pointer"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+      >
+        <svg
+          id="h-menu-icon"
+          class="w-5 h-5 text-foreground"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path></svg
+        >
+        <svg
+          id="h-close-icon"
+          class="w-5 h-5 text-foreground hidden"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"></path></svg
+        >
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div
+    id="hospital-mobile-menu"
+    class="lg:hidden hidden border-t border-border bg-white"
+  >
+    <div class="container-wide py-3 space-y-1">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              "block px-4 py-2.5 rounded-md text-sm font-sans font-medium no-underline transition-colors",
+              currentPath === link.href
+                ? "text-primary-600 bg-primary-50"
+                : "text-foreground hover:bg-primary-50",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href="/contact"
+        class="block px-4 py-2.5 mt-2 rounded-md bg-primary-500 text-white text-sm font-sans font-medium no-underline text-center"
+      >
+        Book Appointment
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById("hospital-menu-btn")!;
+  const menu = document.getElementById("hospital-mobile-menu")!;
+  const menuIcon = document.getElementById("h-menu-icon")!;
+  const closeIcon = document.getElementById("h-close-icon")!;
+
+  btn.addEventListener("click", () => {
+    const isOpen = !menu.classList.contains("hidden");
+    menu.classList.toggle("hidden");
+    menuIcon.classList.toggle("hidden");
+    closeIcon.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(!isOpen));
+  });
+
+  // Shadow on scroll
+  const navbar = document.getElementById("hospital-navbar")!;
+  window.addEventListener(
+    "scroll",
+    () => {
+      navbar.classList.toggle("shadow-sm", window.scrollY > 10);
+    },
+    { passive: true },
+  );
+</script>

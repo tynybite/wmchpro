@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json turbo.json tsconfig.base.json ./
 
 # Copy relevant package.jsons
-COPY apps/landing/package.json apps/landing/
+COPY apps/wmch/package.json apps/wmch/
 COPY packages/ui/package.json packages/ui/
 COPY packages/types/package.json packages/types/
 COPY packages/data/package.json packages/data/
@@ -17,16 +17,16 @@ RUN npm ci
 COPY packages/types/ packages/types/
 COPY packages/data/ packages/data/
 COPY packages/ui/ packages/ui/
-COPY apps/landing/ apps/landing/
+COPY apps/wmch/ apps/wmch/
 
 # Build
-RUN npm run build:landing
+RUN npm run build:wmch
 
 # Production stage
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-COPY --from=base /app/apps/landing/dist/ ./dist/
+COPY --from=base /app/apps/wmch/dist/ ./dist/
 COPY --from=base /app/node_modules/ ./node_modules/
 COPY --from=base /app/package.json ./
 

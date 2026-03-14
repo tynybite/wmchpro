@@ -1,0 +1,401 @@
+/* ============================================================
+   Wadeh Foundation — Tailwind CSS v4 Theme
+   VIBRANT Editorial — Rich Greens + Golden Amber + Warm Ivory
+   ============================================================ */
+
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-sans: "Sora", system-ui, sans-serif;
+
+  /* Primary: Rich Forest Green */
+  --color-primary-50: hsl(158 30% 97%);
+  --color-primary-100: hsl(158 28% 92%);
+  --color-primary-200: hsl(158 30% 82%);
+  --color-primary-300: hsl(158 35% 60%);
+  --color-primary-400: hsl(158 42% 38%);
+  --color-primary-500: hsl(158 50% 25%);
+  --color-primary-600: hsl(158 55% 18%);
+  --color-primary-700: hsl(158 60% 13%);
+  --color-primary-800: hsl(158 60% 8%);
+  --color-primary-900: hsl(158 65% 4%);
+
+  /* Accent: Vibrant Amber Gold */
+  --color-accent-50: hsl(38 80% 97%);
+  --color-accent-100: hsl(38 70% 90%);
+  --color-accent-200: hsl(38 65% 78%);
+  --color-accent-300: hsl(38 65% 62%);
+  --color-accent-400: hsl(38 75% 50%);
+  --color-accent-500: hsl(38 80% 42%);
+
+  /* Coral — warm energetic accent */
+  --color-coral: hsl(12 75% 58%);
+  --color-coral-light: hsl(12 70% 95%);
+
+  /* Teal — cool medical accent */
+  --color-teal: hsl(186 60% 38%);
+  --color-teal-light: hsl(186 40% 95%);
+
+  /* Warm Ivory surface */
+  --color-background: hsl(42 40% 98%);
+  --color-surface: hsl(42 30% 96%);
+  --color-surface-2: hsl(42 25% 93%);
+  --color-foreground: hsl(210 20% 12%);
+  --color-muted: hsl(210 10% 45%);
+  --color-border: hsl(42 20% 88%);
+
+  --color-success: hsl(155 55% 36%);
+  --color-warning: hsl(38 90% 55%);
+  --color-error: hsl(0 72% 50%);
+
+  --spacing-section: 7rem;
+  --spacing-container: 1.5rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 4px 20px -4px hsl(158 30% 20% / 0.1);
+  --shadow-lg: 0 16px 48px -8px hsl(158 30% 20% / 0.14);
+  --shadow-glow: 0 0 40px hsl(38 80% 50% / 0.2);
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-foreground);
+    background: var(--color-background);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--color-primary-700);
+  }
+
+  ::selection {
+    background: hsl(38 80% 50% / 0.25);
+    color: hsl(38 80% 15%);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-400);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  a {
+    color: var(--color-primary-500);
+    text-decoration-color: hsl(38 80% 50% / 0.3);
+    text-underline-offset: 3px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--color-primary-700);
+    text-decoration-color: var(--color-accent-400);
+  }
+}
+
+@layer utilities {
+  .container-wide {
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--spacing-container);
+  }
+
+  .container-narrow {
+    max-width: 860px;
+    margin-inline: auto;
+    padding-inline: var(--spacing-container);
+  }
+
+  .section-padding {
+    padding-block: var(--spacing-section);
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--color-accent-300) 20%, var(--color-accent-300) 80%, transparent 100%);
+    border: none;
+  }
+
+  .divider-short {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-accent-400), var(--color-primary-400));
+    border: none;
+    border-radius: 2px;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--color-primary-400), var(--color-accent-400), var(--color-coral));
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradient-shift 6s ease infinite;
+  }
+
+  .card-hover {
+    transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-smooth), border-color 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-accent-200);
+  }
+
+  .bg-paper {
+    background-color: var(--color-background);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, hsl(38 80% 50% / 0.06) 0%, transparent 70%);
+  }
+
+  .grid-pattern {
+    background-image:
+      linear-gradient(hsl(158 40% 80% / 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(158 40% 80% / 0.3) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  /* ==================== RICH EFFECTS ==================== */
+
+  /* Animated gradient background */
+  .hero-gradient {
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 80%, hsl(158 50% 30% / 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 20%, hsl(38 80% 50% / 0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 60% 60%, hsl(12 75% 58% / 0.05) 0%, transparent 50%),
+      var(--color-background);
+  }
+
+  /* Floating gradient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: orb-float 12s ease-in-out infinite;
+  }
+
+  .orb-green {
+    background: radial-gradient(circle, hsl(158 60% 45% / 0.2) 0%, transparent 70%);
+  }
+
+  .orb-gold {
+    background: radial-gradient(circle, hsl(38 80% 55% / 0.18) 0%, transparent 70%);
+  }
+
+  .orb-coral {
+    background: radial-gradient(circle, hsl(12 75% 58% / 0.12) 0%, transparent 70%);
+  }
+
+  /* Shimmer effect on badges */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      hsl(38 80% 80% / 0.3) 50%,
+      transparent 75%
+    );
+    animation: shimmer-move 3s ease-in-out infinite;
+  }
+
+  /* Color-coded initiative card accents */
+  .card-education { border-left: 4px solid hsl(158 50% 35%); }
+  .card-education:hover { background: hsl(158 30% 97%); }
+  .card-healthcare { border-left: 4px solid hsl(186 60% 38%); }
+  .card-healthcare:hover { background: hsl(186 25% 97%); }
+  .card-careers { border-left: 4px solid hsl(38 75% 50%); }
+  .card-careers:hover { background: hsl(38 60% 97%); }
+  .card-pharmacy { border-left: 4px solid hsl(12 75% 55%); }
+  .card-pharmacy:hover { background: hsl(12 60% 97%); }
+
+  /* Icon backgrounds per category */
+  .icon-education { background: hsl(158 35% 92%); color: hsl(158 50% 30%); }
+  .icon-healthcare { background: hsl(186 30% 92%); color: hsl(186 60% 30%); }
+  .icon-careers { background: hsl(38 50% 92%); color: hsl(38 75% 40%); }
+  .icon-pharmacy { background: hsl(12 50% 93%); color: hsl(12 75% 45%); }
+
+  /* Image with gradient overlay */
+  .img-gradient-overlay {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+  .img-gradient-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, hsl(158 50% 10% / 0.7) 100%);
+    pointer-events: none;
+  }
+
+  /* Stats counter glow */
+  .stat-glow {
+    text-shadow: 0 0 30px hsl(38 80% 50% / 0.3);
+  }
+
+  /* ==================== ANIMATIONS ==================== */
+
+  .stagger-1 { animation-delay: 0ms; }
+  .stagger-2 { animation-delay: 100ms; }
+  .stagger-3 { animation-delay: 200ms; }
+  .stagger-4 { animation-delay: 300ms; }
+  .stagger-5 { animation-delay: 400ms; }
+  .stagger-6 { animation-delay: 500ms; }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.8s var(--ease-smooth) both;
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.7s var(--ease-smooth) both;
+  }
+
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .animate-slide-left {
+    animation: slide-in-left 0.8s var(--ease-smooth) both;
+  }
+
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .animate-slide-right {
+    animation: slide-in-right 0.8s var(--ease-smooth) both;
+  }
+
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.6s var(--ease-spring) both;
+  }
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes shimmer-move {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes orb-float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-15px, 15px) scale(0.95); }
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .animate-pulse-ring::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent-400);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+
+  /* Grain texture */
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: -100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Scroll-triggered reveal via IntersectionObserver */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+  }
+
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+  }
+
+  .reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal-left, .reveal-right {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .orb, .shimmer::after, .gradient-text {
+      animation: none;
+    }
+  }
+}

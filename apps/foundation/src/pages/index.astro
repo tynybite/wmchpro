@@ -1,0 +1,551 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SmoothScroll } from "../components/ui/SmoothScroll";
+import { AnimatedHeading } from "../components/ui/AnimatedHeading";
+import { ParallaxImage } from "../components/ui/ParallaxImage";
+import { MagneticButton } from "../components/ui/MagneticButton";
+import { RevealGroup, RevealItem } from "../components/ui/RevealGroup";
+import { contactInfo } from "@wmchpro/data";
+
+const initiatives = [
+  {
+    title: "WMCH College",
+    description:
+      "Premier Electro-Homeopathy education with rigorous academics and hands-on clinical training.",
+    href: "https://wmch.wadeh.in",
+    tag: "Education",
+    cardClass: "card-education",
+    iconClass: "icon-education",
+    icon: "graduation",
+  },
+  {
+    title: "Wadeh Hospital",
+    description:
+      "Affordable, accessible healthcare combining modern diagnostic medicine with Electro-Homeopathy.",
+    href: "https://hospital.wadeh.in",
+    tag: "Healthcare",
+    cardClass: "card-healthcare",
+    iconClass: "icon-healthcare",
+    icon: "hospital",
+  },
+  {
+    title: "Careers",
+    description:
+      "Join our growing team of professionals and build a career that makes a difference.",
+    href: "https://career.wadeh.in",
+    tag: "Opportunities",
+    cardClass: "card-careers",
+    iconClass: "icon-careers",
+    icon: "briefcase",
+  },
+  {
+    title: "Medicine",
+    description:
+      "Trusted Electro-Homeopathic formulations developed from botanical knowledge.",
+    href: "https://medicine.wadeh.in",
+    tag: "Pharmacy",
+    cardClass: "card-pharmacy",
+    iconClass: "icon-pharmacy",
+    icon: "pill",
+  },
+];
+
+const stats = [
+  { value: "500+", label: "Students Enrolled", icon: "👨‍🎓" },
+  { value: "15+", label: "Expert Faculty", icon: "🎓" },
+  { value: "4", label: "Institutions", icon: "🏛️" },
+  { value: "10+", label: "Years of Service", icon: "⏳" },
+];
+
+const impactAreas = [
+  { value: "1000+", label: "Patients Treated", color: "hsl(186 60% 38%)" },
+  { value: "95%", label: "Student Satisfaction", color: "hsl(158 50% 30%)" },
+  { value: "50+", label: "Healthcare Programs", color: "hsl(38 75% 50%)" },
+  { value: "100%", label: "Community Focused", color: "hsl(12 75% 55%)" },
+];
+---
+
+<Layout title="Wadeh Foundation">
+  <SmoothScroll client:load>
+    <!-- ========== HERO ========== -->
+    <section
+      class="relative min-h-[90vh] flex items-center overflow-hidden hero-gradient grain border-b border-border"
+    >
+      <div class="orb orb-green w-[600px] h-[600px] -top-32 -left-32"></div>
+      <div
+        class="orb orb-gold w-[500px] h-[500px] bottom-0 right-[-10%]"
+        style="animation-delay: -4s;"
+      >
+      </div>
+      <div class="absolute inset-0 grid-pattern opacity-30 pointer-events-none">
+      </div>
+
+      <div class="container-wide relative z-10 pt-32 pb-24 w-full">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center"
+        >
+          <!-- Text -->
+          <div>
+            <div
+              class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-accent-200 mb-8 animate-fade-up shimmer"
+            >
+              <span
+                class="relative w-2.5 h-2.5 rounded-full bg-accent-400 animate-pulse-ring"
+              ></span>
+              <span
+                class="text-xs font-sans font-semibold text-primary-600 tracking-widest uppercase"
+                >Est. since 2024</span
+              >
+            </div>
+
+            <AnimatedHeading
+              client:load
+              text="Nurturing Health, Empowering Minds."
+              className="text-5xl sm:text-6xl lg:text-[4.25rem] font-display font-bold text-primary-800 leading-[1.05] mb-8"
+              gradientWordIndex={3}
+              delay={3}
+            />
+
+            <p
+              class="text-lg sm:text-xl text-muted leading-relaxed max-w-xl mb-12 animate-fade-up stagger-4"
+            >
+              The Wadeh Foundation bridges education and healthcare through a
+              network of institutions dedicated to Electro-Homeopathy — <strong
+                class="text-foreground">training practitioners</strong
+              > and <strong class="text-foreground"
+                >providing affordable care</strong
+              > across West Bengal.
+            </p>
+
+            <div class="flex flex-wrap gap-4 animate-fade-up stagger-5">
+              <MagneticButton
+                client:load
+                as="a"
+                href="/donate"
+                className="px-6 py-3.5 rounded-xl bg-accent-500 text-white font-sans font-bold text-sm hover:shadow-xl hover:shadow-accent-500/20"
+              >
+                Donate Now
+              </MagneticButton>
+              <MagneticButton
+                client:load
+                as="a"
+                href={`https://wa.me/91${contactInfo.phone}`}
+                className="px-6 py-3.5 rounded-xl bg-[#25D366] text-white font-sans font-bold text-sm hover:bg-[#128C7E] hover:shadow-lg flex items-center gap-2"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
+                  ><path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884A11.96 11.96 0 0 0 11.95 24c6.617 0 12.005-5.385 12.005-12 0-3.204-1.25-6.216-3.518-8.48A11.94 11.94 0 0 0 12.05 0C5.435 0 .046 5.385.044 12c-.001 2.115.552 4.183 1.6 6.004L0 24l6.15-1.613a11.94 11.94 0 0 0 5.897 1.547"
+                  ></path></svg
+                >
+                WhatsApp Us
+              </MagneticButton>
+              <MagneticButton
+                client:load
+                as="a"
+                href="/about"
+                className="px-6 py-3.5 rounded-xl bg-white/50 backdrop-blur-md border border-border text-primary-700 font-sans font-bold text-sm hover:bg-white/80 hover:shadow-lg hidden sm:flex"
+              >
+                Learn About Us
+              </MagneticButton>
+            </div>
+          </div>
+
+          <!-- Parallax Image -->
+          <div
+            class="hidden lg:block relative animate-scale-in"
+            style="animation-delay: 400ms"
+          >
+            <div
+              class="absolute -inset-6 bg-gradient-to-br from-primary-200/50 via-accent-200/40 to-coral-light rounded-[2rem] blur-2xl"
+            >
+            </div>
+            <ParallaxImage
+              client:load
+              src="/hero-campus.png"
+              alt="WMCH Campus"
+              className="h-[600px] rounded-3xl shadow-2xl img-gradient-overlay"
+              speed={-0.12}
+            />
+            <div
+              class="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between"
+            >
+              <div
+                class="px-5 py-3 rounded-xl bg-white/95 backdrop-blur-md shadow-lg border border-white"
+              >
+                <p class="text-sm font-sans font-bold text-primary-800">
+                  WMCH Campus
+                </p>
+                <p class="text-xs text-muted font-medium">West Bengal, India</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== STATS BAR ========== -->
+    <section class="relative bg-primary-800 overflow-hidden">
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700"
+      >
+      </div>
+      <div class="absolute inset-0 grid-pattern opacity-5 pointer-events-none">
+      </div>
+      <div class="container-wide relative z-10 py-16">
+        <RevealGroup
+          client:visible
+          className="grid grid-cols-2 md:grid-cols-4 gap-10"
+        >
+          {
+            stats.map((stat) => (
+              <RevealItem client:visible className="text-center">
+                <p class="text-xl mb-3">{stat.icon}</p>
+                <p class="text-4xl md:text-5xl font-display font-bold text-white stat-glow">
+                  {stat.value}
+                </p>
+                <p class="text-sm text-primary-200 mt-3 font-sans font-medium uppercase tracking-wider">
+                  {stat.label}
+                </p>
+              </RevealItem>
+            ))
+          }
+        </RevealGroup>
+      </div>
+    </section>
+
+    <!-- ========== INITIATIVES ========== -->
+    <section
+      class="section-padding relative bg-surface-2 border-y border-border"
+    >
+      <div
+        class="orb orb-coral w-[500px] h-[500px] top-40 -left-60"
+        style="animation-delay: -2s;"
+      >
+      </div>
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-20">
+          <p
+            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
+          >
+            What We Do
+          </p>
+          <AnimatedHeading
+            client:visible
+            text="Our Core Initiatives"
+            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 mb-6 justify-center"
+            gradientWordIndex={2}
+          />
+          <p
+            class="text-muted max-w-2xl mx-auto text-lg leading-relaxed animate-fade-up stagger-2"
+          >
+            Explore the four pillars of the Wadeh Foundation. We are building a
+            comprehensive ecosystem that serves our community from education to
+            care.
+          </p>
+        </div>
+
+        <RevealGroup
+          client:visible
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
+          staggerDelay={0.15}
+        >
+          {
+            initiatives.map((item) => (
+              <RevealItem client:visible>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener"
+                  class:list={[
+                    "group flex flex-col h-full p-8 lg:p-10 rounded-[2rem] border border-white bg-white/60 backdrop-blur-xl shadow-xl shadow-primary-900/5 card-hover no-underline cursor-pointer",
+                    item.cardClass,
+                  ]}
+                >
+                  <div class="flex items-start justify-between mb-8">
+                    <div
+                      class:list={[
+                        "w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner",
+                        item.iconClass,
+                      ]}
+                    >
+                      <svg
+                        class="w-8 h-8"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                      >
+                        {item.icon === "graduation" && (
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5"
+                          />
+                        )}
+                        {item.icon === "hospital" && (
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"
+                          />
+                        )}
+                        {item.icon === "briefcase" && (
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z"
+                          />
+                        )}
+                        {item.icon === "pill" && (
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5"
+                          />
+                        )}
+                      </svg>
+                    </div>
+                    <span class="text-xs font-sans font-bold tracking-widest uppercase text-accent-600 bg-white shadow-sm px-4 py-2 rounded-full border border-accent-100">
+                      {item.tag}
+                    </span>
+                  </div>
+                  <h3 class="text-2xl font-display font-bold text-primary-800 mb-4 group-hover:text-primary-600 transition-colors duration-300">
+                    {item.title}
+                  </h3>
+                  <p class="text-base text-muted leading-relaxed mb-8 flex-grow">
+                    {item.description}
+                  </p>
+                  <div class="flex items-center gap-2 text-sm font-sans font-bold text-primary-500 group-hover:text-accent-500 transition-colors duration-300">
+                    <span>Explore Initiative</span>
+                    <svg
+                      class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-2"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                      />
+                    </svg>
+                  </div>
+                </a>
+              </RevealItem>
+            ))
+          }
+        </RevealGroup>
+      </div>
+    </section>
+
+    <!-- ========== CAMPUS IMAGE SECTION ========== -->
+    <section class="section-padding bg-background relative overflow-hidden">
+      <div class="container-wide relative z-10">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-center"
+        >
+          <!-- Image -->
+          <div class="relative">
+            <div
+              class="absolute -inset-4 bg-gradient-to-tr from-primary-300/30 via-teal-light to-accent-100/40 rounded-3xl blur-2xl"
+            >
+            </div>
+            <ParallaxImage
+              client:visible
+              src="/students-lab.png"
+              alt="Students in Lab"
+              className="h-[500px] rounded-3xl shadow-2xl img-gradient-overlay"
+              speed={0.08}
+            />
+          </div>
+
+          <!-- Content -->
+          <div class="lg:pl-8">
+            <p
+              class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-teal mb-4 animate-fade-up"
+            >
+              Education & Training
+            </p>
+            <AnimatedHeading
+              client:visible
+              text="World-class labs for hands-on learning."
+              className="text-4xl sm:text-5xl font-display font-bold text-primary-800 mb-6 leading-[1.1]"
+              gradientWordIndex={4}
+            />
+            <p
+              class="text-lg text-muted leading-relaxed mb-10 animate-fade-up stagger-2"
+            >
+              Our students learn through direct practice in modern laboratories
+              equipped with the latest instruments. From microscopy to
+              pharmacological compounding, WMCH provides the complete
+              environment.
+            </p>
+
+            <RevealGroup
+              client:visible
+              className="space-y-4 mb-10"
+              staggerDelay={0.05}
+              delay={0.2}
+            >
+              {
+                [
+                  "State-of-the-art laboratory facilities",
+                  "Experienced clinical faculty",
+                  "Recognized degree programs",
+                ].map((item) => (
+                  <RevealItem
+                    client:visible
+                    className="flex items-center gap-4 text-base font-medium text-primary-800"
+                  >
+                    <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
+                      <svg
+                        class="w-4 h-4 text-primary-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
+                      </svg>
+                    </div>
+                    <span>{item}</span>
+                  </RevealItem>
+                ))
+              }
+            </RevealGroup>
+
+            <div class="animate-fade-up stagger-4">
+              <MagneticButton
+                client:visible
+                as="a"
+                href="https://wmch.wadeh.in"
+                className="px-8 py-4 rounded-xl bg-primary-600 text-white font-sans font-semibold text-sm hover:shadow-lg"
+              >
+                Visit WMCH College
+              </MagneticButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== IMPACT NUMBERS ========== -->
+    <section
+      class="section-padding bg-surface-2 relative overflow-hidden border-t border-border"
+    >
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-16">
+          <p
+            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
+          >
+            By the Numbers
+          </p>
+          <AnimatedHeading
+            client:visible
+            text="Measuring Our Impact"
+            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 justify-center"
+            gradientWordIndex={2}
+          />
+        </div>
+
+        <RevealGroup
+          client:visible
+          className="grid grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {
+            impactAreas.map((item) => (
+              <RevealItem client:visible>
+                <div class="relative p-8 rounded-[2rem] bg-white border border-border/50 shadow-xl shadow-primary-900/5 text-center overflow-hidden hover:-translate-y-2 transition-transform duration-300">
+                  <div
+                    class="absolute top-0 left-0 right-0 h-1.5"
+                    style={`background: ${item.color};`}
+                  />
+                  <p
+                    class="text-4xl md:text-5xl font-display font-bold mt-4"
+                    style={`color: ${item.color};`}
+                  >
+                    {item.value}
+                  </p>
+                  <p class="text-sm text-muted mt-3 font-sans font-semibold">
+                    {item.label}
+                  </p>
+                </div>
+              </RevealItem>
+            ))
+          }
+        </RevealGroup>
+      </div>
+    </section>
+
+    <!-- ========== MISSION & CTA (Dark Cinematic) ========== -->
+    <section
+      class="relative overflow-hidden grain border-t-[8px] border-accent-400"
+    >
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700"
+      >
+      </div>
+      <div
+        class="absolute inset-0 grid-pattern opacity-[0.03] pointer-events-none"
+      >
+      </div>
+      <div
+        class="orb orb-gold w-[800px] h-[800px] -top-40 -right-40"
+        style="animation-delay: -5s;"
+      >
+      </div>
+
+      <div class="container-wide relative z-10 py-32 md:py-48">
+        <div class="max-w-4xl mx-auto text-center">
+          <p
+            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-300 mb-6 animate-fade-up"
+          >
+            Our Mission
+          </p>
+
+          <AnimatedHeading
+            client:visible
+            text="Healthcare & education are not privileges — they are fundamental rights."
+            className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-10 leading-[1.15] justify-center"
+            gradientWordIndex={9}
+          />
+
+          <p
+            class="text-primary-100/80 text-xl leading-relaxed mb-16 animate-fade-up stagger-3 max-w-3xl mx-auto"
+          >
+            The Wadeh Foundation builds a comprehensive ecosystem that serves
+            our community from education to care — because <em
+              class="text-white font-serif">no one should be left behind</em
+            >.
+          </p>
+
+          <div
+            class="flex flex-wrap justify-center gap-6 animate-fade-up stagger-4"
+          >
+            <MagneticButton
+              client:visible
+              as="a"
+              href="/about"
+              className="px-10 py-5 rounded-xl bg-accent-400 text-primary-900 font-sans font-bold text-base hover:shadow-xl hover:shadow-accent-400/20"
+            >
+              Read Our Story
+            </MagneticButton>
+            <MagneticButton
+              client:visible
+              as="a"
+              href="/contact"
+              className="px-10 py-5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white font-sans font-bold text-base hover:bg-white/20"
+            >
+              Partner With Us
+            </MagneticButton>
+          </div>
+        </div>
+      </div>
+    </section>
+  </SmoothScroll>
+</Layout>
