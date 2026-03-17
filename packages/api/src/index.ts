@@ -70,7 +70,12 @@ const corsOrigins = process.env.CORS_ORIGINS
 app.use('*', cors({
   origin: (origin) => {
     if (!origin) return corsOrigins[0] ?? '';
-    if (corsOrigins.includes(origin) || origin.endsWith('.netlify.app')) {
+    if (
+      corsOrigins.includes(origin) ||
+      origin.endsWith('.netlify.app') ||
+      origin.endsWith('.wadeh.in') ||
+      origin === 'https://wadeh.in'
+    ) {
       return origin;
     }
     return corsOrigins[0] ?? '';
