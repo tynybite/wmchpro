@@ -1,17 +1,11 @@
 ---
 const currentPath = Astro.url.pathname;
+import { foundationBrand, foundationInitiatives } from "../lib/site";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-];
-
-const subSites = [
-  { href: "https://wmch.wadeh.in", label: "WMCH College", tag: "Education" },
-  { href: "https://hospital.wadeh.in", label: "Hospital", tag: "Healthcare" },
-  { href: "https://career.wadeh.in", label: "Careers", tag: "Jobs" },
-  { href: "https://medicines.wadeh.in", label: "Medicine", tag: "Pharmacy" },
 ];
 ---
 
@@ -26,17 +20,16 @@ const subSites = [
       class="flex items-center gap-3 no-underline group"
       aria-label="Wadeh Foundation Home"
     >
-      <div
-        class="w-9 h-9 rounded-md bg-primary-600 flex items-center justify-center"
-      >
-        <span class="text-white font-display font-bold text-lg leading-none"
-          >W</span
-        >
-      </div>
+      <img
+        src={foundationBrand.mark}
+        alt={`${foundationBrand.name} logo`}
+        class="w-11 h-11 rounded-xl object-cover ring-1 ring-primary-100 shadow-sm"
+        loading="eager"
+      />
       <div class="flex flex-col">
         <span
           class="font-display font-semibold text-primary-700 text-base leading-tight tracking-tight"
-          >Wadeh</span
+          >{foundationBrand.shortName}</span
         >
         <span
           class="text-[11px] text-muted leading-none tracking-widest uppercase"
@@ -85,19 +78,32 @@ const subSites = [
           class="absolute right-0 top-full pt-2 opacity-0 pointer-events-none group-hover/dropdown:opacity-100 group-hover/dropdown:pointer-events-auto transition-all duration-200"
         >
           <div
-            class="w-64 bg-white rounded-lg border border-border shadow-lg p-2"
+            class="w-80 bg-white rounded-xl border border-border shadow-lg p-2"
           >
             {
-              subSites.map((site) => (
+              foundationInitiatives.map((site) => (
                 <a
                   href={site.href}
                   target="_blank"
                   rel="noopener"
-                  class="flex items-center justify-between px-3 py-2.5 rounded-md no-underline text-sm font-sans text-foreground hover:bg-primary-50 transition-colors duration-150 cursor-pointer"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg no-underline text-sm font-sans text-foreground hover:bg-primary-50 transition-colors duration-150 cursor-pointer"
                 >
-                  <span class="font-medium">{site.label}</span>
-                  <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-accent-400 bg-accent-50 px-2 py-0.5 rounded-full">
-                    {site.tag}
+                  <img
+                    src={site.image}
+                    alt={`${site.label} logo`}
+                    class="w-11 h-11 rounded-lg object-cover shrink-0 border border-border/70"
+                    loading="lazy"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <span class="block font-medium text-foreground truncate">
+                      {site.label}
+                    </span>
+                    <span class="block text-xs text-muted truncate">
+                      {site.tag}
+                    </span>
+                  </div>
+                  <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-accent-500 bg-accent-50 px-2 py-0.5 rounded-full">
+                    Open
                   </span>
                 </a>
               ))
@@ -177,17 +183,25 @@ const subSites = [
           Initiatives
         </p>
         {
-          subSites.map((site) => (
+          foundationInitiatives.map((site) => (
             <a
               href={site.href}
               target="_blank"
               rel="noopener"
-              class="flex items-center justify-between px-4 py-2.5 rounded-md text-sm font-sans text-foreground no-underline hover:bg-primary-50 transition-colors"
+              class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-sans text-foreground no-underline hover:bg-primary-50 transition-colors"
             >
-              <span>{site.label}</span>
-              <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-accent-400">
-                {site.tag}
-              </span>
+              <img
+                src={site.image}
+                alt={`${site.label} logo`}
+                class="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/70"
+                loading="lazy"
+              />
+              <div class="min-w-0 flex-1">
+                <span class="block truncate">{site.label}</span>
+                <span class="block text-[10px] font-sans font-medium tracking-wide uppercase text-accent-400">
+                  {site.tag}
+                </span>
+              </div>
             </a>
           ))
         }

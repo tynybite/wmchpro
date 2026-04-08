@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { foundationBrand } from "../lib/site";
 
 interface Props {
   title: string;
@@ -13,7 +14,7 @@ interface Props {
 const {
   title,
   description = "Wadeh Foundation — Empowering communities through education, healthcare, and social welfare. Nurturing a healthier tomorrow.",
-  image = "/og-image.jpg",
+  image = foundationBrand.metaImage,
   canonical,
   noindex = false,
   schema,
@@ -53,8 +54,8 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
     <meta name="twitter:image" content={new URL(image, Astro.site).href} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/jpeg" href={foundationBrand.mark} />
+    <link rel="apple-touch-icon" href={foundationBrand.mark} />
 
     <!-- Fonts — Sora + Source Serif 4 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,7 +80,7 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
                 url: "https://wadeh.in",
                 logo: {
                   "@type": "ImageObject",
-                  url: new URL("/logo.png", Astro.site).href,
+                  url: new URL(foundationBrand.mark, Astro.site).href,
                 },
                 description: description,
                 sameAs: [],
