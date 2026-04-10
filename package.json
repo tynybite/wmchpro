@@ -17,13 +17,15 @@
     "dev:hospital": "turbo dev --filter=@wmchpro/hospital",
     "dev:career": "turbo dev --filter=@wmchpro/career",
     "dev:medicine": "turbo dev --filter=@wmchpro/medicine",
+    "dev:academy": "turbo dev --filter=@wmchpro/academy",
     "build:wmch": "turbo build --filter=@wmchpro/wmch",
     "build:portal": "turbo build --filter=@wmchpro/portal",
     "build:api": "turbo build --filter=@wmchpro/api",
     "build:foundation": "turbo build --filter=@wmchpro/foundation",
     "build:hospital": "turbo build --filter=@wmchpro/hospital",
     "build:career": "turbo build --filter=@wmchpro/career",
-    "build:medicine": "turbo build --filter=@wmchpro/medicine"
+    "build:medicine": "turbo build --filter=@wmchpro/medicine",
+    "build:academy": "turbo build --filter=@wmchpro/academy"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
