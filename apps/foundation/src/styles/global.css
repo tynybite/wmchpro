@@ -6,9 +6,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Sora", system-ui, sans-serif;
-  --font-body: "Source Serif 4", Georgia, serif;
-  --font-sans: "Sora", system-ui, sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
 
   /* Primary: Rich Forest Green */
   --color-primary-50: hsl(158 30% 97%);
@@ -77,15 +77,15 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-size: 17px;
-    line-height: 1.7;
+    font-size: 16px;
+    line-height: 1.65;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     color: var(--color-primary-700);
   }
 
@@ -237,6 +237,8 @@
   .card-pharmacy:hover { background: hsl(12 60% 97%); }
   .card-medicine { border-left: 4px solid hsl(30 70% 45%); }
   .card-medicine:hover { background: hsl(30 50% 97%); }
+  .card-finance { border-left: 4px solid hsl(210 50% 45%); }
+  .card-finance:hover { background: hsl(210 30% 97%); }
 
   /* Icon backgrounds per category */
   .icon-education { background: hsl(158 35% 92%); color: hsl(158 50% 30%); }
@@ -244,6 +246,7 @@
   .icon-careers { background: hsl(38 50% 92%); color: hsl(38 75% 40%); }
   .icon-pharmacy { background: hsl(12 50% 93%); color: hsl(12 75% 45%); }
   .icon-medicine { background: hsl(30 40% 92%); color: hsl(30 70% 40%); }
+  .icon-finance { background: hsl(210 40% 92%); color: hsl(210 50% 40%); }
 
   /* Image with gradient overlay */
   .img-gradient-overlay {

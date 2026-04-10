@@ -97,9 +97,9 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
                   class="flex items-center gap-3 text-sm text-primary-200 no-underline hover:text-accent-300 transition-colors duration-200"
                 >
                   <div
-                    class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-display font-bold bg-primary-600 text-primary-200"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white overflow-hidden shadow-sm"
                   >
-                    {link.letter}
+                    <img src={link.image} alt={`${link.label} logo`} class="w-full h-full object-cover" />
                   </div>
                   <span>{link.label}</span>
                 </a>

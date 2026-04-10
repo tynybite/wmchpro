@@ -84,13 +84,28 @@ export const foundationInitiatives = [
     color: "hsl(30 70% 45%)",
     letter: "Rx",
   },
+  {
+    href: "#",
+    label: "Wadeh Finance",
+    title: "Wadeh Finance",
+    tag: "Finance",
+    description:
+      "Financial support and educational funding solutions empowering students to pursue their dreams without barriers.",
+    cardClass: "card-finance",
+    iconClass: "icon-finance",
+    icon: "coins",
+    image: "/career.jpeg",
+    color: "hsl(210 50% 45%)",
+    letter: "₹",
+    comingSoon: true,
+  },
 ] as const;
 
 export const impactStats = [
   { value: "1000+", label: "Students Guided", icon: "🎓" },
   { value: "500+", label: "Successful Admissions", icon: "🏫" },
   { value: "2000+", label: "Patients Treated", icon: "🏥" },
-  { value: "5", label: "Divisions Under One Roof", icon: "🤝" },
+  { value: "6", label: "Divisions Under One Roof", icon: "🤝" },
 ];
 
 export const whyChooseUs = [

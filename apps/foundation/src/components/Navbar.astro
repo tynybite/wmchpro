@@ -83,15 +83,18 @@ const links = [
             {
               foundationInitiatives.map((site) => (
                 <a
-                  href={site.href}
-                  target="_blank"
+                  href={"comingSoon" in site && site.comingSoon ? "javascript:void(0)" : site.href}
+                  target={"comingSoon" in site && site.comingSoon ? "_self" : "_blank"}
                   rel="noopener"
-                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg no-underline text-sm font-sans text-foreground hover:bg-primary-50 transition-colors duration-150 cursor-pointer"
+                  class:list={[
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg no-underline text-sm font-sans text-foreground transition-colors duration-150",
+                    "comingSoon" in site && site.comingSoon ? "opacity-75 cursor-default" : "hover:bg-primary-50 cursor-pointer"
+                  ]}
                 >
                   <img
                     src={site.image}
                     alt={`${site.label} logo`}
-                    class="w-11 h-11 rounded-lg object-cover shrink-0 border border-border/70"
+                    class="w-11 h-11 rounded-lg object-cover shrink-0 border border-border/70 bg-white"
                     loading="lazy"
                   />
                   <div class="min-w-0 flex-1">
@@ -102,9 +105,15 @@ const links = [
                       {site.tag}
                     </span>
                   </div>
-                  <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-accent-500 bg-accent-50 px-2 py-0.5 rounded-full">
-                    Open
-                  </span>
+                  {"comingSoon" in site && site.comingSoon ? (
+                    <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-white bg-primary-500 px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-accent-500 bg-accent-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                      Open
+                    </span>
+                  )}
                 </a>
               ))
             }
@@ -185,19 +194,29 @@ const links = [
         {
           foundationInitiatives.map((site) => (
             <a
-              href={site.href}
-              target="_blank"
+              href={"comingSoon" in site && site.comingSoon ? "javascript:void(0)" : site.href}
+              target={"comingSoon" in site && site.comingSoon ? "_self" : "_blank"}
               rel="noopener"
-              class="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-sans text-foreground no-underline hover:bg-primary-50 transition-colors"
+              class:list={[
+                "flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-sans text-foreground no-underline transition-colors",
+                "comingSoon" in site && site.comingSoon ? "opacity-75 cursor-default" : "hover:bg-primary-50"
+              ]}
             >
               <img
                 src={site.image}
                 alt={`${site.label} logo`}
-                class="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/70"
+                class="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/70 bg-white"
                 loading="lazy"
               />
               <div class="min-w-0 flex-1">
-                <span class="block truncate">{site.label}</span>
+                <div class="flex items-center justify-between">
+                  <span class="block truncate">{site.label}</span>
+                  {"comingSoon" in site && site.comingSoon && (
+                    <span class="text-[10px] font-sans font-medium tracking-wide uppercase text-white bg-primary-500 px-2 py-0.5 rounded-full shrink-0 ml-2 shadow-sm">
+                       Coming Soon
+                    </span>
+                  )}
+                </div>
                 <span class="block text-[10px] font-sans font-medium tracking-wide uppercase text-accent-400">
                   {site.tag}
                 </span>
