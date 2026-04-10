@@ -61,7 +61,7 @@ const links = [
         <button
           class="flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-sans font-medium text-muted hover:text-primary-700 hover:bg-primary-50/50 transition-colors duration-200 cursor-pointer"
         >
-          Our Initiatives
+          Our Divisions
           <svg
             class="w-3.5 h-3.5 transition-transform duration-200 group-hover/dropdown:rotate-180"
             fill="none"
@@ -112,12 +112,12 @@ const links = [
         </div>
       </div>
 
-      <!-- Donate Button -->
+      <!-- CTA Buttons -->
       <a
-        href="/donate"
-        class="ml-2 px-5 py-2.5 rounded-full bg-accent-500 text-white text-sm font-sans font-bold shadow-sm hover:shadow-md hover:bg-accent-600 transition-all duration-200"
+        href="#counselling"
+        class="ml-2 px-5 py-2.5 rounded-full bg-primary-500 text-white text-sm font-sans font-bold shadow-sm hover:shadow-md hover:bg-primary-600 transition-all duration-200 no-underline"
       >
-        Donate
+        Free Counselling
       </a>
     </div>
 
@@ -180,7 +180,7 @@ const links = [
         <p
           class="px-4 text-[11px] font-sans font-medium tracking-widest uppercase text-muted mb-2"
         >
-          Initiatives
+          Our Divisions
         </p>
         {
           foundationInitiatives.map((site) => (
@@ -206,12 +206,18 @@ const links = [
           ))
         }
       </div>
-      <div class="pt-3 border-t border-border mt-3 pb-2">
+      <div class="pt-3 border-t border-border mt-3 pb-2 space-y-2">
         <a
-          href="/donate"
-          class="block text-center px-4 py-3 rounded-md bg-accent-500 text-white font-sans font-bold shadow-sm"
+          href="#counselling"
+          class="block text-center px-4 py-3 rounded-md bg-primary-500 text-white font-sans font-bold shadow-sm no-underline"
         >
-          Donate to Foundation
+          🎓 Book Free Counselling
+        </a>
+        <a
+          href="#apply"
+          class="block text-center px-4 py-3 rounded-md bg-accent-500 text-white font-sans font-bold shadow-sm no-underline"
+        >
+          🏫 Apply for Academy
         </a>
       </div>
     </div>

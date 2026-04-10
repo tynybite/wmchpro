@@ -29,6 +29,8 @@
   --color-accent-300: hsl(38 65% 62%);
   --color-accent-400: hsl(38 75% 50%);
   --color-accent-500: hsl(38 80% 42%);
+  --color-accent-600: hsl(38 85% 32%);
+  --color-accent-700: hsl(38 80% 22%);
 
   /* Coral — warm energetic accent */
   --color-coral: hsl(12 75% 58%);
@@ -233,12 +235,15 @@
   .card-careers:hover { background: hsl(38 60% 97%); }
   .card-pharmacy { border-left: 4px solid hsl(12 75% 55%); }
   .card-pharmacy:hover { background: hsl(12 60% 97%); }
+  .card-medicine { border-left: 4px solid hsl(30 70% 45%); }
+  .card-medicine:hover { background: hsl(30 50% 97%); }
 
   /* Icon backgrounds per category */
   .icon-education { background: hsl(158 35% 92%); color: hsl(158 50% 30%); }
   .icon-healthcare { background: hsl(186 30% 92%); color: hsl(186 60% 30%); }
   .icon-careers { background: hsl(38 50% 92%); color: hsl(38 75% 40%); }
   .icon-pharmacy { background: hsl(12 50% 93%); color: hsl(12 75% 45%); }
+  .icon-medicine { background: hsl(30 40% 92%); color: hsl(30 70% 40%); }
 
   /* Image with gradient overlay */
   .img-gradient-overlay {
@@ -257,6 +262,64 @@
   /* Stats counter glow */
   .stat-glow {
     text-shadow: 0 0 30px hsl(38 80% 50% / 0.3);
+  }
+
+  /* ====================== JOURNEY FLOW ====================== */
+  .journey-connector {
+    position: relative;
+  }
+  .journey-connector::after {
+    content: "";
+    position: absolute;
+    top: 24px;
+    left: calc(50% + 28px);
+    width: calc(100% - 56px);
+    height: 2px;
+    background: linear-gradient(90deg, currentColor 60%, transparent 100%);
+    opacity: 0.2;
+  }
+  .journey-connector:last-child::after {
+    display: none;
+  }
+
+  /* ====================== FORM STYLES ====================== */
+  .form-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    font-family: var(--font-sans);
+    background: white;
+    color: var(--color-foreground);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--color-primary-400);
+    box-shadow: 0 0 0 3px hsl(158 50% 35% / 0.12);
+  }
+  .form-input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.6;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    margin-bottom: 6px;
+  }
+
+  /* ====================== URGENCY BANNER ====================== */
+  .urgency-pulse {
+    animation: urgency-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes urgency-glow {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(38 80% 50% / 0.4); }
+    50% { box-shadow: 0 0 0 8px hsl(38 80% 50% / 0); }
   }
 
   /* ==================== ANIMATIONS ==================== */
@@ -386,6 +449,16 @@
   .reveal-right.visible {
     opacity: 1;
     transform: translateX(0);
+  }
+
+  /* Count-up animation */
+  @keyframes count-pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-count-pop {
+    animation: count-pop 0.6s var(--ease-spring) both;
   }
 
   @media (prefers-reduced-motion: reduce) {

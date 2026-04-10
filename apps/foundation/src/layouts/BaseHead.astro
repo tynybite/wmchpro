@@ -9,20 +9,22 @@ interface Props {
   canonical?: string;
   noindex?: boolean;
   schema?: object;
+  keywords?: string;
 }
 
 const {
   title,
-  description = "Wadeh Foundation — Empowering communities through education, healthcare, and social welfare. Nurturing a healthier tomorrow.",
+  description = foundationBrand.metaDescription,
   image = foundationBrand.metaImage,
   canonical,
   noindex = false,
   schema,
+  keywords = foundationBrand.keywords,
 } = Astro.props;
 
 const siteName = "Wadeh Foundation";
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+const fullTitle = title === siteName ? foundationBrand.metaTitle : `${title} | ${siteName}`;
 ---
 
 <!doctype html>
@@ -35,6 +37,7 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
     <!-- Primary Meta -->
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
