@@ -1,163 +1,643 @@
 ---
-import "../styles/global.css";
+import BaseHead from "../layouts/BaseHead.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+
+const services = [
+  {
+    title: "Stream selection after 10th",
+    description: "Science, Commerce, or Arts — we analyze your strengths, interests, and long-term goals to guide you toward the right stream with confidence.",
+    features: ["Interest & aptitude analysis", "Future career mapping", "Subject combination guidance"],
+    accentColor: "var(--color-primary-600)",
+    iconBg: "hsl(206 55% 95%)",
+  },
+  {
+    title: "Career planning after 12th",
+    description: "A complete career roadmap based on your profile — covering every option from professional degrees to entrepreneurship and international education.",
+    features: ["Career roadmap creation", "Industry & market insights", "Long-term planning support"],
+    accentColor: "var(--color-primary-600)",
+    iconBg: "hsl(206 55% 95%)",
+  },
+  {
+    title: "College admission support",
+    description: "We don't just advise — we actively help you apply, shortlist colleges, complete documentation, and secure admission in the right institution.",
+    features: ["College shortlisting", "Application process help", "Full admission assistance"],
+    accentColor: "var(--color-primary-600)",
+    iconBg: "hsl(206 55% 95%)",
+  },
+  {
+    title: "Study abroad guidance",
+    description: "Planning to study outside India? We guide you through country selection, course shortlisting, application process, and full documentation support.",
+    features: ["Country & course selection", "University application support", "Visa & documentation guidance"],
+    accentColor: "hsl(200 50% 45%)",
+    iconBg: "hsl(200 40% 94%)",
+    badge: "International",
+  },
+  {
+    title: "Job & business direction",
+    description: "For graduates and working professionals looking for clarity — we help build a career execution strategy for jobs, business launches, or professional growth.",
+    features: ["Career execution strategy", "Job preparation guidance", "Business mindset training"],
+    accentColor: "var(--color-primary-600)",
+    iconBg: "hsl(206 55% 95%)",
+  },
+];
+
+const careerPaths = [
+  {
+    title: "Medical",
+    description: "MBBS, BDS, Pharmacy, Nursing, Allied Health",
+    color: "hsl(8 55% 94%)",
+    iconColor: "hsl(8 60% 48%)",
+    icon: "M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5",
+  },
+  {
+    title: "Engineering",
+    description: "B.Tech, Diploma, Architecture, Design",
+    color: "hsl(206 55% 95%)",
+    iconColor: "hsl(206 55% 40%)",
+    icon: "M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z",
+  },
+  {
+    title: "Business",
+    description: "BBA, MBA, Entrepreneurship, Finance",
+    color: "hsl(155 30% 93%)",
+    iconColor: "hsl(155 45% 32%)",
+    icon: "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z",
+  },
+  {
+    title: "Government jobs",
+    description: "UPSC, SSC, Banking, Railways, State PSC",
+    color: "hsl(34 60% 93%)",
+    iconColor: "hsl(34 65% 38%)",
+    icon: "M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z",
+  },
+  {
+    title: "Arts & humanities",
+    description: "Law, Journalism, Psychology, Social Work",
+    color: "hsl(260 30% 95%)",
+    iconColor: "hsl(260 35% 45%)",
+    icon: "M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25",
+  },
+  {
+    title: "International education",
+    description: "USA, UK, Canada, Australia, Germany",
+    color: "hsl(206 55% 95%)",
+    iconColor: "hsl(206 55% 35%)",
+    icon: "M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418",
+    popular: true,
+  },
+];
+
+const whyUs = [
+  { title: "Personalized career roadmap", description: "No two students are the same. Every student gets a customized plan built around their unique strengths and goals." },
+  { title: "Expert counsellors", description: "Real guidance based on experience, market demand, and current industry knowledge — not textbook advice." },
+  { title: "End-to-end support", description: "From the first decision to final admission — we are with you at every step, not just the beginning." },
+  { title: "Strong partner network", description: "Access to a trusted network of colleges, institutions, and universities — in India and abroad." },
+  { title: "Future-focused approach", description: "We guide you for long-term success — considering industry trends, job markets, and future opportunities." },
+  { title: "Part of Wadeh ecosystem", description: "Backed by Wadeh Foundation — seamlessly connected to Academy, College, Hospital, and Medicine divisions." },
+];
+
+const testimonials = [
+  { initials: "AR", name: "Aarav R.", role: "Now studying B.Tech, NIT", quote: "I had no idea what to do after 12th. After one session with Wadeh Careers, I had a complete roadmap. Got into NIT this year." },
+  { initials: "PS", name: "Priya S.", role: "Studying in Canada", quote: "The study abroad guidance was exceptional. They handled every detail from university selection to visa documentation. Stress-free process." },
+  { initials: "MK", name: "Mohit K.", role: "Cleared UPSC Prelims", quote: "Chosen Commerce after 10th on their advice. Pivoted to UPSC preparation with their support. Cleared prelims in my first attempt." },
+];
+
+const stats = [
+  { value: "500+", label: "Successful admissions" },
+  { value: "1000+", label: "Students counselled" },
+  { value: "10+", label: "Countries covered abroad" },
+  { value: "High", label: "Student satisfaction rate" },
+];
+
+const problems = [
+  "Confused between Science, Commerce, or Arts after 10th?",
+  "Don't know which career is actually right for your strengths?",
+  "Worried about choosing the wrong college or course?",
+  "No clear roadmap after 12th — and everyone gives different advice?",
+];
 ---
 
-<!doctype html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Careers | Wadeh Foundation — Coming Soon</title>
-    <meta
-      name="description"
-      content="Wadeh Foundation Careers portal is launching soon. Join our team of educators, medical professionals, and administrators."
-    />
-    <link rel="canonical" href="https://career.wadeh.in" />
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Careers | Wadeh Foundation — Coming Soon"
-    />
-    <meta
-      property="og:description"
-      content="Wadeh Foundation Careers portal is launching soon. Join our team."
-    />
-    <meta property="og:url" content="https://career.wadeh.in" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body
-    class="min-h-screen flex flex-col items-center justify-center px-6"
-    style="background: hsl(42 40% 98%); font-family: 'Sora', system-ui, sans-serif;"
+<BaseHead title="Wadeh Careers — Expert Career Counselling After 10th & 12th" description="Confused after 10th or 12th? Get expert career counselling, personalized career roadmaps, college admission support, and study abroad guidance from Wadeh Careers.">
+  <Navbar />
+
+  <main class="pt-[60px]">
+    <!-- ════════════════════════════════════════
+         HERO
+         ════════════════════════════════════════ -->
+    <section class="relative overflow-hidden" style="background: linear-gradient(175deg, hsl(206 55% 95%) 0%, hsl(34 50% 96%) 50%, var(--color-background) 100%);">
+      <!-- Decorative elements -->
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none" style="background: radial-gradient(circle at 70% 30%, hsl(206 55% 32% / 0.05) 0%, transparent 60%);"></div>
+      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] pointer-events-none" style="background: radial-gradient(circle at 30% 70%, hsl(34 70% 50% / 0.06) 0%, transparent 60%);"></div>
+      <!-- Fine grid pattern -->
+      <div class="absolute inset-0 pointer-events-none" style="background-image: linear-gradient(hsl(206 30% 70% / 0.08) 1px, transparent 1px), linear-gradient(90deg, hsl(206 30% 70% / 0.08) 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+      <div class="container-wide relative" style="padding: 80px 1.5rem 64px;">
+        <div class="max-w-[640px]">
+          <div class="animate-fade-up" style="animation-delay: 0ms;">
+            <span class="badge badge-blue mb-5">Expert Career Counselling — After 10th & 12th</span>
+          </div>
+
+          <h1 class="animate-fade-up mb-5" style="font-size: clamp(28px, 5vw, 40px); animation-delay: 80ms;">
+            Confused after 10th or 12th?
+            <span style="color: var(--color-primary-600); display: block; margin-top: 4px;">We guide your future.</span>
+          </h1>
+
+          <p class="animate-fade-up text-base sm:text-lg leading-relaxed mb-2" style="color: var(--color-muted); max-width: 560px; animation-delay: 160ms;">
+            Get expert career counselling, choose the right path, and secure your future with clarity and confidence — backed by real experience and market knowledge.
+          </p>
+
+          <p class="animate-fade-up text-sm font-medium mb-8" style="color: var(--color-primary-700); animation-delay: 200ms;">
+            Don't guess your career — plan it with experts.
+          </p>
+
+          <div class="animate-fade-up flex flex-wrap gap-3 mb-12" style="animation-delay: 260ms;">
+            <button class="btn-primary" onclick="document.getElementById('counselling').scrollIntoView({behavior:'smooth'})">
+              Book Free Counselling
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+            <button class="btn-secondary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">
+              Explore Services
+            </button>
+            <a href="https://wa.me/919564400943" target="_blank" rel="noopener" class="btn-whatsapp">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+              Chat on WhatsApp
+            </a>
+          </div>
+
+          <div class="animate-fade-up flex flex-wrap gap-6" style="animation-delay: 340ms;">
+            {["500+ Successful Admissions", "Expert Counsellors", "Proven Career Paths"].map(item => (
+              <div class="flex items-center gap-2">
+                <div class="dot" style="background: var(--color-primary-600);"></div>
+                <span class="text-[13px] font-medium" style="color: var(--color-primary-700);">{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         PROBLEM / SOLUTION
+         ════════════════════════════════════════ -->
+    <section class="section-padding">
+      <div class="container-wide">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <!-- Problem -->
+          <div class="reveal">
+            <span class="badge badge-coral mb-4">The real problem</span>
+            <h2 class="mb-4" style="font-size: clamp(22px, 3.5vw, 28px);">Are you facing this?</h2>
+            <p class="text-[15px] leading-relaxed mb-6" style="color: var(--color-muted);">
+              Most students finish 10th or 12th without a clear plan. The confusion is real — and the cost of choosing wrong is years of your life.
+            </p>
+            <div class="flex flex-col gap-3">
+              {problems.map(problem => (
+                <div class="flex gap-3 items-start p-4 rounded-lg" style="background: var(--color-coral-light); border: 1px solid var(--color-coral-border);">
+                  <div class="problem-dot"></div>
+                  <p class="text-[13px] leading-relaxed m-0" style="color: hsl(8 50% 28%);">{problem}</p>
+                </div>
+              ))}
+              <div class="p-4 rounded-lg" style="background: hsl(206 55% 95%); border: 1px solid hsl(206 45% 82%);">
+                <p class="text-[13px] font-medium m-0" style="color: hsl(208 60% 28%);">
+                  You're not alone. The difference is getting the right guidance at the right time.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solution -->
+          <div class="reveal" style="transition-delay: 120ms;">
+            <span class="badge badge-blue mb-4">Our solution</span>
+            <h2 class="mb-4" style="font-size: clamp(22px, 3.5vw, 28px);">We turn confusion into clarity</h2>
+            <p class="text-[15px] leading-relaxed mb-4" style="color: var(--color-muted);">
+              Wadeh Careers is designed to help students make the right career decisions based on their interests, strengths, and real future opportunities — not just what's popular.
+            </p>
+            <p class="text-[15px] leading-relaxed mb-6" style="color: var(--color-muted);">
+              We don't give generic advice. We create a clear, step-by-step career roadmap built specifically for you.
+            </p>
+            <div class="p-5 rounded-lg" style="background: var(--color-surface); border: 1px solid var(--color-border);">
+              <p class="text-[13px] font-semibold mb-3" style="color: var(--color-foreground);">What you get from us:</p>
+              <div class="flex flex-col gap-2.5">
+                {["Personalized career roadmap", "Stream & subject guidance", "College admission support", "Study abroad guidance", "Job & business direction"].map(item => (
+                  <div class="flex items-center gap-2.5">
+                    <div class="dot" style="background: var(--color-primary-600);"></div>
+                    <span class="text-[13px]" style="color: var(--color-foreground);">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         SERVICES
+         ════════════════════════════════════════ -->
+    <section id="services" class="section-padding" style="background: var(--color-surface);">
+      <div class="container-wide">
+        <div class="text-center mb-12 reveal">
+          <span class="badge badge-blue mb-3">Our Services</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);" class="mb-3">Complete career support system</h2>
+          <p class="text-[15px] mx-auto" style="color: var(--color-muted); max-width: 520px;">
+            From choosing a stream after 10th to securing admission abroad — we support every step of your career journey.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {services.map((service, i) => (
+            <div class={`card reveal stagger-${i + 1}`} style={`border-top: 3px solid ${service.accentColor};`}>
+              <div class="icon-box mb-3" style={`background: ${service.iconBg};`}>
+                <div class="w-[18px] h-[18px] rounded-sm" style={`background: ${service.accentColor};`}></div>
+              </div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <h3 class="text-[15px] m-0" style="font-family: var(--font-body); font-weight: 600; color: var(--color-foreground);">{service.title}</h3>
+                {service.badge && (
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full" style="background: hsl(200 40% 94%); color: hsl(200 50% 30%); border: 1px solid hsl(200 35% 80%);">{service.badge}</span>
+                )}
+              </div>
+              <p class="text-[13px] leading-relaxed mb-3" style="color: var(--color-muted);">{service.description}</p>
+              <div class="flex flex-col gap-1.5">
+                {service.features.map(f => (
+                  <div class="flex items-center gap-2">
+                    <div class="w-[5px] h-[5px] rounded-full flex-shrink-0" style={`background: ${service.accentColor};`}></div>
+                    <span class="text-[12px]" style="color: var(--color-muted);">{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         CAREER PATHS
+         ════════════════════════════════════════ -->
+    <section id="career-paths" class="section-padding">
+      <div class="container-wide">
+        <div class="text-center mb-12 reveal">
+          <span class="badge badge-blue mb-3">Career paths we cover</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);" class="mb-3">Explore multiple career options</h2>
+          <p class="text-[15px] mx-auto" style="color: var(--color-muted); max-width: 520px;">
+            We help you choose the right path — not just a popular one. Our counsellors cover a wide range of industries and fields.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {careerPaths.map((path, i) => (
+            <div
+              class={`card reveal stagger-${i + 1} text-center relative`}
+              style={path.popular ? "border: 2px solid hsl(206 45% 75%);" : ""}
+            >
+              {path.popular && (
+                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2">
+                  <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full" style="background: hsl(206 55% 95%); color: hsl(208 60% 28%); border: 1px solid hsl(206 45% 82%);">Popular</span>
+                </div>
+              )}
+              <div class="w-10 h-10 rounded-lg mx-auto mb-2.5 flex items-center justify-center" style={`background: ${path.color};`}>
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke={path.iconColor}>
+                  <path stroke-linecap="round" stroke-linejoin="round" d={path.icon} />
+                </svg>
+              </div>
+              <h3 class="text-[13px] font-semibold mb-1" style="font-family: var(--font-body); color: var(--color-foreground);">{path.title}</h3>
+              <p class="text-[11px] leading-snug" style="color: var(--color-muted);">{path.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         WHY CHOOSE US
+         ════════════════════════════════════════ -->
+    <section class="section-padding" style="background: var(--color-surface);">
+      <div class="container-wide">
+        <div class="text-center mb-12 reveal">
+          <span class="badge badge-blue mb-3">Why choose us</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);">Guidance that actually works</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {whyUs.map((item, i) => (
+            <div class={`card reveal stagger-${i + 1}`}>
+              <div class="divider-accent mb-4"></div>
+              <h3 class="text-[15px] font-semibold mb-2" style="font-family: var(--font-body); color: var(--color-foreground);">{item.title}</h3>
+              <p class="text-[13px] leading-relaxed" style="color: var(--color-muted);">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         SOCIAL PROOF — Stats + Testimonials
+         ════════════════════════════════════════ -->
+    <section class="section-padding">
+      <div class="container-wide">
+        <div class="text-center mb-10 reveal">
+          <span class="badge badge-blue mb-3">Real results</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);">Real students. Real results.</h2>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-12">
+          {stats.map((stat, i) => (
+            <div class={`reveal stagger-${i + 1} text-center p-6 rounded-xl`} style="background: var(--color-surface);">
+              <div class="stat-number mb-1">{stat.value}</div>
+              <p class="text-[13px]" style="color: var(--color-muted);">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Testimonials -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {testimonials.map((t, i) => (
+            <div class={`card reveal stagger-${i + 1}`}>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="avatar" style="background: hsl(206 55% 95%); color: hsl(208 60% 28%);">
+                  {t.initials}
+                </div>
+                <div>
+                  <p class="text-[14px] font-semibold m-0" style="color: var(--color-foreground);">{t.name}</p>
+                  <p class="text-[12px] m-0" style="color: var(--color-muted);">{t.role}</p>
+                </div>
+              </div>
+              <p class="text-[13px] italic leading-relaxed" style="color: var(--color-muted);">
+                "{t.quote}"
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         HOW IT WORKS
+         ════════════════════════════════════════ -->
+    <section class="section-padding" style="background: var(--color-surface);">
+      <div class="container-wide">
+        <div class="text-center mb-12 reveal">
+          <span class="badge badge-blue mb-3">How it works</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);" class="mb-3">Simple 3-step process</h2>
+          <p class="text-[15px] mx-auto" style="color: var(--color-muted); max-width: 480px;">
+            From confusion to a clear career plan — in as little as one conversation with our experts.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { step: "1", title: "Book free counselling", description: "Fill a short form or chat on WhatsApp. Our team schedules a call at a time that works for you — no payment required." },
+            { step: "2", title: "Get your career plan", description: "Our counsellor builds a detailed, personalized career roadmap based on your profile, strengths, and aspirations." },
+            { step: "3", title: "Take action", description: "We support your execution — from college applications and admission paperwork to study abroad documentation and beyond." },
+          ].map((item, i) => (
+            <div class={`card reveal stagger-${i + 1} text-center`}>
+              <div class="step-circle mx-auto mb-5">{item.step}</div>
+              <h3 class="text-[15px] font-semibold mb-2" style="font-family: var(--font-body); color: var(--color-foreground);">{item.title}</h3>
+              <p class="text-[13px] leading-relaxed" style="color: var(--color-muted);">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         URGENCY BANNER
+         ════════════════════════════════════════ -->
+    <div class="py-4 px-6 text-center" style="background: hsl(34 60% 93%); border-top: 1px solid hsl(34 45% 82%); border-bottom: 1px solid hsl(34 45% 82%);">
+      <p class="text-[14px] font-medium m-0" style="color: hsl(34 55% 25%);">
+        Counselling slots are limited. Early guidance leads to better career decisions — don't delay.
+      </p>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         BOOKING FORM
+         ════════════════════════════════════════ -->
+    <section id="counselling" class="section-padding">
+      <div class="container-narrow">
+        <div class="text-center mb-8 reveal">
+          <span class="badge badge-green mb-3">100% Free</span>
+          <h2 style="font-size: clamp(22px, 3.5vw, 28px);" class="mb-3">Get your career roadmap — free</h2>
+          <p class="text-[15px]" style="color: var(--color-muted);">
+            Don't waste years in confusion. Talk to our expert today and get complete clarity on your career path.
+          </p>
+        </div>
+
+        <div class="card reveal max-w-[560px] mx-auto" style="padding: 32px;">
+          <!-- Success banner (hidden by default) -->
+          <div id="form-success" class="form-success-banner mb-4">
+            <svg class="w-5 h-5 inline-block mr-1.5 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Thank you! We've received your request. Our team will contact you within 2 hours.
+          </div>
+
+          <form id="counselling-form" class="flex flex-col gap-4" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="input-name">Your name</label>
+              <input type="text" id="input-name" class="form-input" placeholder="Enter your full name" required minlength="2" autocomplete="name" />
+              <p class="field-error" id="error-name">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                Please enter your full name
+              </p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-phone">Phone number</label>
+              <input type="tel" id="input-phone" class="form-input" placeholder="+91 00000 00000" required inputmode="numeric" autocomplete="tel" />
+              <p class="field-error" id="error-phone">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                Please enter a valid phone number (10+ digits)
+              </p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-level">Current level</label>
+              <select id="input-level" class="form-input" required>
+                <option value="">Select your current level</option>
+                <option>Class 10 (just appeared)</option>
+                <option>Class 11–12</option>
+                <option>Class 12 (just appeared)</option>
+                <option>Graduate</option>
+                <option>Working professional</option>
+              </select>
+              <p class="field-error" id="error-level">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                Please select your current level
+              </p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-service">What do you need help with?</label>
+              <select id="input-service" class="form-input" required>
+                <option value="">Select a service</option>
+                <option>Stream selection after 10th</option>
+                <option>Career planning after 12th</option>
+                <option>College admission support</option>
+                <option>Study abroad guidance</option>
+                <option>Job / business direction</option>
+                <option>Not sure — need overall guidance</option>
+              </select>
+              <p class="field-error" id="error-service">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                Please select a service
+              </p>
+            </div>
+            <button type="submit" id="submit-btn" class="btn-whatsapp justify-center w-full" style="padding: 14px; font-size: 15px;">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+              <span id="submit-text">Send via WhatsApp</span>
+            </button>
+          </form>
+          <p class="text-[12px] text-center mt-4" style="color: var(--color-muted);">
+            Your information is safe with us. We typically respond within 2 hours.
+          </p>
+        </div>
+
+        <!-- Form validation script -->
+        <script>
+          const form = document.getElementById("counselling-form") as HTMLFormElement | null;
+          const successBanner = document.getElementById("form-success");
+          const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+          const submitText = document.getElementById("submit-text");
+
+          interface FormField {
+            input: HTMLInputElement | HTMLSelectElement;
+            error: HTMLElement;
+            validate: (v: string) => boolean;
+          }
+
+          const fields: FormField[] = [
+            {
+              input: document.getElementById("input-name") as HTMLInputElement,
+              error: document.getElementById("error-name") as HTMLElement,
+              validate: (v: string) => v.trim().length >= 2,
+            },
+            {
+              input: document.getElementById("input-phone") as HTMLInputElement,
+              error: document.getElementById("error-phone") as HTMLElement,
+              validate: (v: string) => /^\+?\d{10,13}$/.test(v.replace(/[\s\-]/g, "")),
+            },
+            {
+              input: document.getElementById("input-level") as HTMLSelectElement,
+              error: document.getElementById("error-level") as HTMLElement,
+              validate: (v: string) => v.trim() !== "",
+            },
+            {
+              input: document.getElementById("input-service") as HTMLSelectElement,
+              error: document.getElementById("error-service") as HTMLElement,
+              validate: (v: string) => v.trim() !== "",
+            },
+          ];
+
+          // Clear error on input change
+          fields.forEach(({ input, error }) => {
+            if (!input || !error) return;
+            const clearError = () => {
+              input.classList.remove("input-error");
+              input.classList.add("input-success");
+              error.classList.remove("visible");
+            };
+            input.addEventListener("input", clearError);
+            input.addEventListener("change", clearError);
+          });
+
+          form?.addEventListener("submit", (e: Event) => {
+            e.preventDefault();
+
+            let firstError: HTMLElement | null = null;
+            let hasErrors = false;
+
+            fields.forEach(({ input, error, validate }) => {
+              if (!input || !error) return;
+              const valid = validate(input.value);
+              input.classList.toggle("input-error", !valid);
+              input.classList.toggle("input-success", valid);
+              error.classList.toggle("visible", !valid);
+
+              if (!valid && !firstError) {
+                firstError = input;
+                hasErrors = true;
+              }
+            });
+
+            if (hasErrors && firstError) {
+              (firstError as HTMLElement).focus();
+              (firstError as HTMLElement).closest(".form-group")?.classList.add("shake");
+              setTimeout(() => {
+                (firstError as HTMLElement).closest(".form-group")?.classList.remove("shake");
+              }, 400);
+              return;
+            }
+
+            // Collect form data
+            const name = (document.getElementById("input-name") as HTMLInputElement)?.value.trim() ?? "";
+            const phone = (document.getElementById("input-phone") as HTMLInputElement)?.value.trim() ?? "";
+            const level = (document.getElementById("input-level") as HTMLSelectElement)?.value ?? "";
+            const service = (document.getElementById("input-service") as HTMLSelectElement)?.value ?? "";
+
+            // Build WhatsApp message
+            const message = encodeURIComponent(
+              `Hi, I'd like career counselling.\n\nName: ${name}\nPhone: ${phone}\nCurrent level: ${level}\nHelp needed: ${service}`
+            );
+
+            // Show success state
+            if (form) form.style.display = "none";
+            if (successBanner) successBanner.classList.add("visible");
+
+            // Open WhatsApp with pre-filled message
+            window.open(`https://wa.me/919564400943?text=${message}`, "_blank");
+          });
+        </script>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ════════════════════════════════════════
+         CTA BANNER
+         ════════════════════════════════════════ -->
+    <section class="py-10 px-6" style="background: linear-gradient(135deg, hsl(206 55% 94%) 0%, hsl(34 50% 95%) 100%);">
+      <div class="container-wide flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <p class="text-[13px] font-semibold mb-1" style="color: var(--color-primary-600);">
+            100% Career Clarity System — No Confusion, Only Direction
+          </p>
+          <h2 class="text-xl mb-1" style="font-size: 22px;">Ready to plan your future?</h2>
+          <p class="text-[14px]" style="color: var(--color-muted);">Speak to an expert today. It's completely free.</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <button class="btn-primary" onclick="document.getElementById('counselling').scrollIntoView({behavior:'smooth'})">
+            Book Free Counselling
+          </button>
+          <a href="https://wa.me/919564400943" target="_blank" rel="noopener" class="btn-whatsapp">
+            WhatsApp Now
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating WhatsApp button -->
+  <a
+    href="https://wa.me/919564400943"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+    style="background: #25D366; box-shadow: 0 4px 20px hsl(142 70% 35% / 0.35);"
+    aria-label="Chat on WhatsApp"
+    id="whatsapp-fab"
   >
-    <!-- Decorative grid -->
-    <div
-      class="fixed inset-0 pointer-events-none opacity-[0.03]"
-      style="background-image: linear-gradient(hsl(165 30% 22%) 1px, transparent 1px), linear-gradient(90deg, hsl(165 30% 22%) 1px, transparent 1px); background-size: 80px 80px;"
-    >
-    </div>
+    <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+    </svg>
+  </a>
 
-    <!-- Decorative gradient blobs -->
-    <div
-      class="fixed top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full pointer-events-none"
-      style="background: radial-gradient(circle, hsl(40 60% 50% / 0.06) 0%, transparent 70%);"
-    >
-    </div>
-    <div
-      class="fixed bottom-[-15%] left-[-10%] w-[500px] h-[500px] rounded-full pointer-events-none"
-      style="background: radial-gradient(circle, hsl(165 30% 30% / 0.05) 0%, transparent 70%);"
-    >
-    </div>
-
-    <main class="relative z-10 text-center max-w-xl">
-      <!-- Logo mark -->
-      <div
-        class="w-14 h-14 rounded-xl mx-auto mb-8 flex items-center justify-center"
-        style="background: hsl(165 30% 22%);"
-      >
-        <svg
-          class="w-7 h-7 text-white"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="1.5"
-          ><path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z"
-          ></path></svg
-        >
-      </div>
-
-      <!-- Badge -->
-      <div
-        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8"
-        style="background: hsl(40 60% 50% / 0.1); border: 1px solid hsl(40 60% 50% / 0.2);"
-      >
-        <span
-          class="w-2 h-2 rounded-full animate-pulse"
-          style="background: hsl(40 60% 42%);"></span>
-        <span
-          class="text-xs font-medium tracking-widest uppercase"
-          style="color: hsl(40 60% 35%);">Coming Soon</span
-        >
-      </div>
-
-      <h1
-        class="text-4xl sm:text-5xl font-bold mb-5 leading-[1.1] tracking-tight"
-        style="color: hsl(165 30% 14%);"
-      >
-        Build your career<br />with <span style="color: hsl(40 60% 42%);"
-          >Wadeh</span
-        >
-      </h1>
-
-      <p
-        class="text-base sm:text-lg leading-relaxed mb-10"
-        style="color: hsl(210 10% 45%);"
-      >
-        We're building a careers portal to connect talented educators, medical
-        professionals, and administrators with meaningful opportunities at the
-        Wadeh Foundation.
-      </p>
-
-      <!-- CTA back to main site -->
-      <div class="flex flex-wrap gap-3 justify-center">
-        <a
-          href="https://wadeh.in"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-medium no-underline transition-all duration-200 hover:opacity-90"
-          style="background: hsl(165 30% 22%);"
-        >
-          Visit Wadeh Foundation
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2"
-            ><path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path></svg
-          >
-        </a>
-        <a
-          href="https://wmch.wadeh.in"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium no-underline transition-all duration-200 hover:opacity-80"
-          style="background: white; border: 1px solid hsl(210 20% 88%); color: hsl(165 30% 22%);"
-        >
-          WMCH College
-        </a>
-      </div>
-
-      <!-- Footer -->
-      <p class="mt-16 text-xs" style="color: hsl(210 10% 60%);">
-        A <a
-          href="https://wadeh.in"
-          class="no-underline hover:underline"
-          style="color: hsl(40 60% 42%);">Wadeh Foundation</a
-        > Initiative
-      </p>
-    </main>
-
-    <style>
-      @keyframes pulse {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.4;
-        }
-      }
-      .animate-pulse {
-        animation: pulse 2s ease-in-out infinite;
-      }
-    </style>
-  </body>
-</html>
+  <Footer />
+</BaseHead>
