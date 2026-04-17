@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { foundationBrand } from "../lib/site";
+import { heroImage } from "../lib/images";
 
 interface Props {
   title: string;
@@ -57,16 +58,21 @@ const fullTitle = title === siteName ? foundationBrand.metaTitle : `${title} | $
     <meta name="twitter:image" content={new URL(image, Astro.site).href} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href={foundationBrand.mark} />
-    <link rel="apple-touch-icon" href={foundationBrand.mark} />
+    <link rel="icon" type="image/jpeg" href="/optimized/foundation-icon-96.jpg" />
+    <link rel="apple-touch-icon" href="/optimized/foundation-icon-180.jpg" />
 
-    <!-- Fonts — DM Serif Display + DM Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Preload critical first-view resources -->
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="image"
+      href={heroImage.src}
+      imagesrcset={heroImage.srcSet}
+      imagesizes={heroImage.sizes}
+      type="image/webp"
+      fetchpriority="high"
     />
+    <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/dm-serif-display-latin-400-normal.woff2" type="font/woff2" crossorigin />
 
     <!-- JSON-LD Schema -->
     {
@@ -83,7 +89,7 @@ const fullTitle = title === siteName ? foundationBrand.metaTitle : `${title} | $
                 url: "https://wadeh.in",
                 logo: {
                   "@type": "ImageObject",
-                  url: new URL(foundationBrand.mark, Astro.site).href,
+                  url: new URL("/optimized/foundation-icon-180.jpg", Astro.site).href,
                 },
                 description: description,
                 sameAs: [],

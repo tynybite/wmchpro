@@ -1,10 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { SmoothScroll } from "../components/ui/SmoothScroll";
-import { AnimatedHeading } from "../components/ui/AnimatedHeading";
-import { ParallaxImage } from "../components/ui/ParallaxImage";
-import { MagneticButton } from "../components/ui/MagneticButton";
-import { RevealGroup, RevealItem } from "../components/ui/RevealGroup";
 import { contactInfo } from "@wmchpro/data";
 import {
   foundationBrand,
@@ -13,13 +8,22 @@ import {
   whyChooseUs,
   journeySteps,
 } from "../lib/site";
+import {
+  getCardImage,
+  getLogoImage,
+  heroImage,
+  studentsLabImage,
+} from "../lib/images";
 
 const whyIcons: Record<string, string> = {
   route: "M9 6l6 6-6 6",
-  "user-check": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8m11 .5l2 2-4 4",
+  "user-check":
+    "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8m11 .5l2 2-4 4",
   "shield-check": "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10M9 12l2 2 4-4",
-  target: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
-  "heart-handshake": "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z",
+  target:
+    "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+  "heart-handshake":
+    "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z",
   layers: "M12 2L2 7l10 5 10-5-10-5M2 17l10 5 10-5M2 12l10 5 10-5",
 };
 ---
@@ -29,479 +33,233 @@ const whyIcons: Record<string, string> = {
   description={foundationBrand.metaDescription}
   image={foundationBrand.metaImage}
 >
-  <SmoothScroll client:load>
-    <!-- ========== HERO SECTION ========== -->
-    <section
-      class="relative min-h-[92vh] flex items-center overflow-hidden hero-gradient grain border-b border-border"
-      id="hero"
-    >
-      <div class="orb orb-green w-[600px] h-[600px] -top-32 -left-32"></div>
+  <!-- ========== HERO SECTION ========== -->
+  <section
+    class="relative min-h-[92vh] flex items-center overflow-hidden border-b border-border"
+    style="background: linear-gradient(135deg, #ededfa 0%, #FFFFFF 50%, #f5f5f5 100%);"
+    id="hero"
+  >
+    <div class="container-wide relative z-10 pt-32 pb-24 w-full">
       <div
-        class="orb orb-gold w-[500px] h-[500px] bottom-0 right-[-10%]"
-        style="animation-delay: -4s;"
+        class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center"
       >
-      </div>
-      <div class="absolute inset-0 grid-pattern opacity-30 pointer-events-none">
-      </div>
-
-      <div class="container-wide relative z-10 pt-32 pb-24 w-full">
-        <div
-          class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center"
-        >
-          <!-- Text -->
-          <div>
-            <div
-              class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-accent-200 mb-8 animate-fade-up shimmer"
-            >
-              <span
-                class="relative w-2.5 h-2.5 rounded-full bg-accent-400 animate-pulse-ring"
-              ></span>
-              <span
-                class="text-xs font-sans font-semibold text-primary-600 tracking-widest uppercase"
-                >India's First Integrated Education & Healthcare Ecosystem</span
-              >
-            </div>
-
-            <AnimatedHeading
-              client:load
-              text="From School to Career to Healthcare — We Build Your Future"
-              className="text-5xl sm:text-6xl lg:text-[4.25rem] font-display font-bold text-primary-800 leading-[1.05] mb-8"
-              gradientWordIndex={7}
-              delay={3}
-            />
-
-            <p
-              class="text-lg sm:text-xl text-muted leading-relaxed max-w-xl mb-4 animate-fade-up stagger-4"
-            >
-              Wadeh Foundation guides students from early education to career
-              success — with complete healthcare support along every step of the
-              journey.
-            </p>
-
-            <p
-              class="text-base font-sans font-semibold text-primary-500 mb-12 animate-fade-up stagger-4"
-            >
-              We don't just educate — we take responsibility for your future.
-            </p>
-
-            <div class="flex flex-wrap gap-4 animate-fade-up stagger-5">
-              <MagneticButton
-                client:load
-                as="a"
-                href="#counselling"
-                className="px-6 py-3.5 rounded-xl bg-primary-500 text-white font-sans font-bold text-sm hover:shadow-xl hover:shadow-primary-500/20"
-              >
-                🎓 Book Free Career Counselling
-              </MagneticButton>
-              <MagneticButton
-                client:load
-                as="a"
-                href="#apply"
-                className="px-6 py-3.5 rounded-xl bg-white/50 backdrop-blur-md border border-border text-primary-700 font-sans font-bold text-sm hover:bg-white/80 hover:shadow-lg"
-              >
-                🏫 Apply for Academy
-              </MagneticButton>
-              <MagneticButton
-                client:load
-                as="a"
-                href={`https://wa.me/91${contactInfo.phone}?text=I%20want%20to%20book%20a%20doctor%20appointment%20at%20₹99`}
-                className="px-6 py-3.5 rounded-xl bg-[#25D366] text-white font-sans font-bold text-sm hover:bg-[#128C7E] hover:shadow-lg flex items-center gap-2"
-              >
-                🏥 Book Doctor @ ₹99
-              </MagneticButton>
-            </div>
-
-            <!-- Trust Badges -->
-            <div class="flex gap-6 flex-wrap mt-10 animate-fade-up stagger-6">
-              <div class="flex items-center gap-2">
-                <div
-                  class="w-2 h-2 rounded-full bg-primary-400 shrink-0"
-                ></div>
-                <span class="text-sm text-muted font-sans font-medium"
-                  >1000+ Students Guided</span
-                >
-              </div>
-              <div class="flex items-center gap-2">
-                <div
-                  class="w-2 h-2 rounded-full bg-accent-400 shrink-0"
-                ></div>
-                <span class="text-sm text-muted font-sans font-medium"
-                  >500+ Admissions</span
-                >
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-coral shrink-0"></div>
-                <span class="text-sm text-muted font-sans font-medium"
-                  >2000+ Patients Treated</span
-                >
-              </div>
-            </div>
-          </div>
-
-          <!-- Hero Image -->
+        <!-- Text -->
+        <div>
           <div
-            class="hidden lg:block relative animate-scale-in"
-            style="animation-delay: 400ms"
+            class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 border border-primary-200 mb-8"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-primary-500"></span>
+            <span
+              class="text-xs font-sans font-semibold text-primary-600 tracking-widest uppercase"
+              >India's First Integrated Education & Healthcare Ecosystem</span
+            >
+          </div>
+
+          <h1
+            class="text-5xl sm:text-6xl lg:text-[4.25rem] font-display font-bold text-primary-900 leading-[1.05] mb-8"
+          >
+            From School to Career to Healthcare — <span class="gradient-text"
+              >We Build</span
+            > Your Future
+          </h1>
+
+          <p
+            class="text-lg sm:text-xl text-muted leading-relaxed max-w-xl mb-4"
+          >
+            Wadeh Foundation guides students from early education to career
+            success — with complete healthcare support along every step of the
+            journey.
+          </p>
+
+          <p class="text-base font-sans font-semibold text-primary-600 mb-12">
+            We don't just educate — we take responsibility for your future.
+          </p>
+
+          <div class="flex flex-wrap gap-4">
+            <a
+              href="#counselling"
+              class="px-6 py-3.5 rounded-xl text-white font-sans font-bold text-sm no-underline hover:opacity-90"
+              style="background: linear-gradient(90deg, #2625A6, #3A36C2);"
+            >
+              🎓 Book Free Career Counselling
+            </a>
+            <a
+              href="#apply"
+              class="px-6 py-3.5 rounded-xl bg-white border border-border text-primary-900 font-sans font-bold text-sm no-underline hover:bg-surface"
+            >
+              🏫 Apply for Academy
+            </a>
+            <a
+              href={`https://wa.me/91${contactInfo.phone}?text=I%20want%20to%20book%20a%20doctor%20appointment%20at%20₹99`}
+              class="px-6 py-3.5 rounded-xl bg-[#128C7E] text-white font-sans font-bold text-sm no-underline hover:bg-[#075E54] flex items-center gap-2"
+            >
+              🏥 Book Doctor @ ₹99
+            </a>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="flex gap-6 flex-wrap mt-10">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-primary-500 shrink-0"></div>
+              <span class="text-sm text-muted font-sans font-medium"
+                >1000+ Students Guided</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-accent-400 shrink-0"></div>
+              <span class="text-sm text-muted font-sans font-medium"
+                >500+ Admissions</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-coral shrink-0"></div>
+              <span class="text-sm text-muted font-sans font-medium"
+                >2000+ Patients Treated</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Image -->
+        <div class="hidden lg:block relative">
+          <div
+            class="absolute -inset-6 bg-gradient-to-br from-primary-200/50 via-primary-100/40 to-primary-50 rounded-[2rem] blur-2xl"
+          >
+          </div>
+          <div class="relative img-gradient-overlay">
+            <img
+              src={heroImage.src}
+              srcset={heroImage.srcSet}
+              sizes={heroImage.sizes}
+              alt="Wadeh Foundation Campus"
+              class="w-full h-[600px] object-cover rounded-3xl shadow-2xl"
+              width={heroImage.width}
+              height={heroImage.height}
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+          <div
+            class="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between"
           >
             <div
-              class="absolute -inset-6 bg-gradient-to-br from-primary-200/50 via-accent-200/40 to-coral-light rounded-[2rem] blur-2xl"
+              class="px-5 py-3 rounded-xl bg-white/95 shadow-lg border border-white"
             >
-            </div>
-            <ParallaxImage
-              client:load
-              src="/hero-campus.png"
-              alt="Wadeh Foundation Campus"
-              className="h-[600px] rounded-3xl shadow-2xl img-gradient-overlay"
-              speed={-0.12}
-            />
-            <div
-              class="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between"
-            >
-              <div
-                class="px-5 py-3 rounded-xl bg-white/95 backdrop-blur-md shadow-lg border border-white"
-              >
-                <p class="text-sm font-sans font-bold text-primary-800">
-                  Wadeh Foundation
-                </p>
-                <p class="text-xs text-muted font-medium">
-                  Building Futures Since 2024
-                </p>
-              </div>
+              <p class="text-sm font-sans font-bold text-primary-900">
+                Wadeh Foundation
+              </p>
+              <p class="text-xs text-muted font-medium">
+                Building Futures Since 2024
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ========== ECOSYSTEM (5 DIVISIONS) ========== -->
-    <section
-      class="section-padding relative bg-surface-2 border-y border-border"
-      id="ecosystem"
-    >
-      <div
-        class="orb orb-coral w-[500px] h-[500px] top-40 -left-60"
-        style="animation-delay: -2s;"
-      >
-      </div>
-      <div class="container-wide relative z-10">
-        <div class="text-center mb-20">
-          <p
-            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
-          >
-            Our Ecosystem
-          </p>
-          <AnimatedHeading
-            client:visible
-            text="One Foundation. Six Powerful Divisions."
-            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 mb-6 justify-center"
-            gradientWordIndex={3}
-          />
-          <p
-            class="text-muted max-w-2xl mx-auto text-lg leading-relaxed animate-fade-up stagger-2"
-          >
-            Wadeh Foundation is not just an institution — it is a complete
-            life-cycle ecosystem that supports students and individuals from
-            learning to earning and beyond.
-          </p>
-        </div>
-
-        <!-- Initiative Cards -->
-        <RevealGroup
-          client:visible
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
-          staggerDelay={0.12}
+  <!-- ========== ECOSYSTEM (6 DIVISIONS) ========== -->
+  <section
+    class="section-padding relative bg-surface border-y border-border"
+    id="ecosystem"
+  >
+    <div class="container-wide relative z-10">
+      <div class="text-center mb-20">
+        <p
+          class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-500 mb-4"
         >
-          {
-            initiatives.map((item) => (
-              <RevealItem client:visible className="h-full">
-                <a
-                  href={"comingSoon" in item && item.comingSoon ? "javascript:void(0)" : item.href}
-                  target={"comingSoon" in item && item.comingSoon ? "_self" : "_blank"}
-                  rel="noopener"
-                  class:list={[
-                    "group flex flex-col h-full rounded-[2rem] border border-white bg-white/60 backdrop-blur-xl shadow-xl shadow-primary-900/5 no-underline overflow-hidden",
-                    item.cardClass,
-                    !("comingSoon" in item && item.comingSoon) && "card-hover cursor-pointer",
-                    "comingSoon" in item && item.comingSoon && "opacity-90"
-                  ]}
-                  style={"comingSoon" in item && item.comingSoon ? "cursor: default;" : ""}
-                >
-                  <div class="relative h-44 sm:h-48 overflow-hidden shrink-0">
-                    <div class="absolute inset-0 bg-primary-900/20 group-hover:bg-transparent transition-colors duration-500 z-10" />
+          Our Ecosystem
+        </p>
+        <h2
+          class="text-4xl lg:text-5xl font-display font-bold text-primary-900 mb-6"
+        >
+          One Foundation. <span class="gradient-text">Six Powerful</span> Divisions.
+        </h2>
+        <p class="text-muted max-w-2xl mx-auto text-lg leading-relaxed">
+          Wadeh Foundation is not just an institution — it is a complete
+          life-cycle ecosystem that supports students and individuals from
+          learning to earning and beyond.
+        </p>
+      </div>
+
+      <!-- Initiative Cards -->
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+      >
+        {
+          initiatives.map((item) => {
+            const isComingSoon = "comingSoon" in item && item.comingSoon;
+            const cardImage = getCardImage(item.image);
+            const logoImage = getLogoImage(item.image);
+
+            return (
+              <a
+                href={isComingSoon ? undefined : item.href}
+                target={isComingSoon ? undefined : "_blank"}
+                rel={isComingSoon ? undefined : "noopener"}
+                aria-disabled={isComingSoon ? "true" : undefined}
+                class:list={[
+                  "group flex flex-col h-full rounded-[2rem] border border-white bg-white/60 shadow-xl shadow-primary-900/5 no-underline overflow-hidden",
+                  item.cardClass,
+                  !isComingSoon && "cursor-pointer hover:-translate-y-1",
+                  isComingSoon && "opacity-90 cursor-default",
+                ]}
+              >
+                <div class="relative h-44 sm:h-48 overflow-hidden shrink-0">
+                  <div class="absolute inset-0 bg-primary-900/20 z-10" />
+                  <img
+                    src={cardImage.src}
+                    srcset={cardImage.srcSet}
+                    sizes={cardImage.sizes}
+                    alt={item.title}
+                    class="w-full h-full object-cover"
+                    width={cardImage.width}
+                    height={cardImage.height}
+                    loading="lazy"
+                  />
+                  <div class="absolute top-4 right-4 z-20 flex flex-col gap-2 items-end">
+                    {isComingSoon && (
+                      <span class="text-[10px] font-sans font-bold tracking-widest uppercase text-white bg-primary-600 shadow-sm px-3 py-1.5 rounded-full border border-primary-500">
+                        Coming Soon
+                      </span>
+                    )}
+                    <span class="text-[10px] font-sans font-bold tracking-widest uppercase text-primary-900 bg-white/95 shadow-sm px-3 py-1.5 rounded-full border border-white">
+                      {item.tag}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-6 sm:p-8 flex flex-col flex-grow relative">
+                  <div
+                    class:list={[
+                      "w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner mb-5 -mt-11 relative z-20 border border-white overflow-hidden bg-white",
+                      item.iconClass,
+                    ]}
+                  >
                     <img
-                      src={item.image}
-                      alt={item.title}
-                      class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      src={logoImage.src}
+                      srcset={logoImage.srcSet}
+                      sizes={logoImage.sizes}
+                      alt={`${item.label} logo`}
+                      class="w-full h-full object-cover"
+                      width="56"
+                      height="56"
                       loading="lazy"
                     />
-                    <div class="absolute top-4 right-4 z-20 flex flex-col gap-2 items-end">
-                      {"comingSoon" in item && item.comingSoon && (
-                        <span class="text-[10px] font-sans font-bold tracking-widest uppercase text-white bg-primary-600 shadow-sm px-3 py-1.5 rounded-full border border-primary-500">
-                          Coming Soon
-                        </span>
-                      )}
-                      <span class="text-[10px] font-sans font-bold tracking-widest uppercase text-accent-700 bg-white/95 backdrop-blur-sm shadow-sm px-3 py-1.5 rounded-full border border-white">
-                        {item.tag}
-                      </span>
-                    </div>
                   </div>
-
-                  <div class="p-6 sm:p-8 flex flex-col flex-grow relative">
-                    <div
-                      class:list={[
-                        "w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner mb-5 -mt-11 relative z-20 border border-white overflow-hidden bg-white",
-                        item.iconClass,
-                      ]}
-                    >
-                       <img src={item.image} alt={`${item.label} logo`} class="w-full h-full object-cover" />
-                    </div>
-                    <h3 class="text-xl font-display font-bold text-primary-800 mb-3 group-hover:text-primary-600 transition-colors duration-300">
-                      {item.title}
-                    </h3>
-                    <p class="text-[15px] text-muted leading-relaxed mb-6 flex-grow">
-                      {item.description}
-                    </p>
-                    <div class="flex items-center gap-2 text-sm font-sans font-bold text-primary-500 group-hover:text-accent-500 transition-colors duration-300">
-                      <span>{"comingSoon" in item && item.comingSoon ? "Launching Soon" : "Learn more"}</span>
-                      {!("comingSoon" in item && item.comingSoon) && (
-                        <svg
-                          class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          stroke-width="2.5"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-                          />
-                        </svg>
-                      )}
-                    </div>
-                  </div>
-                </a>
-              </RevealItem>
-            ))
-          }
-        </RevealGroup>
-      </div>
-    </section>
-
-    <!-- ========== YOUR JOURNEY (PROCESS FLOW) ========== -->
-    <section class="section-padding bg-background relative overflow-hidden">
-      <div class="container-wide relative z-10">
-        <div class="text-center mb-16">
-          <p
-            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-teal mb-4 animate-fade-up"
-          >
-            Your Journey
-          </p>
-          <AnimatedHeading
-            client:visible
-            text="Your Journey with Wadeh"
-            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 mb-6 justify-center"
-            gradientWordIndex={3}
-          />
-          <p
-            class="text-muted max-w-xl mx-auto text-lg leading-relaxed animate-fade-up stagger-2"
-          >
-            A structured 5-step lifecycle designed for long-term success.
-          </p>
-        </div>
-
-        <RevealGroup
-          client:visible
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-4"
-          staggerDelay={0.1}
-        >
-          {
-            journeySteps.map((step, idx) => (
-              <RevealItem client:visible className="journey-connector">
-                <div class="text-center">
-                  <div
-                    class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-display font-bold text-lg shadow-lg"
-                    style={`background: ${step.color};`}
-                  >
-                    {step.step}
-                  </div>
-                  <h3 class="text-base font-display font-bold text-primary-800 mb-1">
-                    {step.title}
-                  </h3>
-                  <p class="text-xs font-sans font-semibold uppercase tracking-wider mb-2" style={`color: ${step.color};`}>
-                    {step.subtitle}
-                  </p>
-                  <p class="text-sm text-muted leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </RevealItem>
-            ))
-          }
-        </RevealGroup>
-      </div>
-    </section>
-
-    <!-- ========== WHY CHOOSE WADEH ========== -->
-    <section
-      class="section-padding bg-surface-2 relative overflow-hidden border-y border-border"
-    >
-      <div class="container-wide relative z-10">
-        <div class="text-center mb-16">
-          <p
-            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
-          >
-            Why Choose Us
-          </p>
-          <AnimatedHeading
-            client:visible
-            text="Why Thousands Trust Wadeh"
-            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 justify-center"
-            gradientWordIndex={2}
-          />
-        </div>
-
-        <RevealGroup
-          client:visible
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          staggerDelay={0.1}
-        >
-          {
-            whyChooseUs.map((item) => (
-              <RevealItem client:visible>
-                <div class="relative p-8 rounded-[2rem] bg-white border border-border/50 shadow-xl shadow-primary-900/5 overflow-hidden hover:-translate-y-2 transition-transform duration-300 h-full">
-                  <div class="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mb-6">
-                    <svg
-                      class="w-6 h-6 text-primary-500"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d={whyIcons[item.icon] || "M4.5 12.75l6 6 9-13.5"}
-                      />
-                    </svg>
-                  </div>
-                  <h3 class="text-lg font-display font-bold text-primary-800 mb-3">
+                  <h3 class="text-xl font-display font-bold text-primary-900 mb-3">
                     {item.title}
                   </h3>
-                  <p class="text-[15px] text-muted leading-relaxed">
+                  <p class="text-[15px] text-muted leading-relaxed mb-6 flex-grow">
                     {item.description}
                   </p>
-                </div>
-              </RevealItem>
-            ))
-          }
-        </RevealGroup>
-      </div>
-    </section>
-
-    <!-- ========== IMPACT / PROOF SECTION ========== -->
-    <section class="relative bg-primary-800 overflow-hidden">
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700"
-      >
-      </div>
-      <div class="absolute inset-0 grid-pattern opacity-5 pointer-events-none">
-      </div>
-      <div class="container-wide relative z-10 py-20 md:py-28">
-        <div class="text-center mb-14">
-          <p
-            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-300 mb-4"
-          >
-            Our Impact
-          </p>
-          <h2 class="text-4xl lg:text-5xl font-display font-bold text-white">
-            Real Impact, Real Results
-          </h2>
-        </div>
-
-        <RevealGroup
-          client:visible
-          className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10"
-        >
-          {
-            impactStats.map((stat) => (
-              <RevealItem client:visible className="text-center">
-                <p class="text-2xl mb-3">{stat.icon}</p>
-                <p class="text-4xl md:text-5xl font-display font-bold text-white stat-glow animate-count-pop">
-                  {stat.value}
-                </p>
-                <p class="text-sm text-primary-200 mt-3 font-sans font-medium uppercase tracking-wider">
-                  {stat.label}
-                </p>
-              </RevealItem>
-            ))
-          }
-        </RevealGroup>
-      </div>
-    </section>
-
-    <!-- ========== CAMPUS & TRUST IMAGE SECTION ========== -->
-    <section class="section-padding bg-background relative overflow-hidden">
-      <div class="container-wide relative z-10">
-        <div
-          class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-center"
-        >
-          <!-- Image -->
-          <div class="relative">
-            <div
-              class="absolute -inset-4 bg-gradient-to-tr from-primary-300/30 via-teal-light to-accent-100/40 rounded-3xl blur-2xl"
-            >
-            </div>
-            <ParallaxImage
-              client:visible
-              src="/students-lab.png"
-              alt="Wadeh Foundation Campus"
-              className="h-[500px] rounded-3xl shadow-2xl img-gradient-overlay"
-              speed={0.08}
-            />
-          </div>
-
-          <!-- Trust & Authority Content -->
-          <div class="lg:pl-8">
-            <p
-              class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
-            >
-              Trust & Authority
-            </p>
-            <AnimatedHeading
-              client:visible
-              text="Why families choose Wadeh Foundation."
-              className="text-4xl sm:text-5xl font-display font-bold text-primary-800 mb-6 leading-[1.1]"
-              gradientWordIndex={3}
-            />
-            <p
-              class="text-lg text-muted leading-relaxed mb-10 animate-fade-up stagger-2"
-            >
-              Our commitment goes beyond promises. We deliver results with
-              transparency, experienced mentorship, and an ecosystem advantage
-              that no other institution provides.
-            </p>
-
-            <RevealGroup
-              client:visible
-              className="space-y-4 mb-10"
-              staggerDelay={0.05}
-              delay={0.2}
-            >
-              {
-                [
-                  "Experienced mentors & counsellors",
-                  "Real student success tracking",
-                  "Transparent guidance system",
-                  "Strong ecosystem advantage",
-                ].map((item) => (
-                  <RevealItem
-                    client:visible
-                    className="flex items-center gap-4 text-base font-medium text-primary-800"
-                  >
-                    <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
+                  <div class="flex items-center gap-2 text-sm font-sans font-bold text-primary-600">
+                    <span>
+                      {isComingSoon ? "Launching Soon" : "Learn more"}
+                    </span>
+                    {!isComingSoon && (
                       <svg
-                        class="w-4 h-4 text-primary-600"
+                        class="w-4 h-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -510,280 +268,468 @@ const whyIcons: Record<string, string> = {
                         <path
                           stroke-linecap="round"
                           stroke-linejoin="round"
-                          d="M4.5 12.75l6 6 9-13.5"
+                          d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
                         />
                       </svg>
-                    </div>
-                    <span>{item}</span>
-                  </RevealItem>
-                ))
-              }
-            </RevealGroup>
-          </div>
-        </div>
+                    )}
+                  </div>
+                </div>
+              </a>
+            );
+          })
+        }
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ========== MISSION & VISION ========== -->
-    <section
-      class="section-padding bg-surface-2 relative overflow-hidden border-y border-border"
-    >
-      <div class="container-wide relative z-10">
-        <div class="text-center mb-14">
-          <p
-            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-accent-500 mb-4 animate-fade-up"
-          >
-            Mission & Vision
-          </p>
-          <AnimatedHeading
-            client:visible
-            text="Our Mission & Vision"
-            className="text-4xl lg:text-5xl font-display font-bold text-primary-800 justify-center"
-            gradientWordIndex={2}
-          />
-        </div>
-
-        <RevealGroup
-          client:visible
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
+  <!-- ========== YOUR JOURNEY (PROCESS FLOW) ========== -->
+  <section class="section-padding bg-background relative overflow-hidden">
+    <div class="container-wide relative z-10">
+      <div class="text-center mb-16">
+        <p
+          class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-500 mb-4"
         >
-          <RevealItem client:visible>
-            <div
-              class="relative p-10 rounded-[2rem] bg-white border border-border/50 shadow-xl overflow-hidden h-full"
-            >
-              <div
-                class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary-400 to-primary-300"
-              >
-              </div>
-              <div
-                class="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mb-6"
-              >
-                <svg
-                  class="w-6 h-6 text-primary-500"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-                  ></path>
-                </svg>
-              </div>
-              <h3
-                class="text-sm font-sans font-bold tracking-[0.15em] uppercase text-primary-500 mb-4"
-              >
-                Mission
-              </h3>
-              <p class="text-lg text-foreground leading-relaxed">
-                To build a complete ecosystem that empowers students and
-                individuals with education, career clarity, and healthcare
-                support — ensuring no one is left behind due to lack of guidance
-                or resources.
-              </p>
-            </div>
-          </RevealItem>
-
-          <RevealItem client:visible>
-            <div
-              class="relative p-10 rounded-[2rem] bg-white border border-border/50 shadow-xl overflow-hidden h-full"
-            >
-              <div
-                class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accent-400 to-accent-300"
-              >
-              </div>
-              <div
-                class="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center mb-6"
-              >
-                <svg
-                  class="w-6 h-6 text-accent-500"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                  ></path>
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                </svg>
-              </div>
-              <h3
-                class="text-sm font-sans font-bold tracking-[0.15em] uppercase text-accent-600 mb-4"
-              >
-                Vision
-              </h3>
-              <p class="text-lg text-foreground leading-relaxed">
-                To become India's most trusted foundation for end-to-end life
-                development — from learning to earning, and from earning to
-                living a healthy, fulfilled life.
-              </p>
-            </div>
-          </RevealItem>
-        </RevealGroup>
+          Your Journey
+        </p>
+        <h2
+          class="text-4xl lg:text-5xl font-display font-bold text-primary-900 mb-6"
+        >
+          Your Journey with <span class="gradient-text">Wadeh</span>
+        </h2>
+        <p class="text-muted max-w-xl mx-auto text-lg leading-relaxed">
+          A structured 5-step lifecycle designed for long-term success.
+        </p>
       </div>
-    </section>
 
-    <!-- ========== LEAD GENERATION / COUNSELLING FORM ========== -->
-    <section
-      class="section-padding relative overflow-hidden"
-      id="counselling"
-      style="background: linear-gradient(135deg, hsl(158 30% 95%) 0%, hsl(38 40% 96%) 50%, hsl(158 25% 97%) 100%);"
-    >
       <div
-        class="orb orb-green w-[400px] h-[400px] top-10 -right-40"
-        style="animation-delay: -3s;"
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-4"
       >
+        {
+          journeySteps.map((step) => (
+            <div class="journey-connector">
+              <div class="text-center">
+                <div
+                  class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-display font-bold text-lg shadow-lg"
+                  style={`background: ${step.color};`}
+                >
+                  {step.step}
+                </div>
+                <h3 class="text-base font-display font-bold text-primary-900 mb-1">
+                  {step.title}
+                </h3>
+                <p class="text-xs font-sans font-semibold uppercase tracking-wider text-primary-700 mb-2">
+                  {step.subtitle}
+                </p>
+                <p class="text-sm text-muted leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHY CHOOSE WADEH ========== -->
+  <section
+    class="section-padding bg-surface relative overflow-hidden border-y border-border"
+  >
+    <div class="container-wide relative z-10">
+      <div class="text-center mb-16">
+        <p
+          class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-500 mb-4"
+        >
+          Why Choose Us
+        </p>
+        <h2
+          class="text-4xl lg:text-5xl font-display font-bold text-primary-900"
+        >
+          Why Thousands <span class="gradient-text">Trust</span> Wadeh
+        </h2>
       </div>
 
-      <div class="container-narrow relative z-10">
-        <div class="text-center mb-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          whyChooseUs.map((item) => (
+            <div class="relative p-8 rounded-[2rem] bg-white border border-border/50 shadow-xl shadow-primary-900/5 overflow-hidden h-full">
+              <div class="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mb-6">
+                <svg
+                  class="w-6 h-6 text-primary-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d={whyIcons[item.icon] || "M4.5 12.75l6 6 9-13.5"}
+                  />
+                </svg>
+              </div>
+              <h3 class="text-lg font-display font-bold text-primary-900 mb-3">
+                {item.title}
+              </h3>
+              <p class="text-[15px] text-muted leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== IMPACT / PROOF SECTION ========== -->
+  <section
+    class="relative overflow-hidden"
+    style="background: linear-gradient(135deg, #1A1C3A 0%, #0B0C1A 100%);"
+  >
+    <div class="container-wide relative z-10 py-20 md:py-28">
+      <div class="text-center mb-14">
+        <p
+          class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-300 mb-4"
+        >
+          Our Impact
+        </p>
+        <h2 class="text-4xl lg:text-5xl font-display font-bold text-white">
+          Real Impact, Real Results
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
+        {
+          impactStats.map((stat) => (
+            <div class="text-center">
+              <p class="text-2xl mb-3">{stat.icon}</p>
+              <p class="text-4xl md:text-5xl font-display font-bold text-white">
+                {stat.value}
+              </p>
+              <p class="text-sm text-primary-200 mt-3 font-sans font-medium uppercase tracking-wider">
+                {stat.label}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CAMPUS & TRUST IMAGE SECTION ========== -->
+  <section class="section-padding bg-background relative overflow-hidden">
+    <div class="container-wide relative z-10">
+      <div
+        class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-center"
+      >
+        <!-- Image -->
+        <div class="relative">
           <div
-            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100 text-primary-600 text-xs font-sans font-bold tracking-widest uppercase mb-5"
+            class="absolute -inset-4 bg-gradient-to-tr from-primary-200/30 via-primary-100/20 to-primary-50/40 rounded-3xl blur-2xl"
           >
-            <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse"
-            ></span>
-            Free Guidance
           </div>
-          <h2 class="text-3xl lg:text-4xl font-display font-bold text-primary-800 mb-4">
-            Get Free Career Guidance Today
+          <div class="relative img-gradient-overlay">
+            <img
+              src={studentsLabImage.src}
+              srcset={studentsLabImage.srcSet}
+              sizes={studentsLabImage.sizes}
+              alt="Wadeh Foundation students in laboratory"
+              class="w-full h-[500px] object-cover rounded-3xl shadow-2xl"
+              width={studentsLabImage.width}
+              height={studentsLabImage.height}
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <!-- Trust & Authority Content -->
+        <div class="lg:pl-8">
+          <p
+            class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-500 mb-4"
+          >
+            Trust & Authority
+          </p>
+          <h2
+            class="text-4xl sm:text-5xl font-display font-bold text-primary-900 mb-6 leading-[1.1]"
+          >
+            Why families choose <span class="gradient-text">Wadeh</span> Foundation.
           </h2>
-          <p class="text-muted text-lg max-w-lg mx-auto">
-            Confused about your future? Talk to our experts and get a clear
-            career roadmap — absolutely FREE.
+          <p class="text-lg text-muted leading-relaxed mb-10">
+            Our commitment goes beyond promises. We deliver results with
+            transparency, experienced mentorship, and an ecosystem advantage
+            that no other institution provides.
+          </p>
+
+          <div class="space-y-4 mb-10">
+            {
+              [
+                "Experienced mentors & counsellors",
+                "Real student success tracking",
+                "Transparent guidance system",
+                "Strong ecosystem advantage",
+              ].map((item) => (
+                <div class="flex items-center gap-4 text-base font-medium text-primary-900">
+                  <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
+                    <svg
+                      class="w-4 h-4 text-primary-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4.5 12.75l6 6 9-13.5"
+                      />
+                    </svg>
+                  </div>
+                  <span>{item}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MISSION & VISION ========== -->
+  <section
+    class="section-padding bg-surface relative overflow-hidden border-y border-border"
+  >
+    <div class="container-wide relative z-10">
+      <div class="text-center mb-14">
+        <p
+          class="text-sm font-sans font-bold tracking-[0.2em] uppercase text-primary-500 mb-4"
+        >
+          Mission & Vision
+        </p>
+        <h2
+          class="text-4xl lg:text-5xl font-display font-bold text-primary-900"
+        >
+          Our Mission & <span class="gradient-text">Vision</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div
+          class="relative p-10 rounded-[2rem] bg-white border border-border/50 shadow-xl overflow-hidden h-full"
+        >
+          <div
+            class="absolute top-0 left-0 right-0 h-1.5"
+            style="background: linear-gradient(90deg, #2625A6, #3A36C2);"
+          >
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mb-6"
+          >
+            <svg
+              class="w-6 h-6 text-primary-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
+              ></path>
+            </svg>
+          </div>
+          <h3
+            class="text-sm font-sans font-bold tracking-[0.15em] uppercase text-primary-600 mb-4"
+          >
+            Mission
+          </h3>
+          <p class="text-lg text-foreground leading-relaxed">
+            To build a complete ecosystem that empowers students and individuals
+            with education, career clarity, and healthcare support — ensuring no
+            one is left behind due to lack of guidance or resources.
           </p>
         </div>
 
         <div
-          class="bg-white rounded-[2rem] border border-border/50 shadow-2xl shadow-primary-900/10 p-8 sm:p-10 max-w-xl mx-auto"
+          class="relative p-10 rounded-[2rem] bg-white border border-border/50 shadow-xl overflow-hidden h-full"
         >
-          <form id="counselling-form" class="space-y-5">
-            <div>
-              <label for="lead-name" class="form-label">Your Name</label>
-              <input
-                type="text"
-                id="lead-name"
-                name="name"
-                placeholder="Enter your full name"
-                class="form-input"
-                required
-              />
-            </div>
-            <div>
-              <label for="lead-phone" class="form-label">Phone Number</label>
-              <input
-                type="tel"
-                id="lead-phone"
-                name="phone"
-                placeholder="+91 00000 00000"
-                class="form-input"
-                pattern="[0-9]{10}"
-                required
-              />
-            </div>
-            <div>
-              <label for="lead-class" class="form-label"
-                >Current Class / Level</label
-              >
-              <select id="lead-class" name="class" class="form-input" required>
-                <option value="">Select your class</option>
-                <option value="5-8">Class 5–8</option>
-                <option value="9-10">Class 9–10</option>
-                <option value="11-12">Class 11–12</option>
-                <option value="graduate">Graduate</option>
-              </select>
-            </div>
-            <button
-              type="submit"
-              id="submit-counselling"
-              class="w-full py-4 rounded-xl bg-primary-500 text-white font-sans hover:bg-primary-600 hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col items-center justify-center gap-2 group"
-            >
-              <span class="font-bold text-lg leading-none">👉 Get Free Counselling Now</span>
-              <span class="text-xs font-semibold bg-white/20 px-3 py-1.5 rounded-full group-hover:bg-white/30 transition-colors flex items-center gap-1.5">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884A11.96 11.96 0 0 0 11.95 24c6.617 0 12.005-5.385 12.005-12 0-3.204-1.25-6.216-3.518-8.48A11.94 11.94 0 0 0 12.05 0C5.435 0 .046 5.385.044 12c-.001 2.115.552 4.183 1.6 6.004L0 24l6.15-1.613a11.94 11.94 0 0 0 5.897 1.547"></path></svg>
-                📲 Chat on WhatsApp
-              </span>
-            </button>
-          </form>
-          <p class="text-xs text-muted text-center mt-5">
-            🔒 Your information is safe with us. We do not share your data.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== LIMITED SEATS CTA (URGENCY) ========== -->
-    <section
-      class="relative overflow-hidden grain border-t-[6px] border-accent-400"
-      id="apply"
-    >
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700"
-      >
-      </div>
-      <div
-        class="absolute inset-0 grid-pattern opacity-[0.03] pointer-events-none"
-      >
-      </div>
-      <div
-        class="orb orb-gold w-[800px] h-[800px] -top-40 -right-40"
-        style="animation-delay: -5s;"
-      >
-      </div>
-
-      <div class="container-wide relative z-10 py-20 md:py-28">
-        <div class="max-w-4xl mx-auto text-center">
           <div
-            class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-accent-400/20 border border-accent-400/30 text-accent-300 text-xs font-sans font-bold tracking-widest uppercase mb-6 urgency-pulse"
+            class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accent-400 to-accent-300"
           >
-            <span class="w-2 h-2 rounded-full bg-accent-400 animate-pulse"
-            ></span>
-            Limited Seats Available
           </div>
-
-          <AnimatedHeading
-            client:visible
-            text="Ready to start your journey?"
-            className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-8 leading-[1.15] justify-center"
-            gradientWordIndex={4}
-          />
-
-          <p
-            class="text-primary-100/80 text-xl leading-relaxed mb-12 max-w-2xl mx-auto"
+          <div
+            class="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center mb-6"
           >
-            Admissions are now open. Apply before seats fill up — we take
-            responsibility for your future from day one.
+            <svg
+              class="w-6 h-6 text-accent-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+          <h3
+            class="text-sm font-sans font-bold tracking-[0.15em] uppercase text-accent-700 mb-4"
+          >
+            Vision
+          </h3>
+          <p class="text-lg text-foreground leading-relaxed">
+            To become India's most trusted foundation for end-to-end life
+            development — from learning to earning, and from earning to living a
+            healthy, fulfilled life.
           </p>
-
-          <div class="flex flex-wrap justify-center gap-6">
-            <MagneticButton
-              client:visible
-              as="a"
-              href="#counselling"
-              className="px-10 py-5 rounded-xl bg-accent-400 text-primary-900 font-sans font-bold text-base hover:shadow-xl hover:shadow-accent-400/20"
-            >
-              Apply for Academy
-            </MagneticButton>
-            <MagneticButton
-              client:visible
-              as="a"
-              href={`https://wa.me/91${contactInfo.phone}?text=I%20want%20to%20know%20about%20Wadeh%20programs`}
-              className="px-10 py-5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white font-sans font-bold text-base hover:bg-white/20"
-            >
-              View All Programs
-            </MagneticButton>
-          </div>
         </div>
       </div>
-    </section>
-  </SmoothScroll>
+    </div>
+  </section>
+
+  <!-- ========== LEAD GENERATION / COUNSELLING FORM ========== -->
+  <section
+    class="section-padding relative overflow-hidden bg-surface"
+    id="counselling"
+  >
+    <div class="container-narrow relative z-10">
+      <div class="text-center mb-10">
+        <div
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100 text-primary-600 text-xs font-sans font-bold tracking-widest uppercase mb-5"
+        >
+          <span class="w-2 h-2 rounded-full bg-primary-500"></span>
+          Free Guidance
+        </div>
+        <h2
+          class="text-3xl lg:text-4xl font-display font-bold text-primary-900 mb-4"
+        >
+          Get Free Career Guidance Today
+        </h2>
+        <p class="text-muted text-lg max-w-lg mx-auto">
+          Confused about your future? Talk to our experts and get a clear career
+          roadmap — absolutely FREE.
+        </p>
+      </div>
+
+      <div
+        class="bg-white rounded-[2rem] border border-border/50 shadow-2xl shadow-primary-900/10 p-8 sm:p-10 max-w-xl mx-auto"
+      >
+        <form id="counselling-form" class="space-y-5">
+          <div>
+            <label for="lead-name" class="form-label">Your Name</label>
+            <input
+              type="text"
+              id="lead-name"
+              name="name"
+              placeholder="Enter your full name"
+              class="form-input"
+              required
+            />
+          </div>
+          <div>
+            <label for="lead-phone" class="form-label">Phone Number</label>
+            <input
+              type="tel"
+              id="lead-phone"
+              name="phone"
+              placeholder="+91 00000 00000"
+              class="form-input"
+              pattern="[0-9]{10}"
+              required
+            />
+          </div>
+          <div>
+            <label for="lead-class" class="form-label"
+              >Current Class / Level</label
+            >
+            <select id="lead-class" name="class" class="form-input" required>
+              <option value="">Select your class</option>
+              <option value="5-8">Class 5–8</option>
+              <option value="9-10">Class 9–10</option>
+              <option value="11-12">Class 11–12</option>
+              <option value="graduate">Graduate</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            id="submit-counselling"
+            class="w-full py-4 rounded-xl text-white font-sans cursor-pointer flex flex-col items-center justify-center gap-2 group no-underline hover:opacity-90"
+            style="background: linear-gradient(90deg, #2625A6, #3A36C2);"
+          >
+            <span class="font-bold text-lg leading-none"
+              >👉 Get Free Counselling Now</span
+            >
+            <span
+              class="text-xs font-semibold bg-white/20 px-3 py-1.5 rounded-full flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
+                ><path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884A11.96 11.96 0 0 0 11.95 24c6.617 0 12.005-5.385 12.005-12 0-3.204-1.25-6.216-3.518-8.48A11.94 11.94 0 0 0 12.05 0C5.435 0 .046 5.385.044 12c-.001 2.115.552 4.183 1.6 6.004L0 24l6.15-1.613a11.94 11.94 0 0 0 5.897 1.547"
+                ></path></svg
+              >
+              📲 Chat on WhatsApp
+            </span>
+          </button>
+        </form>
+        <p class="text-xs text-muted text-center mt-5">
+          🔒 Your information is safe with us. We do not share your data.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LIMITED SEATS CTA (URGENCY) ========== -->
+  <section
+    class="relative overflow-hidden border-t-[6px] border-primary-400"
+    id="apply"
+    style="background: linear-gradient(135deg, #1A1C3A 0%, #0B0C1A 100%);"
+  >
+    <div class="container-wide relative z-10 py-20 md:py-28">
+      <div class="max-w-4xl mx-auto text-center">
+        <div
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary-400/20 border border-primary-400/30 text-primary-300 text-xs font-sans font-bold tracking-widest uppercase mb-6"
+        >
+          <span class="w-2 h-2 rounded-full bg-primary-400"></span>
+          Limited Seats Available
+        </div>
+
+        <h2
+          class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white mb-8 leading-[1.15]"
+        >
+          Ready to start your <span class="gradient-text">journey?</span>
+        </h2>
+
+        <p
+          class="text-primary-200 text-xl leading-relaxed mb-12 max-w-2xl mx-auto"
+        >
+          Admissions are now open. Apply before seats fill up — we take
+          responsibility for your future from day one.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-6">
+          <a
+            href="#counselling"
+            class="px-10 py-5 rounded-xl text-white font-sans font-bold text-base no-underline hover:opacity-90"
+            style="background: linear-gradient(90deg, #2625A6, #3A36C2);"
+          >
+            Apply for Academy
+          </a>
+          <a
+            href={`https://wa.me/91${contactInfo.phone}?text=I%20want%20to%20know%20about%20Wadeh%20programs`}
+            class="px-10 py-5 rounded-xl bg-white/10 border border-white/20 text-white font-sans font-bold text-base no-underline hover:bg-white/20"
+          >
+            View All Programs
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>
 
 <script>
@@ -795,7 +741,9 @@ const whyIcons: Record<string, string> = {
 
       const nameEl = document.getElementById("lead-name") as HTMLInputElement;
       const phoneEl = document.getElementById("lead-phone") as HTMLInputElement;
-      const classEl = document.getElementById("lead-class") as HTMLSelectElement;
+      const classEl = document.getElementById(
+        "lead-class",
+      ) as HTMLSelectElement;
 
       const name = nameEl?.value?.trim();
       const phone = phoneEl?.value?.trim();
@@ -812,7 +760,7 @@ const whyIcons: Record<string, string> = {
       }
 
       const message = encodeURIComponent(
-        `Hi, I want free career counselling.\n\nName: ${name}\nPhone: ${phone}\nClass: ${classLevel}`
+        `Hi, I want free career counselling.\n\nName: ${name}\nPhone: ${phone}\nClass: ${classLevel}`,
       );
 
       window.open(`https://wa.me/919876543210?text=${message}`, "_blank");

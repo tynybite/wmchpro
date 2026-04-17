@@ -10,18 +10,23 @@ const quickLinks = [
 
 import { contactInfo } from "@wmchpro/data";
 import { foundationBrand, foundationInitiatives } from "../lib/site";
+import { brandLogo, getLogoImage } from "../lib/images";
 ---
 
-<footer class="bg-primary-700 text-primary-100 mt-auto">
+<footer class="bg-primary-900 text-primary-100 mt-auto" style="background: #0B0C1A;">
   <div class="container-wide section-padding">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
       <!-- Brand column -->
       <div class="md:col-span-4">
         <div class="flex items-center gap-3 mb-5">
           <img
-            src={foundationBrand.mark}
+            src={brandLogo.src}
+            srcset={brandLogo.srcSet}
+            sizes={brandLogo.sizes}
             alt={`${foundationBrand.name} logo`}
             class="w-12 h-12 rounded-xl object-cover ring-1 ring-white/20 shadow-md"
+            width="48"
+            height="48"
             loading="lazy"
           />
           <div>
@@ -45,7 +50,7 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
         <div class="flex gap-3 mt-6">
           <a
             href="#"
-            class="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center text-primary-200 hover:bg-primary-500 hover:text-white transition-colors duration-200 no-underline"
+            class="w-9 h-9 rounded-lg bg-primary-800 flex items-center justify-center text-primary-200 hover:bg-primary-700 hover:text-white no-underline"
             aria-label="Facebook"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
@@ -81,48 +86,66 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
 
       <!-- Divisions -->
       <div class="md:col-span-3">
-        <h4
+        <h2
           class="font-display font-semibold text-white text-sm tracking-wide uppercase mb-4"
         >
           Our Divisions
-        </h4>
+        </h2>
         <ul class="space-y-2.5">
           {
-            foundationInitiatives.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener"
-                  class="flex items-center gap-3 text-sm text-primary-200 no-underline hover:text-accent-300 transition-colors duration-200"
-                >
-                  <div
-                    class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white overflow-hidden shadow-sm"
+            foundationInitiatives.map((link) => {
+              const isComingSoon = "comingSoon" in link && link.comingSoon;
+              const logoImage = getLogoImage(link.image);
+
+              return (
+                <li>
+                  <a
+                    href={isComingSoon ? undefined : link.href}
+                    target={isComingSoon ? undefined : "_blank"}
+                    rel={isComingSoon ? undefined : "noopener"}
+                    aria-disabled={isComingSoon ? "true" : undefined}
+                    class:list={[
+                      "flex items-center gap-3 text-sm text-primary-200 no-underline hover:text-primary-100",
+                      isComingSoon && "cursor-default opacity-75",
+                    ]}
                   >
-                    <img src={link.image} alt={`${link.label} logo`} class="w-full h-full object-cover" />
-                  </div>
-                  <span>{link.label}</span>
-                </a>
-              </li>
-            ))
+                    <div
+                      class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white overflow-hidden shadow-sm"
+                    >
+                      <img
+                        src={logoImage.src}
+                        srcset={logoImage.srcSet}
+                        sizes="32px"
+                        alt={`${link.label} logo`}
+                        class="w-full h-full object-cover"
+                        width="32"
+                        height="32"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              );
+            })
           }
         </ul>
       </div>
 
       <!-- Quick Links -->
       <div class="md:col-span-2">
-        <h4
+        <h2
           class="font-display font-semibold text-white text-sm tracking-wide uppercase mb-4"
         >
           Quick Links
-        </h4>
+        </h2>
         <ul class="space-y-2.5">
           {
             quickLinks.map((link) => (
               <li>
                 <a
                   href={link.href}
-                  class="text-sm text-primary-200 no-underline hover:text-accent-300 transition-colors duration-200"
+                  class="text-sm text-primary-200 no-underline hover:text-primary-100"
                 >
                   {link.label}
                 </a>
@@ -134,29 +157,29 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
 
       <!-- Contact -->
       <div class="md:col-span-3">
-        <h4
+        <h2
           class="font-display font-semibold text-white text-sm tracking-wide uppercase mb-4"
         >
           Contact
-        </h4>
+        </h2>
         <div class="space-y-2 text-sm text-primary-200">
           <p>{contactInfo.address.full}</p>
           <a
             href={`tel:+91${contactInfo.phone}`}
-            class="block text-primary-200 hover:text-white transition-colors duration-200 mt-2 no-underline"
+            class="block text-primary-200 hover:text-white mt-2 no-underline"
           >
             📞 +91 {contactInfo.phone}
           </a>
           <a
             href={`mailto:${contactInfo.email}`}
-            class="block text-primary-200 hover:text-white transition-colors duration-200 no-underline"
+            class="block text-primary-200 hover:text-white no-underline"
           >
             ✉️ {contactInfo.email}
           </a>
         </div>
         <a
           href={`https://wa.me/91${contactInfo.phone}`}
-          class="inline-flex items-center gap-2 text-sm text-[#25D366] font-medium hover:text-[#128C7E] mt-4 transition-colors duration-200 no-underline"
+          class="inline-flex items-center gap-2 text-sm text-[#25D366] font-medium hover:text-[#128C7E] mt-4 no-underline"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
             ><path
@@ -170,7 +193,7 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
   </div>
 
   <!-- Bottom bar -->
-  <div class="border-t border-primary-600">
+  <div class="border-t border-primary-800">
     <div
       class="container-wide py-5 flex flex-col sm:flex-row items-center justify-between gap-3"
     >
@@ -180,12 +203,12 @@ import { foundationBrand, foundationInitiatives } from "../lib/site";
       <div class="flex gap-4">
         <a
           href="#"
-          class="text-xs text-primary-300 hover:text-white no-underline transition-colors"
+          class="text-xs text-primary-300 hover:text-white no-underline"
           >Privacy Policy</a
         >
         <a
           href="#"
-          class="text-xs text-primary-300 hover:text-white no-underline transition-colors"
+          class="text-xs text-primary-300 hover:text-white no-underline"
           >Terms & Conditions</a
         >
       </div>

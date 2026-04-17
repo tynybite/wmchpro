@@ -1,6 +1,5 @@
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
 import { type ReactNode, useRef } from "react";
-import { cn } from "../../lib/utils";
 
 interface RevealGroupProps {
   children: ReactNode;
@@ -15,12 +14,11 @@ export function RevealGroup({
   className,
   delay = 0,
   staggerDelay = 0.1,
-  yOffset = 40,
 }: RevealGroupProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
 
-  const container = {
+  const container: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -57,7 +55,7 @@ export function RevealItem({
   yOffset = 30,
   scale = 1,
 }: RevealItemProps) {
-  const item = {
+  const item: Variants = {
     hidden: { opacity: 0, y: yOffset, scale },
     visible: {
       opacity: 1,

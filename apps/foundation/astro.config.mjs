@@ -8,6 +8,9 @@ export default defineConfig({
   site: 'https://wadeh.in',
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  devToolbar: {
+    enabled: false,
+  },
   integrations: [
     react(),
     sitemap(),

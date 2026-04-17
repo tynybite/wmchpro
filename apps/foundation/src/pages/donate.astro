@@ -1,8 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { contactInfo } from "@wmchpro/data";
-import { AnimatedHeading } from "../components/ui/AnimatedHeading";
-import { ParallaxImage } from "../components/ui/ParallaxImage";
 ---
 
 <Layout
@@ -11,35 +9,18 @@ import { ParallaxImage } from "../components/ui/ParallaxImage";
 >
   <!-- Hero Section -->
   <section
-    class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-primary-800 text-white"
+    class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden text-white"
+    style="background: linear-gradient(135deg, #1A1C3A 0%, #0B0C1A 100%);"
   >
-    <div class="absolute inset-0 z-0 opacity-20">
-      <ParallaxImage
-        client:load
-        src="https://images.unsplash.com/photo-1593113554632-15f5d60f588c?auto=format&fit=crop&q=80"
-        alt="Children smiling"
-        className="w-full h-full object-cover"
-        speed={0.15}
-      />
-      <div
-        class="absolute inset-0 bg-gradient-to-t from-primary-800 via-primary-800/80 to-transparent"
-      >
-      </div>
-    </div>
-
     <div class="container-wide relative z-10 text-center max-w-4xl mx-auto">
       <p
-        class="text-accent-400 font-sans font-semibold tracking-[0.2em] uppercase text-sm mb-6"
+        class="text-primary-300 font-sans font-semibold tracking-[0.2em] uppercase text-sm mb-6"
       >
         Support Our Mission
       </p>
-      <div class="mb-8">
-        <AnimatedHeading
-          client:load
-          text="Your generosity changes lives"
-          className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white leading-tight"
-        />
-      </div>
+      <h1 class="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white leading-tight mb-8">
+        Your generosity <span class="gradient-text">changes lives</span>
+      </h1>
       <p
         class="text-lg md:text-xl text-primary-200 leading-relaxed max-w-2xl mx-auto"
       >
@@ -321,7 +302,7 @@ import { ParallaxImage } from "../components/ui/ParallaxImage";
                 </div>
               </div>
               <div
-                class="absolute inset-0 bg-primary-800/80 rounded-xl backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                class="absolute inset-0 bg-primary-900/80 rounded-xl hidden group-hover:flex items-center justify-center"
               >
                 <span class="text-white text-xs font-medium">Scan to Pay</span>
               </div>
