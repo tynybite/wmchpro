@@ -15,7 +15,7 @@ export const faqs: FAQ[] = [
   {
     id: "2",
     question: "Are Wadeh programs recognized and valid?",
-    answer: "Yes, our programs are recognized and designed to meet regulatory standards. We are working towards UGC and NAAC accreditation. Our curriculum aligns with established medical education frameworks, ensuring our graduates are well-prepared for professional practice.",
+    answer: "Yes, our programs are recognized and designed to meet regulatory standards. We are accredited by I.E.H.M.C. (Indian Electro Homeopathic Medical Council). Our curriculum aligns with established medical education frameworks, ensuring our graduates are well-prepared for professional practice.",
     category: "general"
   },
   {

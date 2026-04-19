@@ -54,8 +54,8 @@ const fullTitle =
     <meta name="twitter:image" content={new URL(image, Astro.site).href} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/webp" href="/college.webp" />
+    <link rel="apple-touch-icon" href="/college.webp" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Fonts -->
@@ -80,7 +80,7 @@ const fullTitle =
             url: branding.collegeUrl,
             logo: {
               "@type": "ImageObject",
-              url: new URL("/logo.png", Astro.site || branding.collegeUrl).href,
+              url: new URL("/college.webp", Astro.site || branding.collegeUrl).href,
             },
             image: new URL(image, Astro.site || branding.collegeUrl).href,
             description: description,

@@ -58,8 +58,8 @@ const fullTitle = title === siteName ? foundationBrand.metaTitle : `${title} | $
     <meta name="twitter:image" content={new URL(image, Astro.site).href} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="/optimized/foundation-icon-96.jpg" />
-    <link rel="apple-touch-icon" href="/optimized/foundation-icon-180.jpg" />
+    <link rel="icon" type="image/webp" href="/foundation.webp" />
+    <link rel="apple-touch-icon" href="/foundation.webp" />
 
     <!-- Preload critical first-view resources -->
     <link
@@ -89,7 +89,7 @@ const fullTitle = title === siteName ? foundationBrand.metaTitle : `${title} | $
                 url: "https://wadeh.in",
                 logo: {
                   "@type": "ImageObject",
-                  url: new URL("/optimized/foundation-icon-180.jpg", Astro.site).href,
+                  url: new URL("/foundation.webp", Astro.site).href,
                 },
                 description: description,
                 sameAs: [],

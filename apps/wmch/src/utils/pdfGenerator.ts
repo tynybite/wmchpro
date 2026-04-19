@@ -129,7 +129,7 @@ export const generateApplicationPDF = async (data: ReceiptData) => {
   });
 
   const [logoData, qrData] = await Promise.all([
-    loadAndCompressLogo('/logo.png', 100).catch(() => null),
+    loadAndCompressLogo('/college.webp', 100).catch(() => null),
     generateQR(qrPayload).catch(() => null),
   ]);
 

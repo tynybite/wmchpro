@@ -242,7 +242,7 @@ export function Hero({ admissionOpen, admissionYear, admissionDeadline }: HeroPr
                         transition={{ duration: 4, repeat: Infinity }}
                         className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-lg p-1"
                       >
-                        <img src="/logo.webp" alt="WMCH Logo" className="h-full w-full object-contain" />
+                        <img src="/college.webp" alt="WMCH Logo" className="h-full w-full object-contain" />
                       </motion.div>
                       <div>
                         <h3 className="font-[var(--font-display)] font-black text-2xl text-[var(--color-foreground)]">WMCH</h3>

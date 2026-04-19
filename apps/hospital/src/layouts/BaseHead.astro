@@ -52,8 +52,8 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
     <meta name="twitter:image" content={new URL(image, Astro.site).href} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/webp" href="/college.webp" />
+    <link rel="apple-touch-icon" href="/college.webp" />
 
     <!-- Fonts — Figtree + Noto Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,7 +78,7 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
                 url: "https://hospital.wadeh.in",
                 logo: {
                   "@type": "ImageObject",
-                  url: new URL("/logo.png", Astro.site).href,
+                  url: new URL("/college.webp", Astro.site).href,
                 },
                 description: description,
                 medicalSpecialty: "Electro-Homeopathy",

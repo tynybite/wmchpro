@@ -173,7 +173,7 @@ export default function AdminSidebar() {
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-border">
         <div className="w-8 h-8 shrink-0 flex items-center justify-center">
-          <Image src="/logo.png" alt="Logo" width={32} height={32} className="object-contain" />
+          <Image src="/college.webp" alt="Logo" width={32} height={32} className="object-contain" />
         </div>
         {!collapsed && (
           <div className="overflow-hidden flex flex-col justify-center">
