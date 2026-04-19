@@ -85,7 +85,7 @@ export const foundationInitiatives = [
     letter: "Rx",
   },
   {
-    href: "#",
+    href: "https://finance.wadeh.in",
     label: "Wadeh Finance",
     title: "Wadeh Finance",
     tag: "Finance",
@@ -97,7 +97,6 @@ export const foundationInitiatives = [
     image: "/career.jpeg",
     color: "hsl(210 50% 45%)",
     letter: "₹",
-    comingSoon: true,
   },
 ] as const;
 
