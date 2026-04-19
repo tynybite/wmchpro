@@ -29,21 +29,11 @@ const links = [
       class="flex items-center gap-3 no-underline"
       aria-label="Wadeh Hospital Home"
     >
-      <div
-        class="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center"
-      >
-        <svg
-          class="w-5 h-5 text-white"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-          ><path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 4.5v15m7.5-7.5h-15"></path></svg
-        >
-      </div>
+      <img
+        src="/hospital.webp"
+        alt="Wadeh Hospital Logo"
+        class="h-10 w-auto object-contain"
+      />
       <div class="flex flex-col">
         <span
           class="font-display font-bold text-primary-700 text-base leading-tight"
@@ -159,6 +149,17 @@ const links = [
     </div>
   </div>
 </header>
+
+<!-- Marquee Banner -->
+<div class="bg-primary-600 text-white py-2.5 overflow-hidden flex whitespace-nowrap border-b border-primary-700 shadow-inner">
+  <div class="animate-marquee inline-block font-sans text-sm md:text-base font-medium tracking-wide">
+    <span class="text-accent-300">★</span> 
+    At Wadeh Hospital, all types of medical treatments are available using Ayushman Card and Swasthya Sathi Card. 
+    <span class="mx-6 text-primary-300">|</span> 
+    <span class="text-accent-300">★</span> 
+    ওয়াদেহ হাসপাতালে আয়ুষ্মান কার্ড ও স্বাস্থ্য সাথী কার্ড দ্বারা সব ধরনের চিকিৎসা করা হয়।
+  </div>
+</div>
 
 <script>
   const btn = document.getElementById("hospital-menu-btn")!;
