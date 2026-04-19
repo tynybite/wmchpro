@@ -1,0 +1,1569 @@
+---
+import { Image } from "astro:assets";
+import financeLogo from "../assets/finance.webp";
+import "../styles/global.css";
+
+const phone = "9564400943";
+const waLink = `https://wa.me/91${phone}`;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Wadeh Finance | Education Funding & Financial Support for Students
+    </title>
+    <meta
+      name="description"
+      content="Get financial support for your education. Wadeh Finance provides accessible, student-first funding solutions for school, college, and study abroad — no dream should stop because of money."
+    />
+    <meta
+      name="keywords"
+      content="education funding India, student finance, college fee assistance, study abroad funding, education loan alternative, Wadeh Finance"
+    />
+    <link rel="canonical" href="https://finance.wadeh.in" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Wadeh Finance | Education Funding & Student Financial Support"
+    />
+    <meta
+      property="og:description"
+      content="Accessible, student-first funding solutions for every stage of your education journey. No dream should stop because of money."
+    />
+    <meta property="og:url" content="https://finance.wadeh.in" />
+    <meta property="og:site_name" content="Wadeh Finance" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Wadeh Finance | Education Funding for Students"
+    />
+    <meta
+      name="twitter:description"
+      content="Student-first education funding. Flexible, transparent, and ethical financial support by Wadeh Foundation."
+    />
+    <link rel="icon" type="image/webp" href="/finance.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      />
+    </noscript>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FinancialService",
+        "name": "Wadeh Finance",
+        "url": "https://finance.wadeh.in",
+        "description": "Education funding and financial support for students across India",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Nazrul Palli, near Jumma Masjid",
+          "addressLocality": "Nalhati",
+          "addressRegion": "West Bengal",
+          "postalCode": "731243",
+          "addressCountry": "IN"
+        },
+        "telephone": "+919564400943",
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Wadeh Foundation",
+          "url": "https://wadeh.in"
+        }
+      }
+    </script>
+  </head>
+  <body class="overflow-x-hidden">
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav class="navbar" id="main-nav">
+      <div class="container-wide flex items-center justify-between h-16">
+        <a
+          href="/"
+          class="flex items-center gap-3 no-underline group"
+          aria-label="Wadeh Finance Home"
+        >
+          <Image src={financeLogo} alt="Wadeh Finance Logo" class="h-10 w-auto object-contain" loading="eager" fetchpriority="high" />
+          <span
+            class="text-base font-sans font-bold block leading-tight ml-2"
+            style="color: var(--color-primary-700);"
+          >Wadeh Finance</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#solutions" class="nav-link">Solutions</a>
+          <a href="#eligibility" class="nav-link">Eligibility</a>
+          <a href="#how-it-works" class="nav-link">How it works</a>
+          <a
+            href="#apply"
+            class="btn-primary !py-2.5 !px-5 !text-sm !rounded-lg"
+          >
+            Apply for Funding
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-toggle"
+          class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg cursor-pointer"
+          style="background: var(--color-primary-50);"
+          aria-label="Open menu"
+        >
+          <svg
+            class="w-5 h-5"
+            style="color: var(--color-primary-600);"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden border-t"
+        style="border-color: var(--color-border); background: var(--color-background);"
+      >
+        <div class="container-wide py-4 flex flex-col gap-3">
+          <a href="#solutions" class="nav-link mobile-nav-link py-2"
+            >Solutions</a
+          >
+          <a href="#eligibility" class="nav-link mobile-nav-link py-2"
+            >Eligibility</a
+          >
+          <a href="#how-it-works" class="nav-link mobile-nav-link py-2"
+            >How it works</a
+          >
+          <a href="#apply" class="btn-primary w-full justify-center mt-2">
+            Apply for Funding
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══════════════ HERO SECTION ═══════════════ -->
+    <section
+      class="relative min-h-[94vh] flex items-center overflow-hidden hero-bg pt-20"
+      id="hero"
+    >
+      <!-- Particles -->
+      <div
+        class="particle particle-orange w-[500px] h-[500px] -top-24 -left-24"
+        style="filter: blur(70px);"
+      >
+      </div>
+      <div
+        class="particle particle-amber w-[400px] h-[400px] bottom-10 right-[-8%]"
+        style="filter: blur(60px); animation-delay: -5s;"
+      >
+      </div>
+      <div
+        class="particle particle-ember w-[300px] h-[300px] top-1/3 right-1/4"
+        style="filter: blur(50px); animation-delay: -8s;"
+      >
+      </div>
+
+      <!-- Subtle pattern -->
+      <div class="absolute inset-0 amber-dots opacity-40 pointer-events-none">
+      </div>
+
+      <div class="container-wide relative z-10 py-16 lg:py-24">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-16 items-center"
+        >
+          <!-- Text Column -->
+          <div>
+            <!-- Badge -->
+            <div
+              class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full mb-8 animate-fade-up"
+              style="background: hsl(24 80% 96%); border: 1px solid hsl(24 50% 85%);"
+            >
+              <span
+                class="w-2.5 h-2.5 rounded-full animate-pulse-soft"
+                style="background: #FF7A1A;"></span>
+              <span
+                class="text-xs font-sans font-semibold tracking-widest uppercase"
+                style="color: var(--color-primary-500);"
+                >Education Funding & Student Finance — India</span
+              >
+            </div>
+
+            <h1
+              class="text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.08] mb-6 animate-fade-up stagger-2"
+              style="color: var(--color-primary-800);"
+            >
+              Financial Support for Your<br />
+              <span class="gradient-text">Education & Career Dreams</span>
+            </h1>
+
+            <p
+              class="text-lg sm:text-xl leading-relaxed mb-3 animate-fade-up stagger-3 font-sans"
+              style="color: var(--color-muted); max-width: 540px;"
+            >
+              Empowering students with accessible funding solutions so that no
+              dream is stopped due to lack of money.
+            </p>
+
+            <p
+              class="text-base font-sans font-semibold mb-10 animate-fade-up stagger-4"
+              style="color: var(--color-primary-500);"
+            >
+              No dream should stop because of money.
+            </p>
+
+            <!-- CTAs -->
+            <div class="flex flex-wrap gap-4 mb-10 animate-fade-up stagger-5">
+              <a
+                href={`${waLink}?text=Hi%2C%20I%20want%20to%20apply%20for%20education%20funding`}
+                target="_blank"
+                rel="noopener"
+                class="btn-primary !py-4 !px-8 !text-base"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
+                  ><path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m.476-18.353C5.547 3.432.116 8.863.114 15.432c-.001 2.116.553 4.183 1.601 6.004L.048 27.58l6.149-1.614a11.94 11.94 0 0 0 5.896 1.547h.005c6.568 0 11.999-5.431 12.001-12.001 0-3.204-1.248-6.216-3.515-8.482A11.94 11.94 0 0 0 12.101 3.48"
+                  ></path></svg
+                >
+                Apply & Chat on WhatsApp
+              </a>
+            </div>
+
+            <!-- Trust Line -->
+            <div class="flex flex-wrap gap-5 animate-fade-up stagger-6">
+              <span class="trust-badge">
+                <span class="trust-badge-dot"></span>
+                Student-first
+              </span>
+              <span class="trust-badge">
+                <span
+                  class="trust-badge-dot"
+                  style="background: var(--color-accent-400);"></span>
+                Flexible
+              </span>
+              <span class="trust-badge">
+                <span
+                  class="trust-badge-dot"
+                  style="background: var(--color-leaf);"></span>
+                Transparent
+              </span>
+              <span class="trust-badge">
+                <span
+                  class="trust-badge-dot"
+                  style="background: var(--color-ember);"></span>
+                Ecosystem
+              </span>
+            </div>
+          </div>
+
+          <!-- Hero Visual -->
+          <div
+            class="hidden lg:block relative animate-scale-in"
+            style="animation-delay: 350ms;"
+          >
+            <div
+              class="absolute -inset-6 rounded-3xl blur-2xl"
+              style="background: linear-gradient(135deg, hsl(24 70% 80% / 0.3), hsl(38 80% 80% / 0.2), hsl(12 60% 80% / 0.15));"
+            >
+            </div>
+            <div
+              class="relative rounded-3xl overflow-hidden p-10"
+              style="background: linear-gradient(145deg, hsl(24 80% 96%), hsl(38 60% 96%)); border: 1px solid hsl(24 40% 88%);"
+            >
+              <div class="grid grid-cols-2 gap-5">
+                {
+                  [
+                    {
+                      value: "Student-first",
+                      label: "Funding approach",
+                      icon: "🎓",
+                    },
+                    {
+                      value: "Flexible",
+                      label: "Payment structures",
+                      icon: "📊",
+                    },
+                    {
+                      value: "Transparent",
+                      label: "Terms & process",
+                      icon: "🔍",
+                    },
+                    {
+                      value: "Ecosystem",
+                      label: "Integrated support",
+                      icon: "🤝",
+                    },
+                  ].map((item) => (
+                    <div
+                      class="text-center p-6 rounded-2xl bg-white shadow-sm"
+                      style="border: 1px solid hsl(24 30% 90%);"
+                    >
+                      <p class="text-3xl mb-3">{item.icon}</p>
+                      <p
+                        class="text-lg font-sans font-bold"
+                        style="color: var(--color-primary-700);"
+                      >
+                        {item.value}
+                      </p>
+                      <p
+                        class="text-xs font-sans mt-1"
+                        style="color: var(--color-muted);"
+                      >
+                        {item.label}
+                      </p>
+                    </div>
+                  ))
+                }
+              </div>
+              <div class="mt-6 text-center">
+                <p
+                  class="text-sm font-sans font-bold"
+                  style="color: var(--color-primary-600);"
+                >
+                  Wadeh Finance
+                </p>
+                <p class="text-xs" style="color: var(--color-muted);">
+                  Your Education Funding Partner
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ABOUT SECTION ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      style="background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);"
+      id="about"
+    >
+      <div
+        class="particle particle-orange w-[400px] h-[400px] top-20 -right-40"
+        style="filter: blur(60px); animation-delay: -3s;"
+      >
+      </div>
+      <div class="container-wide relative z-10">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-[0.55fr_0.45fr] gap-12 lg:gap-20 items-center"
+        >
+          <div>
+            <span class="section-overline reveal">About Wadeh Finance</span>
+            <h2
+              class="text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.1] mb-6 reveal"
+              style="color: var(--color-primary-800);"
+            >
+              Your dedicated <span class="gradient-text"
+                >education funding partner</span
+              >
+            </h2>
+            <p
+              class="text-base sm:text-lg leading-relaxed mb-6 reveal font-sans"
+              style="color: var(--color-muted);"
+            >
+              Wadeh Finance is a dedicated financial support division under Wadeh
+              Foundation, created with one clear purpose: to ensure that every
+              student gets the opportunity to pursue quality education without
+              being held back by money.
+            </p>
+            <p
+              class="text-base leading-relaxed mb-8 reveal font-sans"
+              style="color: var(--color-muted);"
+            >
+              We provide structured, flexible funding solutions for students at
+              every stage — from school education to higher studies and
+              professional courses.
+            </p>
+
+            <!-- Mission Box -->
+            <div
+              class="p-5 rounded-2xl reveal"
+              style="background: hsl(24 80% 96%); border: 1px solid hsl(24 50% 85%);"
+            >
+              <p
+                class="text-sm font-sans font-bold mb-1"
+                style="color: var(--color-primary-600);"
+              >
+                Our mission
+              </p>
+              <p class="text-sm font-sans" style="color: var(--color-primary-700);">
+                To remove financial barriers in education and enable every
+                student to focus on their growth, career, and success — without
+                the burden of financial stress.
+              </p>
+            </div>
+          </div>
+
+          <!-- Features -->
+          <div class="flex flex-col gap-4">
+            {
+              [
+                {
+                  icon: "₹",
+                  title: "Accessible funding solutions",
+                  desc: "Financial assistance designed around the student's needs — not just standard banking criteria.",
+                },
+                {
+                  icon: "◆",
+                  title: "Career-linked investments",
+                  desc: "Every funding decision is tied to career guidance — so you invest in the right education, not just any education.",
+                },
+                {
+                  icon: "●",
+                  title: "Ethical & transparent",
+                  desc: "Clear terms, no hidden charges, no surprises — complete transparency at every step of the process.",
+                },
+              ].map((item) => (
+                <div
+                  class="p-5 rounded-xl flex gap-4 items-start reveal"
+                  style="background: var(--color-surface-2); border: 1px solid var(--color-border);"
+                >
+                  <div
+                    class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style="background: hsl(24 80% 96%);"
+                  >
+                    <span
+                      class="text-sm font-bold"
+                      style="color: var(--color-primary-500);"
+                    >
+                      {item.icon}
+                    </span>
+                  </div>
+                  <div>
+                    <h3
+                      class="text-base font-sans font-bold mb-1"
+                      style="color: var(--color-primary-700);"
+                    >
+                      {item.title}
+                    </h3>
+                    <p class="text-sm font-sans" style="color: var(--color-muted);">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SOLUTIONS SECTION ═══════════════ -->
+    <section class="section-padding relative overflow-hidden" id="solutions">
+      <div
+        class="absolute inset-0 cross-pattern opacity-30 pointer-events-none"
+      >
+      </div>
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-16">
+          <span class="section-overline reveal">Financial Solutions</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl mb-5 reveal"
+            style="color: var(--color-primary-800);"
+          >
+            Funding for Every Stage of<br />
+            <span class="gradient-text">Your Education Journey</span>
+          </h2>
+          <p
+            class="text-lg leading-relaxed max-w-2xl mx-auto reveal font-sans"
+            style="color: var(--color-muted);"
+          >
+            Whether you are in school, finishing 12th, heading to college, or
+            planning to study abroad — Wadeh Finance has a solution designed for
+            your stage.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {
+            [
+              {
+                num: "1",
+                title: "Education funding support",
+                badge: "School & college",
+                badgeColor: "hsl(24 80% 96%)",
+                badgeBorder: "hsl(24 50% 85%)",
+                badgeText: "var(--color-primary-600)",
+                desc: "Financial assistance for school and college education — structured to fit the student's academic timeline and the family's repayment capacity. No rigid banking requirements.",
+                tags: [
+                  "Flexible payment structures",
+                  "Long-term academic programs",
+                  "Student-first terms",
+                ],
+                color: "#FF7A1A",
+              },
+              {
+                num: "2",
+                title: "College fee assistance",
+                badge: "Higher education",
+                badgeColor: "hsl(24 80% 96%)",
+                badgeBorder: "hsl(24 50% 85%)",
+                badgeText: "var(--color-primary-600)",
+                desc: "Dedicated funding support for medical, engineering, management, and other professional degree courses — including students admitted through the Wadeh ecosystem.",
+                tags: [
+                  "Medical & engineering courses",
+                  "WMCH College funding",
+                  "Wadeh ecosystem priority",
+                ],
+                color: "#FF861F",
+              },
+              {
+                num: "3",
+                title: "Study abroad financial guidance",
+                badge: "International",
+                badgeColor: "hsl(210 70% 96%)",
+                badgeBorder: "hsl(210 50% 80%)",
+                badgeText: "hsl(210 60% 40%)",
+                desc: "Planning to study in the USA, UK, Canada, Australia, or Germany? We provide funding assistance, budget planning, and financial consultation to make international education achievable.",
+                tags: [
+                  "Funding for overseas study",
+                  "Budget & cost planning",
+                  "Financial consultation",
+                ],
+                color: "#FFA021",
+              },
+              {
+                num: "4",
+                title: "Career investment planning",
+                badge: "ROI-focused",
+                badgeColor: "hsl(142 40% 95%)",
+                badgeBorder: "hsl(142 40% 78%)",
+                badgeText: "hsl(142 55% 28%)",
+                desc: "We help students and parents understand the return on investment of different career paths — so your money goes into the right education, not just the most expensive one.",
+                tags: [
+                  "ROI-based guidance",
+                  "Career-linked investment",
+                  "Smart education choices",
+                ],
+                color: "#FFB020",
+              },
+            ].map((item) => (
+              <div class="solution-card p-0 reveal cursor-pointer">
+                <div class="h-2 w-full" style={`background: ${item.color};`} />
+                <div class="p-7 sm:p-8">
+                  <div
+                    class="w-12 h-12 rounded-full flex items-center justify-center mb-5 text-white font-sans font-bold text-lg"
+                    style={`background: ${item.color};`}
+                  >
+                    {item.num}
+                  </div>
+                  <div class="flex items-center gap-3 mb-4 flex-wrap">
+                    <h3
+                      class="text-xl font-sans font-bold"
+                      style="color: var(--color-primary-800);"
+                    >
+                      {item.title}
+                    </h3>
+                    <span
+                      class="text-[11px] font-sans font-semibold px-3 py-1 rounded-full"
+                      style={`background: ${item.badgeColor}; color: ${item.badgeText}; border: 1px solid ${item.badgeBorder};`}
+                    >
+                      {item.badge}
+                    </span>
+                  </div>
+                  <p
+                    class="text-[15px] leading-relaxed mb-5 font-sans"
+                    style="color: var(--color-muted);"
+                  >
+                    {item.desc}
+                  </p>
+                  <div class="flex gap-2 flex-wrap">
+                    {item.tags.map((tag: string) => (
+                      <span
+                        class="text-xs font-sans font-medium px-3 py-1.5 rounded-lg"
+                        style="background: var(--color-surface); color: var(--color-muted); border: 1px solid var(--color-border);"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ECOSYSTEM INTEGRATION ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      style="background: hsl(24 80% 96%); border-top: 1px solid hsl(24 40% 88%); border-bottom: 1px solid hsl(24 40% 88%);"
+      id="ecosystem"
+    >
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-14">
+          <span class="section-overline reveal">Ecosystem Integration</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl mb-5 reveal"
+            style="color: var(--color-primary-800);"
+          >
+            The Missing Piece That<br />
+            <span class="gradient-text">Completes the Ecosystem</span>
+          </h2>
+          <p
+            class="text-lg leading-relaxed max-w-2xl mx-auto reveal font-sans"
+            style="color: var(--color-muted);"
+          >
+            Wadeh Finance is embedded into every division of Wadeh Foundation —
+            ensuring that no student leaves due to financial reasons.
+          </p>
+        </div>
+
+        <!-- Ecosystem Cards -->
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 max-w-3xl mx-auto"
+        >
+          {
+            [
+              {
+                letter: "A",
+                name: "Wadeh Academy",
+                role: "School-level student funding",
+                bg: "hsl(280 40% 96%)",
+                color: "hsl(280 50% 30%)",
+              },
+              {
+                letter: "C",
+                name: "Wadeh Careers",
+                role: "Counselling & admission funding",
+                bg: "hsl(210 60% 96%)",
+                color: "hsl(210 60% 35%)",
+              },
+              {
+                letter: "M",
+                name: "WMCH College",
+                role: "Medical education fee support",
+                bg: "hsl(142 40% 95%)",
+                color: "hsl(142 50% 28%)",
+              },
+              {
+                letter: "H",
+                name: "Wadeh Hospital",
+                role: "Healthcare affordability support",
+                bg: "hsl(12 65% 96%)",
+                color: "hsl(12 60% 35%)",
+              },
+            ].map((item) => (
+              <div
+                class="bg-white rounded-2xl p-5 text-center reveal"
+                style="border: 1px solid hsl(24 40% 88%);"
+              >
+                <div
+                  class="w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-3"
+                  style={`background: ${item.bg};`}
+                >
+                  <span
+                    class="text-sm font-sans font-bold"
+                    style={`color: ${item.color};`}
+                  >
+                    {item.letter}
+                  </span>
+                </div>
+                <h3
+                  class="text-sm font-sans font-bold mb-1"
+                  style={`color: ${item.color};`}
+                >
+                  {item.name}
+                </h3>
+                <p class="text-xs font-sans" style="color: var(--color-muted);">
+                  {item.role}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Conversion Flow -->
+        <div
+          class="bg-white rounded-2xl p-6 max-w-3xl mx-auto reveal"
+          style="border: 1px solid hsl(24 40% 88%);"
+        >
+          <div
+            class="flex items-center justify-center gap-4 md:gap-8 flex-wrap"
+          >
+            <div class="text-center">
+              <p
+                class="text-xs font-sans mb-2"
+                style="color: var(--color-muted);"
+              >
+                The problem
+              </p>
+              <div
+                class="px-4 py-3 rounded-xl"
+                style="background: hsl(12 65% 96%); border: 1px solid hsl(12 50% 85%);"
+              >
+                <p
+                  class="text-sm font-sans font-bold"
+                  style="color: hsl(12 60% 35%);"
+                >
+                  Student can't afford → leaves
+                </p>
+              </div>
+            </div>
+            <div class="text-xl" style="color: var(--color-muted);">›</div>
+            <div class="text-center">
+              <p
+                class="text-xs font-sans mb-2"
+                style="color: var(--color-muted);"
+              >
+                Wadeh Finance steps in
+              </p>
+              <div
+                class="px-4 py-3 rounded-xl"
+                style="background: hsl(24 80% 96%); border: 1px solid hsl(24 50% 85%);"
+              >
+                <p
+                  class="text-sm font-sans font-bold"
+                  style="color: var(--color-primary-600);"
+                >
+                  Funding converts them
+                </p>
+              </div>
+            </div>
+            <div class="text-xl" style="color: var(--color-muted);">›</div>
+            <div class="text-center">
+              <p
+                class="text-xs font-sans mb-2"
+                style="color: var(--color-muted);"
+              >
+                The result
+              </p>
+              <div
+                class="px-4 py-3 rounded-xl"
+                style="background: hsl(142 40% 95%); border: 1px solid hsl(142 40% 78%);"
+              >
+                <p
+                  class="text-sm font-sans font-bold"
+                  style="color: hsl(142 55% 28%);"
+                >
+                  More admissions. Higher revenue.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ WHY CHOOSE US ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      id="why-us"
+    >
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-16">
+          <span class="section-overline reveal">Why Choose Wadeh Finance</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl reveal"
+            style="color: var(--color-primary-800);"
+          >
+            A Funding Partner That<br />
+            <span class="gradient-text">Understands Students</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {
+            [
+              {
+                title: "Student-first approach",
+                desc: "Our funding decisions are based on the student's potential and need — not just conventional creditworthiness criteria.",
+                accent: "#FF7A1A",
+              },
+              {
+                title: "Integrated with career guidance",
+                desc: "Finance is always connected to Wadeh Careers — so the money you borrow goes into a career path with a real future.",
+                accent: "#FF861F",
+              },
+              {
+                title: "Flexible financial support",
+                desc: "Multiple models available — one-time assistance, structured EMI plans, phased disbursements — tailored to your situation.",
+                accent: "#FFA021",
+              },
+              {
+                title: "Trusted under Wadeh Foundation",
+                desc: "Backed by the same ethical standards and transparency that define every Wadeh division — your trust is never taken lightly.",
+                accent: "#FFB020",
+              },
+              {
+                title: "Transparent process",
+                desc: "Every term, condition, and agreement is presented with complete clarity — no hidden charges, no financial surprises.",
+                accent: "#FF5A1F",
+              },
+              {
+                title: "ROI-based education guidance",
+                desc: "We help you understand the long-term value of your education investment — ensuring every rupee spent moves your career forward.",
+                accent: "#E94E1B",
+              },
+            ].map((item, i) => (
+              <div
+                class="card-elevated p-7 sm:p-8 reveal cursor-pointer"
+                style={`transition-delay: ${i * 80}ms;`}
+              >
+                <div
+                  class="w-10 h-1 rounded-full mb-5"
+                  style={`background: ${item.accent};`}
+                />
+                <h3
+                  class="text-lg font-sans font-bold mb-3"
+                  style="color: var(--color-primary-800);"
+                >
+                  {item.title}
+                </h3>
+                <p
+                  class="text-[15px] leading-relaxed font-sans"
+                  style="color: var(--color-muted);"
+                >
+                  {item.desc}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ELIGIBILITY ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      style="background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);"
+      id="eligibility"
+    >
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-14">
+          <span class="section-overline reveal">Eligibility</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl mb-5 reveal"
+            style="color: var(--color-primary-800);"
+          >
+            Who Can <span class="gradient-text">Apply?</span>
+          </h2>
+          <p
+            class="text-lg leading-relaxed max-w-xl mx-auto reveal font-sans"
+            style="color: var(--color-muted);"
+          >
+            Wadeh Finance is open to students at all levels and their families.
+            The process is simple and the criteria are clear.
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10 max-w-3xl mx-auto"
+        >
+          {
+            [
+              {
+                letter: "S",
+                title: "Students",
+                desc: "Class 10, 12, or pursuing higher education in any stream or institution.",
+              },
+              {
+                letter: "P",
+                title: "Parents & guardians",
+                desc: "Parents or guardians can apply as financial partners for their child's education.",
+              },
+              {
+                letter: "D",
+                title: "Documents required",
+                desc: "Valid academic records, identity documents, and admission proof — simple and standard.",
+              },
+            ].map((item) => (
+              <div
+                class="bg-white rounded-2xl p-6 text-center reveal"
+                style="border: 1px solid var(--color-border);"
+              >
+                <div
+                  class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style="background: hsl(24 80% 96%);"
+                >
+                  <span
+                    class="text-base font-sans font-bold"
+                    style="color: var(--color-primary-500);"
+                  >
+                    {item.letter}
+                  </span>
+                </div>
+                <h3
+                  class="text-base font-sans font-bold mb-2"
+                  style="color: var(--color-primary-700);"
+                >
+                  {item.title}
+                </h3>
+                <p class="text-sm font-sans" style="color: var(--color-muted);">
+                  {item.desc}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- SEO-rich paragraph -->
+        <div
+          class="p-5 rounded-2xl text-center reveal max-w-3xl mx-auto"
+          style="background: hsl(24 80% 96%); border: 1px solid hsl(24 50% 85%);"
+        >
+          <p
+            class="text-sm font-sans font-semibold"
+            style="color: var(--color-primary-600);"
+          >
+            Finding the right financial support for education in India can be
+            challenging. Wadeh Finance simplifies this — with student-focused
+            funding solutions tailored to your academic and career goals. Whether
+            you are planning after 10th, 12th, or pursuing higher studies, our
+            guidance ensures you make the right investment in your future.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      style="background: hsl(24 80% 96%); border-bottom: 1px solid hsl(24 40% 88%);"
+      id="how-it-works"
+    >
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-14">
+          <span class="section-overline reveal">How It Works</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl mb-5 reveal"
+            style="color: var(--color-primary-800);"
+          >
+            Simple <span class="gradient-text">4-Step Process</span>
+          </h2>
+          <p
+            class="text-lg leading-relaxed max-w-lg mx-auto reveal font-sans"
+            style="color: var(--color-muted);"
+          >
+            From application to funding disbursement — a clear, fast, and
+            transparent journey with no confusion.
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto"
+        >
+          {
+            [
+              {
+                num: "1",
+                title: "Apply online",
+                desc: "Fill the simple application form — name, phone, course, and funding requirement. Takes under 3 minutes.",
+                color: "#FF7A1A",
+              },
+              {
+                num: "2",
+                title: "Financial consultation",
+                desc: "A Wadeh Finance advisor contacts you to understand your full requirements and discuss available options.",
+                color: "#FF861F",
+              },
+              {
+                num: "3",
+                title: "Approval process",
+                desc: "Document verification and agreement finalization — all terms are fully transparent before you sign anything.",
+                color: "#FFA021",
+              },
+              {
+                num: "4",
+                title: "Funding support",
+                desc: "Funds disbursed as per the agreed plan — directly supporting your education without delay.",
+                color: "#1D9E75",
+              },
+            ].map((item) => (
+              <div
+                class="bg-white rounded-2xl p-7 text-center reveal"
+                style="border: 1px solid hsl(24 40% 88%);"
+              >
+                <div
+                  class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5 text-white font-sans font-bold text-xl shadow-lg"
+                  style={`background: ${item.color};`}
+                >
+                  {item.num}
+                </div>
+                <h3
+                  class="text-base font-sans font-bold mb-3"
+                  style="color: var(--color-primary-800);"
+                >
+                  {item.title}
+                </h3>
+                <p class="text-sm font-sans" style="color: var(--color-muted);">
+                  {item.desc}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TRUST & TRANSPARENCY ═══════════════ -->
+    <section class="section-padding relative overflow-hidden" id="trust">
+      <div class="container-wide relative z-10">
+        <div class="text-center mb-14">
+          <span class="section-overline reveal">Trust & Transparency</span>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl mb-5 reveal"
+            style="color: var(--color-primary-800);"
+          >
+            We Believe in <span class="gradient-text">Complete Honesty</span>
+          </h2>
+          <p
+            class="text-lg leading-relaxed max-w-xl mx-auto reveal font-sans"
+            style="color: var(--color-muted);"
+          >
+            Wadeh Finance operates with full transparency and ethical financial
+            practices. No misleading promises. No exploitative terms. Just
+            honest support.
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto"
+        >
+          {
+            [
+              {
+                title: "Clear terms & conditions",
+                desc: "All funding agreements are written in plain language — every term explained before you commit.",
+              },
+              {
+                title: "No hidden charges",
+                desc: "The amount you are told is the amount you pay. No surprise fees, no additional deductions.",
+              },
+              {
+                title: "Ethical financial practices",
+                desc: "We never put a student in a financially vulnerable position. Sustainability and responsibility are built into every plan.",
+              },
+              {
+                title: "Wadeh Foundation backed",
+                desc: "Part of the same trusted institution that runs Wadeh Academy, Careers, Hospital, and Medicine.",
+              },
+            ].map((item, i) => (
+              <div
+                class="bg-white rounded-2xl p-6 flex gap-4 items-start reveal"
+                style={`border: 1px solid var(--color-border); transition-delay: ${i * 80}ms;`}
+              >
+                <div
+                  class="w-3 h-3 rounded-full mt-1.5 flex-shrink-0"
+                  style="background: linear-gradient(135deg, #FF7A1A, #FF5A1F);"
+                />
+                <div>
+                  <h3
+                    class="text-base font-sans font-bold mb-2"
+                    style="color: var(--color-primary-700);"
+                  >
+                    {item.title}
+                  </h3>
+                  <p class="text-sm font-sans" style="color: var(--color-muted);">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ IMPACT STATS ═══════════════ -->
+    <section
+      class="relative overflow-hidden grain"
+      style="background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-800), hsl(24 80% 12%));"
+    >
+      <div
+        class="absolute inset-0 cross-pattern opacity-[0.04] pointer-events-none"
+      >
+      </div>
+      <div class="container-wide relative z-10 py-20 md:py-24">
+        <div class="text-center mb-14">
+          <span
+            class="text-sm font-sans font-bold tracking-[0.18em] uppercase"
+            style="color: hsl(24 50% 65%);">Student Finance Network</span
+          >
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl text-white mt-4"
+          >
+            Impact That <span style="color: hsl(38 80% 65%);">Matters</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
+          {
+            [
+              { value: "100+", label: "Students Funded" },
+              { value: "4+", label: "Funding Models" },
+              { value: "5", label: "Ecosystem Divisions" },
+              { value: "100%", label: "Transparent Terms" },
+            ].map((stat) => (
+              <div class="text-center reveal">
+                <p class="text-4xl md:text-5xl font-bold text-white mb-3 animate-count-up stat-glow">
+                  {stat.value}
+                </p>
+                <p
+                  class="text-sm font-sans font-medium uppercase tracking-wider"
+                  style="color: hsl(24 30% 65%);"
+                >
+                  {stat.label}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ URGENCY BANNER ═══════════════ -->
+    <div
+      class="py-4 text-center"
+      style="background: hsl(24 80% 96%); border-top: 1px solid hsl(24 40% 88%); border-bottom: 1px solid hsl(24 40% 88%);"
+    >
+      <p
+        class="text-sm font-sans font-bold"
+        style="color: var(--color-primary-600);"
+      >
+        Applications are reviewed on a first-come basis. Apply early to ensure
+        your funding is processed before admissions close.
+      </p>
+    </div>
+
+    <!-- ═══════════════ APPLICATION FORM ═══════════════ -->
+    <section
+      class="section-padding relative overflow-hidden"
+      id="apply"
+      style="background: linear-gradient(135deg, hsl(24 30% 97%) 0%, hsl(38 40% 96%) 50%, hsl(24 25% 97%) 100%);"
+    >
+      <div
+        class="particle particle-orange w-[350px] h-[350px] top-10 -right-32"
+        style="filter: blur(50px); animation-delay: -4s;"
+      >
+      </div>
+
+      <div class="container-narrow relative z-10">
+        <div class="text-center mb-10">
+          <div
+            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-sans font-bold tracking-widest uppercase mb-5 urgency-pulse"
+            style="background: hsl(12 65% 96%); color: var(--color-ember); border: 1px solid hsl(12 50% 88%);"
+          >
+            <span
+              class="w-2 h-2 rounded-full animate-pulse-soft"
+              style="background: var(--color-ember);"></span>
+            Apply Now — It's Free
+          </div>
+          <h2
+            class="text-3xl lg:text-4xl mb-4"
+            style="color: var(--color-primary-800);"
+          >
+            Get Financial Support for<br />
+            <span class="gradient-text">Your Education Today</span>
+          </h2>
+          <p
+            class="text-lg max-w-lg mx-auto font-sans"
+            style="color: var(--color-muted);"
+          >
+            Fill the form below and a Wadeh Finance advisor will contact you
+            within 24 hours to discuss your options.
+          </p>
+        </div>
+
+        <div
+          class="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 max-w-xl mx-auto"
+          style="border: 1px solid hsl(24 25% 90%); box-shadow: 0 20px 60px -12px hsl(24 40% 20% / 0.1);"
+        >
+          <form id="apply-form" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="apply-name" class="form-label">Your name</label>
+                <input
+                  type="text"
+                  id="apply-name"
+                  name="name"
+                  placeholder="Full name"
+                  class="form-input"
+                  required
+                />
+              </div>
+              <div>
+                <label for="apply-phone" class="form-label">Phone number</label
+                >
+                <input
+                  type="tel"
+                  id="apply-phone"
+                  name="phone"
+                  placeholder="+91 00000 00000"
+                  class="form-input"
+                  pattern="[0-9]{10}"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label for="apply-course" class="form-label">Course / class</label
+              >
+              <select id="apply-course" name="course" class="form-input" required>
+                <option value="">Select your current level</option>
+                <option>Class 10 (planning stream selection)</option>
+                <option>Class 11–12</option>
+                <option>Class 12 (college admission)</option>
+                <option>Undergraduate course</option>
+                <option>Professional degree (Medical / Engineering / MBA)</option>
+                <option>Study abroad</option>
+                <option>WMCH College — Electro-Homeopathy</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="apply-funding" class="form-label"
+                >Funding requirement</label
+              >
+              <select id="apply-funding" name="funding" class="form-input" required>
+                <option value="">Select approximate funding needed</option>
+                <option>Under ₹50,000</option>
+                <option>₹50,000 – ₹1,00,000</option>
+                <option>₹1,00,000 – ₹3,00,000</option>
+                <option>₹3,00,000 – ₹5,00,000</option>
+                <option>Above ₹5,00,000</option>
+                <option>Not sure — need consultation</option>
+              </select>
+            </div>
+            <div>
+              <label for="apply-info" class="form-label"
+                >Additional information (optional)</label
+              >
+              <textarea
+                id="apply-info"
+                name="info"
+                placeholder="Tell us about your education goal, course, or any specific funding needs..."
+                class="form-input"
+                rows="3"></textarea>
+            </div>
+            <button
+              type="submit"
+              id="submit-apply"
+              class="btn-primary w-full justify-center !py-4 !text-base"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                ></path></svg
+              >
+              Apply for Education Funding
+            </button>
+            <a
+              href={`${waLink}?text=Hi%2C%20I%20want%20to%20apply%20for%20education%20funding`}
+              target="_blank"
+              rel="noopener"
+              class="btn-whatsapp w-full justify-center !py-4 !text-base"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
+                ><path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m.476-18.353C5.547 3.432.116 8.863.114 15.432c-.001 2.116.553 4.183 1.601 6.004L.048 27.58l6.149-1.614a11.94 11.94 0 0 0 5.896 1.547h.005c6.568 0 11.999-5.431 12.001-12.001 0-3.204-1.248-6.216-3.515-8.482A11.94 11.94 0 0 0 12.101 3.48"
+                ></path></svg
+              >
+              Chat on WhatsApp
+            </a>
+          </form>
+          <p
+            class="text-xs text-center mt-5 font-sans"
+            style="color: var(--color-muted);"
+          >
+            <svg
+              class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+              ></path>
+            </svg>
+            Your information is fully confidential. A finance advisor will respond
+            within 24 hours.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CTA BANNER ═══════════════ -->
+    <section
+      class="relative overflow-hidden grain"
+      style="background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-800), hsl(24 75% 10%)); border-top: 5px solid #FF7A1A;"
+      id="advisor"
+    >
+      <div
+        class="absolute inset-0 cross-pattern opacity-[0.03] pointer-events-none"
+      >
+      </div>
+      <div
+        class="particle particle-amber w-[700px] h-[700px] -top-40 -right-40"
+        style="filter: blur(80px); animation-delay: -3s;"
+      >
+      </div>
+
+      <div class="container-wide relative z-10 py-20 md:py-24">
+        <div class="max-w-3xl mx-auto text-center">
+          <p
+            class="text-sm font-sans font-bold mb-4"
+            style="color: hsl(24 60% 70%);"
+          >
+            No dream should stop because of money
+          </p>
+          <h2
+            class="text-3xl sm:text-4xl lg:text-5xl text-white mb-6 leading-[1.15]"
+          >
+            Talk to a Finance Advisor<br />
+            <span style="color: hsl(38 80% 65%);">Today — It's Free</span>
+          </h2>
+          <p
+            class="text-lg mb-10 max-w-xl mx-auto font-sans"
+            style="color: hsl(24 25% 65%);"
+          >
+            Get clarity on your options. No commitment required.
+          </p>
+          <div class="flex flex-wrap justify-center gap-5">
+            <a
+              href={`${waLink}?text=Hi%2C%20I%20want%20to%20apply%20for%20education%20funding`}
+              target="_blank"
+              rel="noopener"
+              class="btn-whatsapp !py-4 !px-10 !text-base"
+            >
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"
+                ><path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m.476-18.353C5.547 3.432.116 8.863.114 15.432c-.001 2.116.553 4.183 1.601 6.004L.048 27.58l6.149-1.614a11.94 11.94 0 0 0 5.896 1.547h.005c6.568 0 11.999-5.431 12.001-12.001 0-3.204-1.248-6.216-3.515-8.482A11.94 11.94 0 0 0 12.101 3.48"
+                ></path></svg
+              >
+              Apply & Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer
+      class="relative overflow-hidden"
+      style="background: var(--color-primary-900); color: hsl(24 20% 70%);"
+    >
+      <div class="container-wide py-16 relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+          <!-- Brand -->
+          <div class="md:col-span-2">
+            <div class="flex items-center gap-3 mb-4">
+              <Image src={financeLogo} alt="Wadeh Finance Logo" class="h-10 w-auto object-contain" loading="lazy" />
+              <span class="text-lg font-sans font-bold text-white ml-2"
+                >Wadeh Finance</span
+              >
+            </div>
+            <p
+              class="text-sm leading-relaxed max-w-md mb-5 font-sans"
+              style="color: hsl(24 15% 55%);"
+            >
+              Part of the Wadeh Foundation ecosystem — providing accessible,
+              student-first education funding and financial support solutions
+              for students across India.
+            </p>
+            <p
+              class="text-xs font-sans font-semibold tracking-wider uppercase"
+              style="color: hsl(24 20% 50%);"
+            >
+              End-to-End Education & Healthcare Ecosystem
+            </p>
+          </div>
+
+          <!-- Quick Links -->
+          <div>
+            <h4
+              class="text-sm font-sans font-bold text-white mb-4 tracking-wide uppercase"
+            >
+              Solutions
+            </h4>
+            <ul class="space-y-2.5">
+              {
+                [
+                  "Education funding",
+                  "College fee assistance",
+                  "Study abroad finance",
+                  "Career investment planning",
+                ].map((link) => (
+                  <li>
+                    <a
+                      href="#solutions"
+                      class="text-sm font-sans hover:text-white transition-colors duration-200"
+                      style="color: hsl(24 15% 55%);"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <!-- Contact -->
+          <div>
+            <h4
+              class="text-sm font-sans font-bold text-white mb-4 tracking-wide uppercase"
+            >
+              Contact
+            </h4>
+            <ul class="space-y-3">
+              <li
+                class="flex items-start gap-2.5 text-sm font-sans"
+                style="color: hsl(24 15% 55%);"
+              >
+                <svg
+                  class="w-4 h-4 mt-0.5 flex-shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
+                  ></path>
+                </svg>
+                +91 9564400943
+              </li>
+              <li
+                class="flex items-start gap-2.5 text-sm font-sans"
+                style="color: hsl(24 15% 55%);"
+              >
+                <svg
+                  class="w-4 h-4 mt-0.5 flex-shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
+                  ></path>
+                </svg>
+                finance@wadeh.in
+              </li>
+              <li
+                class="flex items-start gap-2.5 text-sm font-sans"
+                style="color: hsl(24 15% 55%);"
+              >
+                <svg
+                  class="w-4 h-4 mt-0.5 flex-shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
+                  ></path>
+                </svg>
+                Nalhati, Birbhum, West Bengal — 731243
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div
+          class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
+          style="border-top: 1px solid hsl(24 30% 18%);"
+        >
+          <p class="text-xs font-sans" style="color: hsl(24 15% 45%);">
+            &copy; 2026 Wadeh Finance. A <a
+              href="https://wadeh.in"
+              class="hover:text-white"
+              style="color: hsl(24 40% 55%);">Wadeh Foundation</a
+            > Initiative.
+          </p>
+          <div class="flex gap-4">
+            <a
+              href="https://wadeh.in"
+              target="_blank"
+              rel="noopener"
+              class="text-xs font-sans hover:text-white transition-colors"
+              style="color: hsl(24 15% 45%);">Foundation</a
+            >
+            <a
+              href="https://academy.wadeh.in"
+              target="_blank"
+              rel="noopener"
+              class="text-xs font-sans hover:text-white transition-colors"
+              style="color: hsl(24 15% 45%);">Academy</a
+            >
+            <a
+              href="https://career.wadeh.in"
+              target="_blank"
+              rel="noopener"
+              class="text-xs font-sans hover:text-white transition-colors"
+              style="color: hsl(24 15% 45%);">Careers</a
+            >
+            <a
+              href="https://hospital.wadeh.in"
+              target="_blank"
+              rel="noopener"
+              class="text-xs font-sans hover:text-white transition-colors"
+              style="color: hsl(24 15% 45%);">Hospital</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══════════════ FLOATING WHATSAPP ═══════════════ -->
+    <a
+      href={`${waLink}?text=Hi%2C%20I%20need%20education%20funding%20support`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xl hover:scale-110 hover:shadow-2xl transition-all duration-300 cursor-pointer"
+      aria-label="Chat on WhatsApp"
+      id="whatsapp-float"
+    >
+      <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m.476-18.353C5.547 3.432.116 8.863.114 15.432c-.001 2.116.553 4.183 1.601 6.004L.048 27.58l6.149-1.614a11.94 11.94 0 0 0 5.896 1.547h.005c6.568 0 11.999-5.431 12.001-12.001 0-3.204-1.248-6.216-3.515-8.482A11.94 11.94 0 0 0 12.101 3.48"
+        ></path>
+      </svg>
+    </a>
+
+    <!-- ═══════════════ SCRIPTS ═══════════════ -->
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

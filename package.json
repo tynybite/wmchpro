@@ -25,7 +25,9 @@
     "build:hospital": "turbo build --filter=@wmchpro/hospital",
     "build:career": "turbo build --filter=@wmchpro/career",
     "build:medicine": "turbo build --filter=@wmchpro/medicine",
-    "build:academy": "turbo build --filter=@wmchpro/academy"
+    "dev:finance": "turbo dev --filter=@wmchpro/finance",
+    "build:academy": "turbo build --filter=@wmchpro/academy",
+    "build:finance": "turbo build --filter=@wmchpro/finance"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
