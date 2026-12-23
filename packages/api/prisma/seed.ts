@@ -24,25 +24,32 @@ async function main() {
   await db.subject.deleteMany({});
 
   // --- 2. USERS & ADMIN ---
-  console.log('👤 Seeding Admin User...');
+  console.log('👤 Seeding Admin Users...');
   const adminPassword = await bcrypt.hash('admin123456', 12);
-  const admin = await db.user.upsert({
-    where: { email: 'admin@wadeh.in' },
-    update: {},
-    create: {
-      email: 'admin@wadeh.in',
-      hashedPassword: adminPassword,
-      role: 'ADMIN',
-      emailVerified: true,
-      profile: {
-        create: {
-          fullName: 'Admin User',
-          phone: '9564400943',
+  const demoAdmins = [
+    { email: 'admin@wadeh.in', fullName: 'Admin User', phone: '9564400943' },
+    { email: 'wahid@wadeh.in', fullName: 'Wahid Admin', phone: '9564400944' },
+  ];
+
+  for (const adminData of demoAdmins) {
+    const admin = await db.user.upsert({
+      where: { email: adminData.email },
+      update: { role: 'ADMIN', emailVerified: true },
+      create: {
+        email: adminData.email,
+        hashedPassword: adminPassword,
+        role: 'ADMIN',
+        emailVerified: true,
+        profile: {
+          create: {
+            fullName: adminData.fullName,
+            phone: adminData.phone,
+          },
         },
       },
-    },
-  });
-  console.log(`✅ Admin user: ${admin.email}`);
+    });
+    console.log(`✅ Admin user: ${admin.email}`);
+  }
 
   // --- 3. APP SETTINGS ---
   console.log('⚙️ Seeding App Settings...');
